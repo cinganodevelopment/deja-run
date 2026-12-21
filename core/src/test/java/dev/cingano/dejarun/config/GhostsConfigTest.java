@@ -6,17 +6,38 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import dev.cingano.dejarun.api.arena.Side;
 import dev.cingano.dejarun.config.GhostsConfig.GlowColor;
 import dev.cingano.dejarun.config.GhostsConfig.Implementation;
+import java.util.HashMap;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 class GhostsConfigTest {
 
     @Test
-    void readsImplementationColorsGlowingAndNames() {
+    void readsImplementationColorsGlowingNamesAndArmor() {
         var config = GhostsConfig.from(ghosts("mannequin", "GOLD", false));
 
-        var expected = new GhostsConfig(Implementation.MANNEQUIN, GlowColor.AQUA, GlowColor.GOLD, false, true);
+        var expected = new GhostsConfig(
+                Implementation.MANNEQUIN,
+                GlowColor.AQUA,
+                GlowColor.GOLD,
+                false,
+                true,
+                true,
+                0xFFDEF2FE);
         assertEquals(expected, config);
+    }
+
+    @Test
+    void armorColorMustBeWrittenInHexadecimal() {
+        var values = new HashMap<>(ghosts("mannequin", "GOLD", true));
+        values.put("armor.color", "white");
+
+        var error = assertThrows(InvalidConfigException.class, () -> GhostsConfig.from(values));
+
+        assertEquals(
+                "ghosts.yml: armor.color must be a color such as #36B9F4, or #8036B9F4 with its opacity first, "
+                        + "found white",
+                error.getMessage());
     }
 
     @Test
@@ -52,12 +73,8 @@ class GhostsConfigTest {
 
     @Test
     void glowingMustBeTrueOrFalse() {
-        Map<String, Object> values = Map.of(
-                "implementation", "mannequin",
-                "colors.first", "AQUA",
-                "colors.second", "GOLD",
-                "glowing", "sometimes",
-                "hide-names", true);
+        var values = new HashMap<>(ghosts("mannequin", "GOLD", true));
+        values.put("glowing", "sometimes");
 
         assertThrows(InvalidConfigException.class, () -> GhostsConfig.from(values));
     }
@@ -68,6 +85,8 @@ class GhostsConfigTest {
                 "colors.first", "AQUA",
                 "colors.second", secondColor,
                 "glowing", glowing,
-                "hide-names", true);
+                "hide-names", true,
+                "armor.enabled", true,
+                "armor.color", "#DEF2FE");
     }
 }

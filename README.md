@@ -38,9 +38,9 @@ Ghosts pile up at the same rate on both sides, so whoever is losing never has mo
 
 What's in the plugin:
 
-- Ghosts look translucent to the player who has to avoid them, with a glowing outline in the color of whoever ran
-  them: light blue for the challenger, orange for the other player. They leave a smoke trail, thicker for recent
-  runs, and a ghost that was carrying the flag still shows it.
+- Ghosts are invisible bodies in ice-white leather armor, which only the player who has to avoid them sees, with a
+  glowing outline in the color of whoever ran them: light blue for the challenger, orange for the other player. They
+  leave a smoke trail, thicker for recent runs, and a ghost that was carrying the flag still shows it.
 - `/dejarun` opens a holographic menu right in front of you, visible only to you. Look at a button and click it.
   From there you can challenge someone, accept a challenge, check stats and the leaderboard, and manage arenas if
   you're an admin.
@@ -101,7 +101,7 @@ Everything is in `plugins/DejaRun/`, and each setting has a comment that explain
 |---|---|
 | `config.yml` | Points to win, countdown, round length, pause between rounds, base radius, contact hitbox, flag colors, time to accept a challenge, leaderboard size, sidebar, menus and arena setup tools |
 | `messages.yml` | All the texts, with their colors, clickable chat buttons and sidebar lines |
-| `ghosts.yml` | Outline color of each player's ghosts, glow, names hidden during a match |
+| `ghosts.yml` | Outline color of each player's ghosts, glow, names hidden during a match, armor and its color |
 | `effects.yml` | Ghost trail, arena preview, look of the holographic menus, sounds |
 | `arenas/` | One file per arena, with its world and both bases. Written by the plugin |
 | `stats.yml` | Player statistics. Written by the plugin |

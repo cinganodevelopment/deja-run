@@ -8,14 +8,17 @@ import java.util.Map;
  * How ghosts are shown, from {@code ghosts.yml}. The glow of a ghost has the color of the side whose run it
  * repeats: {@code firstColor} for the runs of the first base, {@code secondColor} for the second.
  * {@code hideNames} hides the name above the head of a player who has ghosts to avoid, which would otherwise
- * take the color of those ghosts.
+ * take the color of those ghosts. With {@code armor} every ghost wears leather armor of {@code armorColor},
+ * shown only to the player who has to avoid it.
  */
 public record GhostsConfig(
         Implementation implementation,
         GlowColor firstColor,
         GlowColor secondColor,
         boolean glowing,
-        boolean hideNames) {
+        boolean hideNames,
+        boolean armor,
+        int armorColor) {
 
     public static final String FILE = "ghosts.yml";
 
@@ -28,7 +31,9 @@ public record GhostsConfig(
                 section.constant("colors.first", GlowColor.values(), CHAT_COLOR),
                 section.constant("colors.second", GlowColor.values(), CHAT_COLOR),
                 section.flag("glowing"),
-                section.flag("hide-names"));
+                section.flag("hide-names"),
+                section.flag("armor.enabled"),
+                section.color("armor.color"));
     }
 
     public GlowColor color(Side runner) {

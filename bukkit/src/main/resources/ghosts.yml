@@ -1,8 +1,8 @@
 # How ghosts are shown. Possible values: mannequin
 implementation: mannequin
 
-# A ghost looks translucent only to the player who has to avoid it. Everyone else sees at most the glowing
-# outline.
+# A ghost is invisible. The player who has to avoid it sees the armor set below, everyone else sees at most the
+# glowing outline.
 # Outline color, one of the chat colors: AQUA, GOLD, RED, GREEN, WHITE and so on. The outline has the color of
 # whoever made the run, so the ghosts of the two players can be told apart.
 colors:
@@ -15,3 +15,9 @@ glowing: true
 # Hides the name above the head of players who have ghosts to avoid, that is in a match from the second round on.
 # If it stays visible, the name takes the color of the opponent's ghosts.
 hide-names: true
+# Leather armor that ghosts wear, seen only by the player who has to avoid them. Minecraft draws an invisible body
+# as a faint veil even for that player, so without armor a ghost is little more than its outline.
+armor:
+  enabled: true
+  # Color of the armor, written in hexadecimal between quotes: "#RRGGBB".
+  color: "#DEF2FE"
