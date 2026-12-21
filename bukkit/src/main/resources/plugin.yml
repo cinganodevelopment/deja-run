@@ -1,0 +1,14 @@
+name: DejaRun
+version: ${project.version}
+main: dev.cingano.dejarun.DejaRun
+api-version: '26.3'
+commands:
+  dejarun:
+    description: Déjà Run
+permissions:
+  dejarun.play:
+    description: Sfidare altri giocatori, giocare e vedere le statistiche
+    default: true
+  dejarun.admin:
+    description: Gestire le arene e ricaricare i file di configurazione
+    default: op

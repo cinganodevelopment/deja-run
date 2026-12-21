@@ -1,0 +1,17 @@
+# Come vengono mostrati i fantasmi. Valori possibili: mannequin
+implementation: mannequin
+
+# Un fantasma si vede trasparente solo dal giocatore che lo deve evitare. Gli altri vedono al massimo
+# il bordo luminoso.
+# Colore del bordo, uno dei colori della chat: AQUA, GOLD, RED, GREEN, WHITE e così via. Il bordo ha il
+# colore di chi ha fatto la corsa, così si distinguono i fantasmi dei due giocatori.
+colors:
+  # Corse di chi lancia la sfida, che parte dalla base 1.
+  first: AQUA
+  # Corse di chi accetta la sfida, che parte dalla base 2.
+  second: GOLD
+# Bordo luminoso attorno ai fantasmi, visibile anche attraverso i blocchi.
+glowing: true
+# Nasconde il nome sopra la testa di chi ha fantasmi da evitare, cioè in partita dal secondo round in poi.
+# Se resta visibile, il nome prende il colore dei fantasmi dell'avversario.
+hide-names: true

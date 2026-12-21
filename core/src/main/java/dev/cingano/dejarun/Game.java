@@ -1,0 +1,231 @@
+package dev.cingano.dejarun;
+
+import static dev.cingano.dejarun.clock.GameClock.TICKS_PER_SECOND;
+
+import dev.cingano.dejarun.api.ghost.GhostRenderer;
+import dev.cingano.dejarun.api.menu.Menus;
+import dev.cingano.dejarun.api.platform.CommandSender;
+import dev.cingano.dejarun.api.platform.Player;
+import dev.cingano.dejarun.arena.ArenaCommands;
+import dev.cingano.dejarun.arena.ArenaMenus;
+import dev.cingano.dejarun.arena.ArenaRegistry;
+import dev.cingano.dejarun.arena.editor.ArenaEditor;
+import dev.cingano.dejarun.arena.editor.EditorSetup;
+import dev.cingano.dejarun.challenge.Challenges;
+import dev.cingano.dejarun.clock.GameClock;
+import dev.cingano.dejarun.command.Commands;
+import dev.cingano.dejarun.command.Permission;
+import dev.cingano.dejarun.config.EffectsConfig;
+import dev.cingano.dejarun.config.GameConfig;
+import dev.cingano.dejarun.config.GhostsConfig;
+import dev.cingano.dejarun.config.InvalidConfigException;
+import dev.cingano.dejarun.config.Message;
+import dev.cingano.dejarun.config.MessagesConfig;
+import dev.cingano.dejarun.contact.BoxContact;
+import dev.cingano.dejarun.event.Events;
+import dev.cingano.dejarun.event.GameEvent;
+import dev.cingano.dejarun.flag.RenderedFlagPlacer;
+import dev.cingano.dejarun.ghost.PlayerRecorder;
+import dev.cingano.dejarun.ghost.RenderedGhostSpawner;
+import dev.cingano.dejarun.ghost.trail.TrailRenderer;
+import dev.cingano.dejarun.hud.Hud;
+import dev.cingano.dejarun.match.MatchRegistry;
+import dev.cingano.dejarun.match.MatchSetup;
+import dev.cingano.dejarun.menu.HologramMenus;
+import dev.cingano.dejarun.menu.MainMenu;
+import dev.cingano.dejarun.menu.MenuSetup;
+import dev.cingano.dejarun.message.Messages;
+import dev.cingano.dejarun.sidebar.MatchSidebars;
+import dev.cingano.dejarun.stats.Ledger;
+import dev.cingano.dejarun.stats.Statistics;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Predicate;
+
+/**
+ * The whole game, built from the configuration files. The platform drives it from outside: it calls
+ * {@link #tick()} once per server tick and passes on commands, their completions and server events.
+ * {@code /dejarun reload} builds it again from the files.
+ */
+public final class Game {
+
+    private final Platform platform;
+    private Parts parts;
+
+    private Game(Platform platform) {
+        this.platform = platform;
+    }
+
+    public static Game assemble(Platform platform) {
+        var game = new Game(platform);
+        game.parts = game.build();
+        return game;
+    }
+
+    public void start() {
+        for (Feature feature : parts.features()) {
+            feature.start();
+        }
+    }
+
+    public void stop() {
+        for (Feature feature : parts.features().reversed()) {
+            feature.stop();
+        }
+    }
+
+    public void tick() {
+        parts.clock().tick();
+    }
+
+    public void command(CommandSender sender, List<String> args) {
+        parts.commands().dispatch(sender, args);
+    }
+
+    /**
+     * The words that can complete the last of {@code args}, the words typed after {@code /dejarun}.
+     */
+    public List<String> complete(CommandSender sender, List<String> args) {
+        return parts.commands().complete(sender, args);
+    }
+
+    public void publish(GameEvent event) {
+        parts.events().publish(event);
+    }
+
+    private Parts build() {
+        var config = GameConfig.from(platform.loadConfig(GameConfig.FILE), platform::isItem);
+        var effects = EffectsConfig.from(
+                platform.loadConfig(EffectsConfig.FILE),
+                platform::isSimpleParticle,
+                platform::isSound);
+        var messages = new Messages(MessagesConfig.from(platform.loadConfig(MessagesConfig.FILE)));
+        return build(config, effects, messages);
+    }
+
+    private Parts build(GameConfig config, EffectsConfig effects, Messages messages) {
+        var clock = new GameClock();
+        var events = new Events();
+        var commands = new Commands(messages);
+        var menus = new HologramMenus(clock, events, menuSetup(config, effects, messages));
+        var arenas = ArenaRegistry.load(platform.dataFiles(), config.baseRadius(), platform::world);
+        var arenaMenus = new ArenaMenus(commands, menus, messages, arenas, config.menu());
+        var setup = matchSetup(config, effects, events);
+        var matches = new MatchRegistry(clock, events, commands, messages, arenas, setup);
+        var editing = editorSetup(config, effects, messages, setup);
+        var editor = new ArenaEditor(clock, events, commands, arenas, matches, editing, arenaMenus);
+        var features = new ArrayList<Feature>(List.of(
+                menus,
+                new ArenaCommands(commands, messages, arenas, platform::world, arenaMenus),
+                editor,
+                matches,
+                new Hud(events, messages, effects.sounds())));
+        features.addAll(forPlayers(config, clock, events, commands, messages, menus, matches, editor::isPreparing));
+        features.addAll(sidebars(config, events, messages));
+        commands.register("reload", Permission.ADMIN, (sender, args) -> reload(sender, messages));
+        return new Parts(clock, events, commands, matches, features);
+    }
+
+    private MenuSetup menuSetup(GameConfig config, EffectsConfig effects, Messages messages) {
+        var renderer = platform.holograms(effects.menu());
+        return new MenuSetup(renderer, config.menu(), effects.menu(), effects.sounds(), messages);
+    }
+
+    private MatchSetup matchSetup(GameConfig config, EffectsConfig effects, Events events) {
+        var spawner = new RenderedGhostSpawner(renderer(effects));
+        var flags = new RenderedFlagPlacer(platform.banners());
+        var contact = new BoxContact(config.contact());
+        return new MatchSetup(config, events, new PlayerRecorder(), spawner, contact, flags);
+    }
+
+    private EditorSetup editorSetup(GameConfig config, EffectsConfig effects, Messages messages, MatchSetup match) {
+        return new EditorSetup(
+                config,
+                effects,
+                messages,
+                match.flags(),
+                match.recorder(),
+                match.spawner(),
+                platform.chatInput());
+    }
+
+    /**
+     * The features that players use on their own, outside a match: challenges, the main menu and the
+     * statistics. {@code preparing} tells who is preparing an arena.
+     */
+    private List<Feature> forPlayers(
+            GameConfig config,
+            GameClock clock,
+            Events events,
+            Commands commands,
+            Messages messages,
+            Menus menus,
+            MatchRegistry matches,
+            Predicate<Player> preparing) {
+        var challenges = new Challenges(
+                clock,
+                events,
+                commands,
+                messages,
+                matches,
+                platform,
+                menus,
+                preparing,
+                config.challengeTicks());
+        var ledger = Ledger.load(platform.dataFiles());
+        return List.of(
+                challenges,
+                new MainMenu(commands, menus, messages, config.menu(), matches, challenges::challenger),
+                new Statistics(events, commands, messages, ledger, config.leaderboardSize(), menus, config.menu()));
+    }
+
+    private List<Feature> sidebars(GameConfig config, Events events, Messages messages) {
+        if (!config.sidebar()) {
+            return List.of();
+        }
+        int roundSeconds = config.round().maxTicks() / TICKS_PER_SECOND;
+        return List.of(new MatchSidebars(events, messages, platform.sidebars(), roundSeconds));
+    }
+
+    private GhostRenderer renderer(EffectsConfig effects) {
+        var ghosts = GhostsConfig.from(platform.loadConfig(GhostsConfig.FILE));
+        GhostRenderer renderer = switch (ghosts.implementation()) {
+            case MANNEQUIN -> platform.mannequins(ghosts);
+        };
+        if (effects.ghostTrail().enabled()) {
+            return new TrailRenderer(renderer, effects.ghostTrail());
+        }
+        return renderer;
+    }
+
+    /**
+     * Builds the game again from the files. Only between matches, so that a match never changes its rules
+     * halfway, and a broken file leaves the game as it was.
+     */
+    private void reload(CommandSender sender, Messages messages) {
+        if (!parts.matches().isEmpty()) {
+            messages.send(sender, Message.RELOAD_BUSY);
+            return;
+        }
+        Parts fresh;
+        try {
+            fresh = build();
+        } catch (InvalidConfigException e) {
+            messages.send(sender, Message.RELOAD_FAILED, Map.of("error", e.getMessage()));
+            return;
+        }
+        stop();
+        parts = fresh;
+        start();
+        messages.send(sender, Message.RELOADED);
+    }
+
+    private record Parts(
+            GameClock clock,
+            Events events,
+            Commands commands,
+            MatchRegistry matches,
+            List<Feature> features) {
+    }
+}

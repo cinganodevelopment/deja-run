@@ -1,0 +1,104 @@
+# Punti che servono per vincere una partita.
+points-to-win: 5
+
+round:
+  # Conto alla rovescia prima di ogni round, con i giocatori fermi nella propria base.
+  countdown-seconds: 3
+  # Durata massima di un round. Allo scadere nessuno fa punto e le due corse diventano comunque fantasmi.
+  max-seconds: 30
+  # Pausa dopo un punto o un pareggio, prima del conto alla rovescia del round successivo.
+  pause-seconds: 2
+
+# Una base è la zona entro questi blocchi dal centro scelto preparando l'arena. Dentro una base i fantasmi
+# non contano, si prende la bandiera avversaria e si consegna la propria.
+base-radius: 2.0
+
+# Ingombro di un giocatore e di un fantasma, in blocchi: si toccano quando i due ingombri si sovrappongono.
+contact:
+  width: 0.6
+  height: 1.8
+
+# Colori delle bandiere, tra quelli delle tinture: WHITE, ORANGE, LIGHT_BLUE, LIME, RED e così via.
+flags:
+  # Bandiera della base 1, di chi lancia la sfida.
+  first: LIGHT_BLUE
+  # Bandiera della base 2, di chi la accetta.
+  second: ORANGE
+
+# Secondi per accettare una sfida prima che scada.
+challenge-seconds: 30
+
+# Quanti giocatori mostra /dejarun classifica.
+leaderboard-size: 10
+
+# Riquadro a destra dello schermo con lo stato della partita, che ognuno dei due giocatori vede per sé. I testi
+# sono in messages.yml, alla voce sidebar. Con false non compare.
+sidebar: true
+
+# Preparazione delle arene con /dejarun arena crea e /dejarun arena modifica.
+arena-editor:
+  # Strumenti dati al posto dell'inventario: un oggetto di Minecraft e lo slot della hotbar, da 0 a 8.
+  tools:
+    first-base:
+      material: LIGHT_BLUE_BANNER
+      slot: 0
+    second-base:
+      material: ORANGE_BANNER
+      slot: 1
+    test-run:
+      material: CLOCK
+      slot: 4
+    save:
+      material: LIME_DYE
+      slot: 7
+    cancel:
+      material: BARRIER
+      slot: 8
+  # Distanza tra le basi consigliata, in blocchi. Fuori da questi valori l'arena si salva comunque, ma
+  # chi la prepara viene avvisato.
+  corridor-length:
+    min: 25
+    max: 35
+  # Durata di un round che ci si aspetta, in secondi, con cui confrontare la corsa di prova.
+  expected-round-seconds:
+    min: 10
+    max: 15
+  # Secondi per scrivere in chat il nome di un'arena nuova, dopo aver premuto Nuova arena nel menu o scritto
+  # /dejarun arena crea senza il nome.
+  name-seconds: 30
+
+# Menu olografici: /dejarun da solo apre il menu principale, e i comandi a cui manca qualcosa, come il giocatore
+# da sfidare o l'arena, aprono il loro. Un menu compare davanti a chi lo apre e lo vede solo lui. L'aspetto è in
+# effects.yml e i testi in messages.yml, tutti e due alla voce menu.
+menu:
+  # Pulsanti al massimo in una riga e righe al massimo in una pagina. Con più pulsanti il menu va a pagine.
+  columns: 5
+  rows: 2
+  # Il menu si chiude quando chi l'ha aperto si allontana più di tanti blocchi dal punto in cui era.
+  close-distance: 4.0
+  # Oggetto di Minecraft mostrato da ogni pulsante. I pulsanti dei giocatori mostrano la loro testa.
+  items:
+    # In fondo a ogni menu.
+    back: OAK_DOOR
+    previous: ARROW
+    next: SPECTRAL_ARROW
+    close: BARRIER
+    # Menu principale.
+    challenge: IRON_SWORD
+    abandon: WHITE_BANNER
+    stats: BOOK
+    leaderboard: GOLDEN_HELMET
+    arenas: FILLED_MAP
+    reload: COMPARATOR
+    help: KNOWLEDGE_BOOK
+    # Menu delle arene.
+    arena: FILLED_MAP
+    incomplete-arena: MAP
+    new-arena: WRITABLE_BOOK
+    edit: BRUSH
+    visit: ENDER_PEARL
+    delete: TNT
+    # Statistiche di un giocatore.
+    played: LEATHER_BOOTS
+    won: GOLD_INGOT
+    points: ORANGE_BANNER
