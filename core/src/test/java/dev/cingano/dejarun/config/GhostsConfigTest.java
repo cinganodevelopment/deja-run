@@ -36,11 +36,11 @@ class GhostsConfigTest {
 
     @Test
     void errorNamesTheFileTheKeyAndTheValueFound() {
-        Map<String, Object> values = ghosts("mannequin", "AZZURRO", true);
+        Map<String, Object> values = ghosts("mannequin", "SKY_BLUE", true);
 
         var error = assertThrows(InvalidConfigException.class, () -> GhostsConfig.from(values));
 
-        assertEquals("ghosts.yml: colors.second must be a chat color such as AQUA, found AZZURRO", error.getMessage());
+        assertEquals("ghosts.yml: colors.second must be a chat color such as AQUA, found SKY_BLUE", error.getMessage());
     }
 
     @Test

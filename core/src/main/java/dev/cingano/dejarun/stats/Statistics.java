@@ -60,8 +60,8 @@ public final class Statistics implements Feature {
     @Override
     public void start() {
         events.subscribe(MatchEnded.class, ledger::record);
-        commands.register("statistiche", Permission.PLAY, this::show, firstArgument(ledger::names));
-        commands.register("classifica", Permission.PLAY, (sender, args) -> leaderboard(sender));
+        commands.register("stats", Permission.PLAY, this::show, firstArgument(ledger::names));
+        commands.register("top", Permission.PLAY, (sender, args) -> leaderboard(sender));
     }
 
     @Override

@@ -40,9 +40,9 @@ class CommandsTest {
 
     @Test
     void wordsAfterTheNameArePassedToTheSubcommand() {
-        commands.register("arena vai", Permission.PLAY, (sender, args) -> ran.addAll(args));
+        commands.register("arena tp", Permission.PLAY, (sender, args) -> ran.addAll(args));
 
-        commands.dispatch(player, List.of("arena", "vai", "Lobby", "1"));
+        commands.dispatch(player, List.of("arena", "tp", "Lobby", "1"));
 
         assertEquals(List.of("Lobby", "1"), ran);
     }
@@ -50,26 +50,26 @@ class CommandsTest {
     @Test
     void longestMatchingNameWins() {
         commands.register("arena", Permission.PLAY, (sender, args) -> ran.add("arena"));
-        commands.register("arena lista", Permission.PLAY, (sender, args) -> ran.add("arena lista"));
+        commands.register("arena list", Permission.PLAY, (sender, args) -> ran.add("arena list"));
 
-        commands.dispatch(player, List.of("arena", "lista"));
-        commands.dispatch(player, List.of("arena", "altro"));
+        commands.dispatch(player, List.of("arena", "list"));
+        commands.dispatch(player, List.of("arena", "other"));
 
-        assertEquals(List.of("arena lista", "arena"), ran);
+        assertEquals(List.of("arena list", "arena"), ran);
     }
 
     @Test
     void unknownSubcommandIsNamedWithAButtonToTheHelp() {
         var messages = TestMessages.create(Map.of(
-                Message.UNKNOWN_COMMAND, "{command} non esiste <click:/dejarun aiuto>[Aiuto]</click>"));
+                Message.UNKNOWN_COMMAND, "{command} does not exist <click:/dejarun help>[Help]</click>"));
         var named = new Commands(messages);
         named.register("test", Permission.PLAY, (sender, args) -> ran.add("test"));
 
-        named.dispatch(player, List.of("tset", "uno"));
+        named.dispatch(player, List.of("tset", "one"));
 
         assertEquals(List.of(), ran);
-        assertEquals(List.of("tset non esiste [Aiuto]"), player.received);
-        assertEquals("/dejarun aiuto", player.buttons.getFirst().command());
+        assertEquals(List.of("tset does not exist [Help]"), player.received);
+        assertEquals("/dejarun help", player.buttons.getFirst().command());
     }
 
     @Test
@@ -106,12 +106,12 @@ class CommandsTest {
         player.denied.add(Permission.ADMIN.node());
 
         assertFalse(commands.allows(player, "reload"));
-        assertTrue(commands.allows(player, "aiuto"));
+        assertTrue(commands.allows(player, "help"));
     }
 
     @Test
     void helpCanBeAskedForByName() {
-        commands.dispatch(player, List.of("aiuto"));
+        commands.dispatch(player, List.of("help"));
 
         assertEquals(List.of("HELP_HEADER", "HELP_PLAY", "HELP_ADMIN", "HELP_FOOTER"), player.received);
     }
@@ -150,12 +150,12 @@ class CommandsTest {
     @Test
     void completionSuggestsTheNextWordOfTheSubcommands() {
         commands.register("arena", Permission.PLAY, (sender, args) -> ran.add("arena"));
-        commands.register("arena lista", Permission.PLAY, (sender, args) -> ran.add("arena lista"));
-        commands.register("arena elimina", Permission.PLAY, (sender, args) -> ran.add("arena elimina"));
-        commands.register("sfida", Permission.PLAY, (sender, args) -> ran.add("sfida"));
+        commands.register("arena list", Permission.PLAY, (sender, args) -> ran.add("arena list"));
+        commands.register("arena delete", Permission.PLAY, (sender, args) -> ran.add("arena delete"));
+        commands.register("challenge", Permission.PLAY, (sender, args) -> ran.add("challenge"));
 
-        assertEquals(List.of("aiuto", "arena", "sfida"), commands.complete(player, List.of("")));
-        assertEquals(List.of("lista"), commands.complete(player, List.of("ARENA", "L")));
+        assertEquals(List.of("arena", "challenge", "help"), commands.complete(player, List.of("")));
+        assertEquals(List.of("list"), commands.complete(player, List.of("ARENA", "L")));
     }
 
     @Test
@@ -169,13 +169,13 @@ class CommandsTest {
     @Test
     void wordsAfterTheNameAreSuggestedByTheSubcommand() {
         commands.register(
-                "sfida",
+                "challenge",
                 Permission.PLAY,
-                (sender, args) -> ran.add("sfida"),
+                (sender, args) -> ran.add("challenge"),
                 (sender, index) -> index == 0 ? List.of("Alice", "Bob") : List.of());
 
-        assertEquals(List.of("Alice"), commands.complete(player, List.of("sfida", "a")));
-        assertEquals(List.of(), commands.complete(player, List.of("sfida", "Alice", "")));
+        assertEquals(List.of("Alice"), commands.complete(player, List.of("challenge", "a")));
+        assertEquals(List.of(), commands.complete(player, List.of("challenge", "Alice", "")));
     }
 
     private static final class Console implements CommandSender {

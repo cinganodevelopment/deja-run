@@ -51,53 +51,53 @@ class HologramMenusTest {
 
     @Test
     void menuShowsItsTitleAboveItsButtonsAndAButtonToCloseIt() {
-        menus.open(viewer, menu("Menu", "Uno", "Due"));
+        menus.open(viewer, menu("Menu", "One", "Two"));
 
-        assertEquals(List.of("Menu", "Uno", "Due", "MENU_CLOSE"), renderer.shownTexts());
-        assertTrue(renderer.piece("Menu").position.y() > renderer.piece("Uno").position.y());
-        assertTrue(renderer.piece("Uno").position.y() > renderer.piece("MENU_CLOSE").position.y());
+        assertEquals(List.of("Menu", "One", "Two", "MENU_CLOSE"), renderer.shownTexts());
+        assertTrue(renderer.piece("Menu").position.y() > renderer.piece("One").position.y());
+        assertTrue(renderer.piece("One").position.y() > renderer.piece("MENU_CLOSE").position.y());
         assertEquals(List.of(sound(SoundCue.MENU_OPENED)), viewer.sounds);
     }
 
     @Test
     void buttonsOfARowStandSideBySideFromLeftToRight() {
-        menus.open(viewer, menu("Menu", "Uno", "Due"));
+        menus.open(viewer, menu("Menu", "One", "Two"));
 
-        assertEquals(renderer.piece("Uno").position.y(), renderer.piece("Due").position.y());
+        assertEquals(renderer.piece("One").position.y(), renderer.piece("Two").position.y());
         // The viewer looks south, where their right is west.
-        assertTrue(renderer.piece("Uno").position.x() > renderer.piece("Due").position.x());
+        assertTrue(renderer.piece("One").position.x() > renderer.piece("Two").position.x());
     }
 
     @Test
     void wideLabelsMoveTheButtonsApart() {
-        menus.open(viewer, menu("Menu", "Gianluigi_Buffon", "Uno"));
+        menus.open(viewer, menu("Menu", "Gianluigi_Buffon", "One"));
 
         Position first = renderer.piece("Gianluigi_Buffon").position;
-        Position second = renderer.piece("Uno").position;
+        Position second = renderer.piece("One").position;
         assertEquals(1.8, Math.hypot(first.x() - second.x(), first.z() - second.z()), 1e-9);
-        assertEquals(1.8, renderer.piece("Uno").width, 1e-9);
+        assertEquals(1.8, renderer.piece("One").width, 1e-9);
     }
 
     @Test
     void wideLabelsLeaveRoomForFewerButtonsInARow() {
-        menus.open(viewer, menu("Menu", "Gianluigi_Buffon", "Uno", "Due", "Tre"));
+        menus.open(viewer, menu("Menu", "Gianluigi_Buffon", "One", "Two", "Three"));
 
-        assertEquals(renderer.piece("Uno").position.y(), renderer.piece("Gianluigi_Buffon").position.y());
-        assertTrue(renderer.piece("Uno").position.y() > renderer.piece("Due").position.y());
+        assertEquals(renderer.piece("One").position.y(), renderer.piece("Gianluigi_Buffon").position.y());
+        assertTrue(renderer.piece("One").position.y() > renderer.piece("Two").position.y());
     }
 
     @Test
     void buttonsToMoveBetweenMenusKeepTheirOwnSpacing() {
-        menus.open(viewer, menu("Menu", "Uno"));
+        menus.open(viewer, menu("Menu", "One"));
 
-        assertEquals(1, renderer.piece("Uno").width, 1e-9);
+        assertEquals(1, renderer.piece("One").width, 1e-9);
         assertEquals(1.2, renderer.piece("MENU_CLOSE").width, 1e-9);
     }
 
     @Test
     void piecesAppearOnTheFirstTick() {
-        menus.open(viewer, menu("Menu", "Uno"));
-        assertFalse(renderer.piece("Uno").appeared);
+        menus.open(viewer, menu("Menu", "One"));
+        assertFalse(renderer.piece("One").appeared);
 
         clock.tick();
 
@@ -106,42 +106,42 @@ class HologramMenusTest {
 
     @Test
     void buttonPointedAtStandsOutWithASoundAndSparks() {
-        menus.open(viewer, menu("Menu", "Uno", "Due"));
+        menus.open(viewer, menu("Menu", "One", "Two"));
 
-        point("Due");
+        point("Two");
 
-        assertTrue(renderer.piece("Due").highlighted);
-        assertFalse(renderer.piece("Uno").highlighted);
+        assertTrue(renderer.piece("Two").highlighted);
+        assertFalse(renderer.piece("One").highlighted);
         assertEquals(sound(SoundCue.BUTTON_POINTED), viewer.sounds.getLast());
         assertEquals(1, viewer.particles.size());
     }
 
     @Test
     void buttonNoLongerPointedAtGoesBackAsItWas() {
-        menus.open(viewer, menu("Menu", "Uno", "Due"));
-        point("Due");
+        menus.open(viewer, menu("Menu", "One", "Two"));
+        point("Two");
 
-        point("Uno");
+        point("One");
 
-        assertFalse(renderer.piece("Due").highlighted);
-        assertTrue(renderer.piece("Uno").highlighted);
+        assertFalse(renderer.piece("Two").highlighted);
+        assertTrue(renderer.piece("One").highlighted);
     }
 
     @Test
     void clickPressesThePointedButtonAndClosesTheMenu() {
-        menus.open(viewer, menu("Menu", "Uno", "Due"));
-        point("Due");
+        menus.open(viewer, menu("Menu", "One", "Two"));
+        point("Two");
 
         events.publish(new PlayerClicked(viewer));
 
-        assertEquals(List.of("Due"), pressed);
+        assertEquals(List.of("Two"), pressed);
         assertEquals(List.of(), renderer.shown());
         assertEquals(sound(SoundCue.BUTTON_PRESSED), viewer.sounds.getLast());
     }
 
     @Test
     void clickWithoutPointingAtAButtonDoesNothing() {
-        menus.open(viewer, menu("Menu", "Uno"));
+        menus.open(viewer, menu("Menu", "One"));
         viewer.eyes = new Position(0, 65.5, 0, 0, -60);
         clock.tick();
 
@@ -153,8 +153,8 @@ class HologramMenusTest {
 
     @Test
     void clickBeforeTheMenuAppearsPressesNothing() {
-        menus.open(viewer, menu("Menu", "Uno"));
-        viewer.eyes = MenuFrameTest.lookingAt(viewer.eyes, renderer.piece("Uno").position);
+        menus.open(viewer, menu("Menu", "One"));
+        viewer.eyes = MenuFrameTest.lookingAt(viewer.eyes, renderer.piece("One").position);
 
         events.publish(new PlayerClicked(viewer));
 
@@ -163,19 +163,19 @@ class HologramMenusTest {
 
     @Test
     void figureCannotBePointedAtNorPressed() {
-        var figure = new Button(ICON, "Figura", Optional.empty());
+        var figure = new Button(ICON, "Figure", Optional.empty());
         menus.open(viewer, new Menu("Menu", List.of(figure)));
-        point("Figura");
+        point("Figure");
 
         events.publish(new PlayerClicked(viewer));
 
-        assertFalse(renderer.piece("Figura").highlighted);
+        assertFalse(renderer.piece("Figure").highlighted);
         assertTrue(viewer.particles.isEmpty());
     }
 
     @Test
     void closeButtonClosesTheMenu() {
-        menus.open(viewer, menu("Menu", "Uno"));
+        menus.open(viewer, menu("Menu", "One"));
         point("MENU_CLOSE");
 
         events.publish(new PlayerClicked(viewer));
@@ -186,7 +186,7 @@ class HologramMenusTest {
 
     @Test
     void walkingAwayClosesTheMenu() {
-        menus.open(viewer, menu("Menu", "Uno"));
+        menus.open(viewer, menu("Menu", "One"));
 
         viewer.position = new Position(5, 64, 0, 0, 0);
         clock.tick();
@@ -196,7 +196,7 @@ class HologramMenusTest {
 
     @Test
     void menuStaysOpenWhileTheViewerStaysNear() {
-        menus.open(viewer, menu("Menu", "Uno"));
+        menus.open(viewer, menu("Menu", "One"));
 
         viewer.position = new Position(3, 64, 0, 0, 0);
         clock.tick();
@@ -206,25 +206,25 @@ class HologramMenusTest {
 
     @Test
     void newMenuTakesThePlaceOfTheOpenOne() {
-        menus.open(viewer, menu("Primo", "Uno"));
+        menus.open(viewer, menu("First", "One"));
 
-        menus.open(viewer, menu("Secondo", "Due"));
+        menus.open(viewer, menu("Second", "Two"));
 
-        assertEquals(List.of("Secondo", "Due", "MENU_CLOSE"), renderer.shownTexts());
+        assertEquals(List.of("Second", "Two", "MENU_CLOSE"), renderer.shownTexts());
     }
 
     @Test
     void menuOpenedByAButtonCanGoBackToTheOneBefore() {
-        var next = new Button(ICON, "Avanti", () -> menus.open(viewer, menu("Secondo", "Due")));
-        menus.open(viewer, new Menu("Primo", List.of(next)));
-        point("Avanti");
+        var next = new Button(ICON, "Forward", () -> menus.open(viewer, menu("Second", "Two")));
+        menus.open(viewer, new Menu("First", List.of(next)));
+        point("Forward");
         events.publish(new PlayerClicked(viewer));
-        assertEquals(List.of("Secondo", "Due", "MENU_BACK", "MENU_CLOSE"), renderer.shownTexts());
+        assertEquals(List.of("Second", "Two", "MENU_BACK", "MENU_CLOSE"), renderer.shownTexts());
 
         point("MENU_BACK");
         events.publish(new PlayerClicked(viewer));
 
-        assertEquals(List.of("Primo", "Avanti", "MENU_CLOSE"), renderer.shownTexts());
+        assertEquals(List.of("First", "Forward", "MENU_CLOSE"), renderer.shownTexts());
     }
 
     @Test
@@ -243,7 +243,7 @@ class HologramMenusTest {
 
     @Test
     void leavingTheServerTakesTheMenuAway() {
-        menus.open(viewer, menu("Menu", "Uno"));
+        menus.open(viewer, menu("Menu", "One"));
 
         events.publish(new PlayerLeft(viewer));
 
@@ -252,8 +252,8 @@ class HologramMenusTest {
 
     @Test
     void stopTakesEveryMenuAway() {
-        menus.open(viewer, menu("Menu", "Uno"));
-        menus.open(new FakePlayer("Other"), menu("Altro", "Due"));
+        menus.open(viewer, menu("Menu", "One"));
+        menus.open(new FakePlayer("Other"), menu("Another", "Two"));
 
         menus.stop();
 

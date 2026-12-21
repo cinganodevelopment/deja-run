@@ -7,8 +7,8 @@ commands:
     description: Déjà Run
 permissions:
   dejarun.play:
-    description: Sfidare altri giocatori, giocare e vedere le statistiche
+    description: Challenge other players, play and see the stats
     default: true
   dejarun.admin:
-    description: Gestire le arene e ricaricare i file di configurazione
+    description: Manage the arenas and reload the config files
     default: op

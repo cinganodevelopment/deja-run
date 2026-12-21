@@ -34,9 +34,9 @@ class StatisticsTest {
     void start() {
         var messages = TestMessages.create(Map.of(
                 Message.MENU_STATS_TITLE, "{player}",
-                Message.MENU_STATS_PLAYED, "partite {played}",
-                Message.MENU_STATS_WON, "vinte {won}",
-                Message.MENU_STATS_POINTS, "punti {points}",
+                Message.MENU_STATS_PLAYED, "played {played}",
+                Message.MENU_STATS_WON, "won {won}",
+                Message.MENU_STATS_POINTS, "points {points}",
                 Message.MENU_LEADERBOARD_ENTRY, "{rank}. {player}"));
         var ledger = Ledger.load(new FakeDataFiles());
         new Statistics(events, commands, messages, ledger, 10, menus, TestConfigs.game().menu()).start();
@@ -46,10 +46,10 @@ class StatisticsTest {
     void playerSeesTheirResultsInAMenuWithTheirHead() {
         events.publish(new MatchEnded(alice, bob, 5, 2, false));
 
-        commands.dispatch(alice, List.of("statistiche"));
+        commands.dispatch(alice, List.of("stats"));
 
         assertEquals("Alice", menus.last().title());
-        assertEquals(List.of("MENU_STATS_PLAYER", "partite 1", "vinte 1", "punti 5"), menus.labels());
+        assertEquals(List.of("MENU_STATS_PLAYER", "played 1", "won 1", "points 5"), menus.labels());
         assertEquals(new Icon.Head(alice.id()), menus.last().buttons().getFirst().icon());
     }
 
@@ -57,7 +57,7 @@ class StatisticsTest {
     void resultsCannotBePressed() {
         events.publish(new MatchEnded(alice, bob, 5, 2, false));
 
-        commands.dispatch(alice, List.of("statistiche", "bob"));
+        commands.dispatch(alice, List.of("stats", "bob"));
 
         assertTrue(menus.last().buttons().stream().map(Button::action).allMatch(Optional::isEmpty));
     }
@@ -66,7 +66,7 @@ class StatisticsTest {
     void consoleSeesTheResultsInTheChat() {
         events.publish(new MatchEnded(alice, bob, 5, 2, false));
 
-        commands.dispatch(console, List.of("statistiche", "Alice"));
+        commands.dispatch(console, List.of("stats", "Alice"));
 
         assertEquals(List.of("STATS_PLAYER"), console.received);
         assertTrue(menus.opened.isEmpty());
@@ -76,12 +76,12 @@ class StatisticsTest {
     void namesOfWhoPlayedAreSuggested() {
         events.publish(new MatchEnded(alice, bob, 5, 2, false));
 
-        assertEquals(List.of("Alice", "Bob"), commands.complete(alice, List.of("statistiche", "")));
+        assertEquals(List.of("Alice", "Bob"), commands.complete(alice, List.of("stats", "")));
     }
 
     @Test
     void playerWithoutMatchesHasNoStatistics() {
-        commands.dispatch(alice, List.of("statistiche", "Carol"));
+        commands.dispatch(alice, List.of("stats", "Carol"));
 
         assertEquals(List.of("STATS_NONE"), alice.received);
         assertTrue(menus.opened.isEmpty());
@@ -91,7 +91,7 @@ class StatisticsTest {
     void leaderboardShowsTheHeadsOfTheBestPlayersInOrder() {
         events.publish(new MatchEnded(alice, bob, 5, 2, false));
 
-        commands.dispatch(alice, List.of("classifica"));
+        commands.dispatch(alice, List.of("top"));
 
         assertEquals(List.of("1. Alice", "2. Bob"), menus.labels());
         assertEquals(new Icon.Head(bob.id()), menus.last().buttons().getLast().icon());
@@ -100,7 +100,7 @@ class StatisticsTest {
     @Test
     void headInTheLeaderboardOpensTheResultsOfItsPlayer() {
         events.publish(new MatchEnded(alice, bob, 5, 2, false));
-        commands.dispatch(alice, List.of("classifica"));
+        commands.dispatch(alice, List.of("top"));
 
         menus.press("2. Bob");
 
@@ -111,7 +111,7 @@ class StatisticsTest {
     void consoleSeesTheLeaderboardInTheChat() {
         events.publish(new MatchEnded(alice, bob, 5, 2, false));
 
-        commands.dispatch(console, List.of("classifica"));
+        commands.dispatch(console, List.of("top"));
 
         assertEquals(List.of("LEADERBOARD_HEADER", "LEADERBOARD_LINE", "LEADERBOARD_LINE"), console.received);
     }

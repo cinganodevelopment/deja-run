@@ -65,18 +65,18 @@ class ArenaEditorTest {
 
     @Test
     void newArenaIsPreparedWithTheTools() {
-        commands.dispatch(admin, List.of("arena", "crea", "Corridoio"));
+        commands.dispatch(admin, List.of("arena", "create", "Corridor"));
 
         assertEquals(5, admin.tools.size());
-        assertTrue(arenas.isBusy("corridoio"));
+        assertTrue(arenas.isBusy("corridor"));
     }
 
     @Test
     void arenaToEditIsPickedInAMenuWhenLeftOut() {
-        arenas.save("corridoio", ArenaConfig.empty("world").withBase(Side.FIRST, FIRST).withBase(Side.SECOND, SECOND));
+        arenas.save("corridor", ArenaConfig.empty("world").withBase(Side.FIRST, FIRST).withBase(Side.SECOND, SECOND));
 
-        commands.dispatch(admin, List.of("arena", "modifica"));
-        menus.press("corridoio");
+        commands.dispatch(admin, List.of("arena", "edit"));
+        menus.press("corridor");
 
         assertEquals("MENU_ARENA_PICK_EDIT", menus.last().title());
         assertTrue(editor.isPreparing(admin));
@@ -84,7 +84,7 @@ class ArenaEditorTest {
 
     @Test
     void nameLeftOutIsAskedInTheChat() {
-        commands.dispatch(admin, List.of("arena", "crea"));
+        commands.dispatch(admin, List.of("arena", "create"));
 
         assertEquals(List.of("EDITOR_NAME_PROMPT"), admin.received);
         assertTrue(fixture.chat.captured.contains(admin.id()));
@@ -92,20 +92,20 @@ class ArenaEditorTest {
 
     @Test
     void nameWrittenInTheChatCreatesTheArena() {
-        commands.dispatch(admin, List.of("arena", "crea"));
+        commands.dispatch(admin, List.of("arena", "create"));
 
-        events.publish(new ChatTyped(admin, " Corridoio "));
+        events.publish(new ChatTyped(admin, " Corridor "));
 
         assertTrue(editor.isPreparing(admin));
-        assertTrue(arenas.isBusy("corridoio"));
+        assertTrue(arenas.isBusy("corridor"));
         assertFalse(fixture.chat.captured.contains(admin.id()));
     }
 
     @Test
     void writingAnnullaGivesUpTheNewArena() {
-        commands.dispatch(admin, List.of("arena", "crea"));
+        commands.dispatch(admin, List.of("arena", "create"));
 
-        events.publish(new ChatTyped(admin, "Annulla"));
+        events.publish(new ChatTyped(admin, "Cancel"));
 
         assertFalse(editor.isPreparing(admin));
         assertEquals("EDITOR_NAME_CANCELLED", admin.received.getLast());
@@ -114,12 +114,12 @@ class ArenaEditorTest {
 
     @Test
     void waitForTheNameEndsWhenTheTimeRunsOut() {
-        commands.dispatch(admin, List.of("arena", "crea"));
+        commands.dispatch(admin, List.of("arena", "create"));
 
         for (var tick = 0; tick < TestConfigs.game().editor().nameTicks(); tick++) {
             clock.tick();
         }
-        events.publish(new ChatTyped(admin, "corridoio"));
+        events.publish(new ChatTyped(admin, "corridor"));
 
         assertFalse(editor.isPreparing(admin));
         assertEquals("EDITOR_NAME_EXPIRED", admin.received.getLast());
@@ -128,7 +128,7 @@ class ArenaEditorTest {
 
     @Test
     void chatOfAnAdministratorNotAskedIsLeftAlone() {
-        events.publish(new ChatTyped(admin, "corridoio"));
+        events.publish(new ChatTyped(admin, "corridor"));
 
         assertFalse(editor.isPreparing(admin));
         assertTrue(admin.received.isEmpty());
@@ -136,7 +136,7 @@ class ArenaEditorTest {
 
     @Test
     void administratorWhoLeavesIsNoLongerAsked() {
-        commands.dispatch(admin, List.of("arena", "crea"));
+        commands.dispatch(admin, List.of("arena", "create"));
 
         events.publish(new PlayerLeft(admin));
 
@@ -145,7 +145,7 @@ class ArenaEditorTest {
 
     @Test
     void administratorIsPreparingUntilTheArenaIsSaved() {
-        commands.dispatch(admin, List.of("arena", "crea", "corridoio"));
+        commands.dispatch(admin, List.of("arena", "create", "corridor"));
         assertTrue(editor.isPreparing(admin));
         placeBases();
 
@@ -156,7 +156,7 @@ class ArenaEditorTest {
 
     @Test
     void nameThatCannotBeAFileIsRejected() {
-        commands.dispatch(admin, List.of("arena", "crea", "../server"));
+        commands.dispatch(admin, List.of("arena", "create", "../server"));
 
         assertTrue(admin.tools.isEmpty());
         assertEquals(List.of("ARENA_INVALID_NAME"), admin.received);
@@ -164,9 +164,9 @@ class ArenaEditorTest {
 
     @Test
     void existingArenaIsNotCreatedAgain() {
-        arenas.save("corridoio", ArenaConfig.empty("world").withBase(Side.FIRST, FIRST));
+        arenas.save("corridor", ArenaConfig.empty("world").withBase(Side.FIRST, FIRST));
 
-        commands.dispatch(admin, List.of("arena", "crea", "corridoio"));
+        commands.dispatch(admin, List.of("arena", "create", "corridor"));
 
         assertTrue(admin.tools.isEmpty());
         assertEquals(List.of("ARENA_EXISTS"), admin.received);
@@ -174,25 +174,25 @@ class ArenaEditorTest {
 
     @Test
     void editedArenaShowsTheBasesItHas() {
-        arenas.save("corridoio", ArenaConfig.empty("world").withBase(Side.FIRST, FIRST));
+        arenas.save("corridor", ArenaConfig.empty("world").withBase(Side.FIRST, FIRST));
 
-        commands.dispatch(admin, List.of("arena", "modifica", "corridoio"));
+        commands.dispatch(admin, List.of("arena", "edit", "corridor"));
 
         assertEquals(List.of(FIRST), fixture.renderer.previews);
     }
 
     @Test
     void unknownArenaCannotBeEdited() {
-        commands.dispatch(admin, List.of("arena", "modifica", "corridoio"));
+        commands.dispatch(admin, List.of("arena", "edit", "corridor"));
 
         assertEquals(List.of("ARENA_UNKNOWN"), admin.received);
     }
 
     @Test
     void arenaIsEditedFromItsOwnWorld() {
-        arenas.save("corridoio", ArenaConfig.empty("nether").withBase(Side.FIRST, FIRST));
+        arenas.save("corridor", ArenaConfig.empty("nether").withBase(Side.FIRST, FIRST));
 
-        commands.dispatch(admin, List.of("arena", "modifica", "corridoio"));
+        commands.dispatch(admin, List.of("arena", "edit", "corridor"));
 
         assertTrue(admin.tools.isEmpty());
         assertEquals(List.of("ARENA_OTHER_WORLD"), admin.received);
@@ -202,7 +202,7 @@ class ArenaEditorTest {
     void playerInAMatchCannotPrepareAnArena() {
         matches.playing.add(admin);
 
-        commands.dispatch(admin, List.of("arena", "crea", "corridoio"));
+        commands.dispatch(admin, List.of("arena", "create", "corridor"));
 
         assertTrue(admin.tools.isEmpty());
         assertEquals(List.of("CHALLENGE_PLAYING"), admin.received);
@@ -210,10 +210,10 @@ class ArenaEditorTest {
 
     @Test
     void arenaInUseCannotBeEdited() {
-        arenas.save("corridoio", ArenaConfig.empty("world").withBase(Side.FIRST, FIRST));
-        arenas.claim("corridoio");
+        arenas.save("corridor", ArenaConfig.empty("world").withBase(Side.FIRST, FIRST));
+        arenas.claim("corridor");
 
-        commands.dispatch(admin, List.of("arena", "modifica", "corridoio"));
+        commands.dispatch(admin, List.of("arena", "edit", "corridor"));
 
         assertTrue(admin.tools.isEmpty());
         assertEquals(List.of("ARENA_BUSY"), admin.received);
@@ -221,47 +221,47 @@ class ArenaEditorTest {
 
     @Test
     void oneArenaAtATime() {
-        commands.dispatch(admin, List.of("arena", "crea", "corridoio"));
+        commands.dispatch(admin, List.of("arena", "create", "corridor"));
 
-        commands.dispatch(admin, List.of("arena", "crea", "ponte"));
+        commands.dispatch(admin, List.of("arena", "create", "tunnel"));
 
         assertEquals("EDITOR_ALREADY_OPEN", admin.received.getLast());
-        assertFalse(arenas.isBusy("ponte"));
+        assertFalse(arenas.isBusy("tunnel"));
     }
 
     @Test
     void savedArenaIsWrittenAndTheInventoryGivenBack() {
-        commands.dispatch(admin, List.of("arena", "crea", "corridoio"));
+        commands.dispatch(admin, List.of("arena", "create", "corridor"));
         placeBases();
 
         use("save");
 
-        assertTrue(arenas.find("corridoio").orElseThrow().isComplete());
-        assertTrue(files.files.containsKey("arenas/corridoio.yml"));
+        assertTrue(arenas.find("corridor").orElseThrow().isComplete());
+        assertTrue(files.files.containsKey("arenas/corridor.yml"));
         assertTrue(admin.tools.isEmpty());
-        assertFalse(arenas.isBusy("corridoio"));
+        assertFalse(arenas.isBusy("corridor"));
         assertEquals("EDITOR_SAVED_READY", admin.titles.getLast().subtitle());
     }
 
     @Test
     void arenaWithOneBaseIsSavedAsIncomplete() {
-        commands.dispatch(admin, List.of("arena", "crea", "corridoio"));
+        commands.dispatch(admin, List.of("arena", "create", "corridor"));
         admin.position = FIRST;
         use("first-base");
 
         use("save");
 
-        assertFalse(arenas.find("corridoio").orElseThrow().isComplete());
+        assertFalse(arenas.find("corridor").orElseThrow().isComplete());
         assertEquals("EDITOR_SAVED_INCOMPLETE", admin.titles.getLast().subtitle());
     }
 
     @Test
     void arenaWithoutBasesIsNotSaved() {
-        commands.dispatch(admin, List.of("arena", "crea", "corridoio"));
+        commands.dispatch(admin, List.of("arena", "create", "corridor"));
 
         use("save");
 
-        assertTrue(arenas.find("corridoio").isEmpty());
+        assertTrue(arenas.find("corridor").isEmpty());
         assertEquals(5, admin.tools.size());
         assertEquals("EDITOR_NOTHING_TO_SAVE", admin.received.getLast());
     }
@@ -269,27 +269,27 @@ class ArenaEditorTest {
     @Test
     void cancelLeavesTheArenaAsItWas() {
         var arena = ArenaConfig.empty("world").withBase(Side.FIRST, FIRST);
-        arenas.save("corridoio", arena);
-        commands.dispatch(admin, List.of("arena", "modifica", "corridoio"));
+        arenas.save("corridor", arena);
+        commands.dispatch(admin, List.of("arena", "edit", "corridor"));
         admin.position = SECOND;
         use("second-base");
 
         use("cancel");
 
-        assertEquals(Optional.of(arena), arenas.find("corridoio"));
+        assertEquals(Optional.of(arena), arenas.find("corridor"));
         assertTrue(admin.tools.isEmpty());
-        assertFalse(arenas.isBusy("corridoio"));
+        assertFalse(arenas.isBusy("corridor"));
         assertEquals("EDITOR_CLOSED", admin.received.getLast());
     }
 
     @Test
     void administratorWhoLeavesGetsTheInventoryBack() {
-        commands.dispatch(admin, List.of("arena", "crea", "corridoio"));
+        commands.dispatch(admin, List.of("arena", "create", "corridor"));
 
         events.publish(new PlayerLeft(admin));
 
         assertTrue(admin.tools.isEmpty());
-        assertFalse(arenas.isBusy("corridoio"));
+        assertFalse(arenas.isBusy("corridor"));
     }
 
     @Test
@@ -304,19 +304,19 @@ class ArenaEditorTest {
 
     @Test
     void stoppingClosesEveryPreparationWithoutSaving() {
-        commands.dispatch(admin, List.of("arena", "crea", "corridoio"));
+        commands.dispatch(admin, List.of("arena", "create", "corridor"));
         placeBases();
 
         editor.stop();
 
-        assertTrue(arenas.find("corridoio").isEmpty());
+        assertTrue(arenas.find("corridor").isEmpty());
         assertTrue(admin.tools.isEmpty());
         assertEquals("EDITOR_CLOSED", admin.received.getLast());
     }
 
     @Test
     void previewMovesWithTheClock() {
-        commands.dispatch(admin, List.of("arena", "crea", "corridoio"));
+        commands.dispatch(admin, List.of("arena", "create", "corridor"));
         placeBases();
         admin.dust.clear();
 
@@ -327,9 +327,9 @@ class ArenaEditorTest {
 
     @Test
     void arenaNamesAreSuggestedForEditing() {
-        arenas.save("corridoio", ArenaConfig.empty("world").withBase(Side.FIRST, FIRST));
+        arenas.save("corridor", ArenaConfig.empty("world").withBase(Side.FIRST, FIRST));
 
-        assertEquals(List.of("corridoio"), commands.complete(admin, List.of("arena", "modifica", "")));
+        assertEquals(List.of("corridor"), commands.complete(admin, List.of("arena", "edit", "")));
     }
 
     private void placeBases() {

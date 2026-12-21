@@ -112,7 +112,7 @@ class EffectsConfigTest {
     @Test
     void colorMustBeWrittenInHexadecimal() {
         var values = effects(true, "SMOKE", 2, 0.2);
-        values.put("menu.glow-color", "azzurro");
+        values.put("menu.glow-color", "skyblue");
 
         var error = assertThrows(
                 InvalidConfigException.class,
@@ -120,7 +120,7 @@ class EffectsConfigTest {
 
         assertEquals(
                 "effects.yml: menu.glow-color must be a color such as #36B9F4, or #8036B9F4 with its opacity first, "
-                        + "found azzurro",
+                        + "found skyblue",
                 error.getMessage());
     }
 

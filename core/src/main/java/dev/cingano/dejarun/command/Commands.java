@@ -12,7 +12,7 @@ import java.util.TreeSet;
 
 /**
  * The subcommands of {@code /dejarun}. Each feature registers its own, with the permission needed to run it
- * and, when it takes arguments, the words that can complete them. {@code /dejarun aiuto} shows the help, with
+ * and, when it takes arguments, the words that can complete them. {@code /dejarun help} shows the help, with
  * the parts of the permissions the sender has, and so does {@code /dejarun} alone, unless a feature takes it
  * over for players.
  */
@@ -26,11 +26,11 @@ public final class Commands {
 
     public Commands(Messages messages) {
         this.messages = messages;
-        register("aiuto", Permission.PLAY, (sender, args) -> help(sender));
+        register("help", Permission.PLAY, (sender, args) -> help(sender));
     }
 
     /**
-     * Registers a subcommand by its name, which can have more than one word, such as {@code arena lista}.
+     * Registers a subcommand by its name, which can have more than one word, such as {@code arena list}.
      */
     public void register(String path, Permission permission, Subcommand action) {
         register(path, permission, action, NO_WORDS);

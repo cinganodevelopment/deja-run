@@ -26,7 +26,7 @@ class TestRunTest {
     private static final int MAX_ROUND = 100;
 
     private final EditorFixture fixture = new EditorFixture(Map.of(
-            Message.TEST_RUN_FINISHED_TITLE, "{seconds},{tenths}",
+            Message.TEST_RUN_FINISHED_TITLE, "{seconds}.{tenths}",
             Message.TEST_RUN_ON_TIME, "{min}-{max}"));
     private final FakePlayer admin = new FakePlayer("Admin");
     private final Flag flag = fixture.setup.flags().preview(admin, FakePlayer.WORLD, SECOND, DyeColor.ORANGE);
@@ -88,7 +88,7 @@ class TestRunTest {
         race(58);
 
         Title finished = admin.titles.getLast();
-        assertEquals("3,0", finished.title());
+        assertEquals("3.0", finished.title());
         assertEquals("2-4", finished.subtitle());
         assertFalse(flag.isCarried());
     }
@@ -99,7 +99,7 @@ class TestRunTest {
 
         race(0);
 
-        assertEquals("0,1", admin.titles.getLast().title());
+        assertEquals("0.1", admin.titles.getLast().title());
         assertEquals("TEST_RUN_FAST", admin.titles.getLast().subtitle());
     }
 
@@ -109,7 +109,7 @@ class TestRunTest {
 
         race(88);
 
-        assertEquals("4,5", admin.titles.getLast().title());
+        assertEquals("4.5", admin.titles.getLast().title());
         assertEquals("TEST_RUN_SLOW", admin.titles.getLast().subtitle());
     }
 

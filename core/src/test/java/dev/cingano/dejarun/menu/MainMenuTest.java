@@ -31,13 +31,13 @@ class MainMenuTest {
 
     @BeforeEach
     void start() {
-        for (String name : List.of("sfida", "accetta", "abbandona", "statistiche", "classifica")) {
+        for (String name : List.of("challenge", "accept", "leave", "stats", "top")) {
             commands.register(name, Permission.PLAY, (sender, args) -> ran.add(name));
         }
         for (String name : List.of("arena", "reload")) {
             commands.register(name, Permission.ADMIN, (sender, args) -> ran.add(name));
         }
-        var messages = TestMessages.create(Map.of(Message.MENU_MAIN_ACCEPT, "Accetta {player}"));
+        var messages = TestMessages.create(Map.of(Message.MENU_MAIN_ACCEPT, "Accept {player}"));
         new MainMenu(commands, menus, messages, TestConfigs.game().menu(), new Playing(), someone -> challenged)
                 .start();
     }
@@ -75,7 +75,7 @@ class MainMenuTest {
 
         commands.dispatch(player, List.of());
 
-        assertEquals("Accetta Bob", menus.labels().get(1));
+        assertEquals("Accept Bob", menus.labels().get(1));
         assertEquals(new Icon.Head(challenger.id()), menus.last().buttons().get(1).icon());
     }
 
@@ -101,7 +101,7 @@ class MainMenuTest {
 
         menus.press("MENU_MAIN_LEADERBOARD");
 
-        assertEquals(List.of("classifica"), ran);
+        assertEquals(List.of("top"), ran);
     }
 
     @Test
@@ -113,7 +113,7 @@ class MainMenuTest {
         assertEquals(List.of(), ran);
         menus.press("MENU_ABANDON_CONFIRM");
 
-        assertEquals(List.of("abbandona"), ran);
+        assertEquals(List.of("leave"), ran);
     }
 
     private final class Playing implements Matches {

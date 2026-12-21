@@ -51,7 +51,7 @@ public final class MatchRegistry implements Matches, Feature {
 
     @Override
     public void start() {
-        commands.registerForPlayers("abbandona", Permission.PLAY, (player, args) -> abandon(player));
+        commands.registerForPlayers("leave", Permission.PLAY, (player, args) -> abandon(player));
         events.subscribe(PlayerLeft.class, event -> leave(event.player()));
     }
 

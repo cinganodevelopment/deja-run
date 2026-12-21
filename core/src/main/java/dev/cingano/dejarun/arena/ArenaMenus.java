@@ -53,13 +53,13 @@ public final class ArenaMenus {
      */
     void overview(Player admin) {
         var buttons = new ArrayList<>(arenaButtons(arena -> () -> actions(admin, arena)));
-        buttons.add(button(MenuIcon.NEW_ARENA, Message.MENU_ARENA_NEW, Map.of(), run(admin, "crea")));
+        buttons.add(button(MenuIcon.NEW_ARENA, Message.MENU_ARENA_NEW, Map.of(), run(admin, "create")));
         menus.open(admin, new Menu(messages.format(Message.MENU_ARENAS_TITLE, Map.of()), buttons));
     }
 
     void confirmDeletion(Player admin, String arena) {
         Map<String, String> values = Map.of("arena", arena);
-        Runnable confirmed = run(admin, "elimina", arena, ArenaCommands.CONFIRM);
+        Runnable confirmed = run(admin, "delete", arena, ArenaCommands.CONFIRM);
         var delete = button(MenuIcon.DELETE, Message.MENU_ARENA_DELETE_CONFIRM, values, confirmed);
         menus.open(admin, new Menu(messages.format(Message.MENU_ARENA_DELETE_TITLE, values), List.of(delete)));
     }
@@ -67,8 +67,8 @@ public final class ArenaMenus {
     private void actions(Player admin, String arena) {
         Map<String, String> values = Map.of("arena", arena);
         List<Button> buttons = List.of(
-                button(MenuIcon.EDIT, Message.MENU_ARENA_EDIT, values, run(admin, "modifica", arena)),
-                button(MenuIcon.VISIT, Message.MENU_ARENA_VISIT, values, run(admin, "vai", arena)),
+                button(MenuIcon.EDIT, Message.MENU_ARENA_EDIT, values, run(admin, "edit", arena)),
+                button(MenuIcon.VISIT, Message.MENU_ARENA_VISIT, values, run(admin, "tp", arena)),
                 button(MenuIcon.DELETE, Message.MENU_ARENA_DELETE, values, () -> confirmDeletion(admin, arena)));
         menus.open(admin, new Menu(messages.format(Message.MENU_ARENA_ACTIONS_TITLE, values), buttons));
     }

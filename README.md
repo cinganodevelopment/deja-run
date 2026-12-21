@@ -44,15 +44,15 @@ What's in the plugin:
 - `/dejarun` opens a holographic menu right in front of you, visible only to you. Look at a button and click it.
   From there you can challenge someone, accept a challenge, check stats and the leaderboard, and manage arenas if
   you're an admin.
-- Arenas are set up in game. Build the corridor, run `/dejarun arena crea` and you get a set of tools in your
+- Arenas are set up in game. Build the corridor, run `/dejarun arena create` and you get a set of tools in your
   hotbar: place the two bases, look at the preview, time a test run and watch it again as a ghost. Then save.
 - During a match there are titles for the countdown and the points, an action bar with score and time left, a
   sidebar that changes between countdown, round and pause, and a sound for everything that happens.
-- Players start matches on their own with `/dejarun sfida <player>`. The match goes to the first free arena, and
+- Players start matches on their own with `/dejarun challenge <player>`. The match goes to the first free arena, and
   several can run at the same time. Inventory, game mode and position come back when it's over.
 - Matches played, matches won and points scored are saved for every player, and there's a leaderboard.
 - Rules, timings, texts, colors, sounds, particles and menus are all in YAML files, and `/dejarun reload` picks up
-  the changes. The game texts are in Italian: translate `messages.yml` to change them.
+  the changes. Every text the players see is in `messages.yml`, so the game can be translated.
 - It runs on both Spigot and Paper.
 
 <p align="center">
@@ -65,29 +65,27 @@ Put `DejaRun-<version>.jar` in the `plugins` folder and restart the server. On f
 `plugins/DejaRun/` with its config files.
 
 Before anyone can play you need an arena. Build a narrow corridor, about 9 by 30 blocks, stand in it and run
-`/dejarun arena crea <name>`. Use the hotbar tools to place base 1 at one end and base 2 at the other, try a test run
-if you like, and save. Players can now challenge each other with `/dejarun sfida <player>`.
+`/dejarun arena create <name>`. Use the hotbar tools to place base 1 at one end and base 2 at the other, try a test run
+if you like, and save. Players can now challenge each other with `/dejarun challenge <player>`.
 
 <p align="center">
   <img src="docs/images/commands.png" alt="Commands and permissions" width="100%">
 </p>
 
-The commands are in Italian, like the rest of the game.
-
 | Command | What it does | Permission |
 |---|---|---|
 | `/dejarun` | Opens the main menu. From the console it shows the help | everyone |
-| `/dejarun aiuto` | Lists the commands you can use, clickable in chat | `dejarun.play` |
-| `/dejarun sfida [player]` | Challenges a player. Without a name it opens a menu with who's online | `dejarun.play` |
-| `/dejarun accetta` | Accepts the challenge you received | `dejarun.play` |
-| `/dejarun abbandona` | Leaves the match and gives the win to your opponent | `dejarun.play` |
-| `/dejarun statistiche [player]` | Matches played, won and points, yours or someone else's | `dejarun.play` |
-| `/dejarun classifica` | Top players by wins, then by points | `dejarun.play` |
+| `/dejarun help` | Lists the commands you can use, clickable in chat | `dejarun.play` |
+| `/dejarun challenge [player]` | Challenges a player. Without a name it opens a menu with who's online | `dejarun.play` |
+| `/dejarun accept` | Accepts the challenge you received | `dejarun.play` |
+| `/dejarun leave` | Leaves the match and gives the win to your opponent | `dejarun.play` |
+| `/dejarun stats [player]` | Matches played, won and points, yours or someone else's | `dejarun.play` |
+| `/dejarun top` | Top players by wins, then by points | `dejarun.play` |
 | `/dejarun arena` | The arenas and their state, and a button to make a new one | `dejarun.admin` |
-| `/dejarun arena crea [name]` | Sets up a new arena. Without a name it asks for one in chat | `dejarun.admin` |
-| `/dejarun arena modifica [name]` | Moves the bases of an arena | `dejarun.admin` |
-| `/dejarun arena vai [name]` | Takes you to base 1 of an arena | `dejarun.admin` |
-| `/dejarun arena elimina [name]` | Deletes an arena, after asking you to confirm | `dejarun.admin` |
+| `/dejarun arena create [name]` | Sets up a new arena. Without a name it asks for one in chat | `dejarun.admin` |
+| `/dejarun arena edit [name]` | Moves the bases of an arena | `dejarun.admin` |
+| `/dejarun arena tp [name]` | Takes you to base 1 of an arena | `dejarun.admin` |
+| `/dejarun arena delete [name]` | Deletes an arena, after asking you to confirm | `dejarun.admin` |
 | `/dejarun reload` | Reloads the config files, as long as no match is running | `dejarun.admin` |
 
 Everyone has `dejarun.play` by default, operators have `dejarun.admin`. All commands tab-complete, and if you leave
@@ -97,7 +95,7 @@ out an argument, like a player or an arena, a menu opens to pick it.
   <img src="docs/images/configuration.png" alt="Configuration" width="100%">
 </p>
 
-Everything is in `plugins/DejaRun/`. The comments in the files are in Italian.
+Everything is in `plugins/DejaRun/`, and each setting has a comment that explains it.
 
 | File | What's in it |
 |---|---|
@@ -111,15 +109,15 @@ Everything is in `plugins/DejaRun/`. The comments in the files are in Italian.
 This is how `config.yml` starts:
 
 ```yaml
-# Punti che servono per vincere una partita.
+# Points needed to win a match.
 points-to-win: 5
 
 round:
-  # Conto alla rovescia prima di ogni round, con i giocatori fermi nella propria base.
+  # Countdown before each round, with the players held in their base.
   countdown-seconds: 3
-  # Durata massima di un round. Allo scadere nessuno fa punto e le due corse diventano comunque fantasmi.
+  # Longest a round can last. When time runs out nobody scores, and both runs still become ghosts.
   max-seconds: 30
-  # Pausa dopo un punto o un pareggio, prima del conto alla rovescia del round successivo.
+  # Pause after a point or a draw, before the countdown of the next round.
   pause-seconds: 2
 ```
 

@@ -1,17 +1,17 @@
-# Come vengono mostrati i fantasmi. Valori possibili: mannequin
+# How ghosts are shown. Possible values: mannequin
 implementation: mannequin
 
-# Un fantasma si vede trasparente solo dal giocatore che lo deve evitare. Gli altri vedono al massimo
-# il bordo luminoso.
-# Colore del bordo, uno dei colori della chat: AQUA, GOLD, RED, GREEN, WHITE e così via. Il bordo ha il
-# colore di chi ha fatto la corsa, così si distinguono i fantasmi dei due giocatori.
+# A ghost looks translucent only to the player who has to avoid it. Everyone else sees at most the glowing
+# outline.
+# Outline color, one of the chat colors: AQUA, GOLD, RED, GREEN, WHITE and so on. The outline has the color of
+# whoever made the run, so the ghosts of the two players can be told apart.
 colors:
-  # Corse di chi lancia la sfida, che parte dalla base 1.
+  # Runs of who sends the challenge, starting from base 1.
   first: AQUA
-  # Corse di chi accetta la sfida, che parte dalla base 2.
+  # Runs of who accepts the challenge, starting from base 2.
   second: GOLD
-# Bordo luminoso attorno ai fantasmi, visibile anche attraverso i blocchi.
+# Glowing outline around ghosts, visible through blocks too.
 glowing: true
-# Nasconde il nome sopra la testa di chi ha fantasmi da evitare, cioè in partita dal secondo round in poi.
-# Se resta visibile, il nome prende il colore dei fantasmi dell'avversario.
+# Hides the name above the head of players who have ghosts to avoid, that is in a match from the second round on.
+# If it stays visible, the name takes the color of the opponent's ghosts.
 hide-names: true

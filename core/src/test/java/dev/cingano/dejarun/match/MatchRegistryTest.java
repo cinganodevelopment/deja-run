@@ -102,14 +102,14 @@ class MatchRegistryTest {
     void abandonGivesTheMatchToTheOpponent() {
         matches.play(alice, bob);
 
-        commands.dispatch(alice, List.of("abbandona"));
+        commands.dispatch(alice, List.of("leave"));
 
         assertEquals(List.of(new MatchEnded(bob, alice, 0, 0, true)), ended);
     }
 
     @Test
     void playerNotInAMatchCannotAbandon() {
-        commands.dispatch(carol, List.of("abbandona"));
+        commands.dispatch(carol, List.of("leave"));
 
         assertEquals(List.of("MATCH_NOT_PLAYING"), carol.received);
     }
@@ -130,7 +130,7 @@ class MatchRegistryTest {
     private static final class OneArena implements Arenas {
 
         private final Arena arena = new Arena(
-                "corridoio",
+                "corridor",
                 FakePlayer.WORLD,
                 new Base(new Position(0, 64, 0, 0, 0), 2),
                 new Base(new Position(30, 64, 0, 0, 0), 2));

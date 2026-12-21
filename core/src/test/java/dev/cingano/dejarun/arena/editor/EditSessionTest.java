@@ -20,7 +20,7 @@ class EditSessionTest {
 
     private final EditorFixture fixture = new EditorFixture();
     private final FakePlayer admin = new FakePlayer("Admin");
-    private final EditSession session = EditSession.open(admin, "corridoio", ArenaConfig.empty("world"), fixture.setup);
+    private final EditSession session = EditSession.open(admin, "corridor", ArenaConfig.empty("world"), fixture.setup);
 
     @Test
     void administratorHoldsTheToolsInPlaceOfTheInventory() {

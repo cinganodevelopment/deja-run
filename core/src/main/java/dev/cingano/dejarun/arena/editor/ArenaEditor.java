@@ -29,10 +29,10 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * How an administrator prepares an arena: {@code /dejarun arena crea} or {@code modifica} hands them tools
+ * How an administrator prepares an arena: {@code /dejarun arena create} or {@code edit} hands them tools
  * in place of their inventory, and they walk the corridor placing the bases, try a run and save, with a
- * preview of the arena around them. {@code modifica} without a name shows the arenas in a menu, to pick one,
- * and {@code crea} without a name asks for it in the chat.
+ * preview of the arena around them. {@code edit} without a name shows the arenas in a menu, to pick one,
+ * and {@code create} without a name asks for it in the chat.
  */
 public final class ArenaEditor implements Feature {
 
@@ -69,8 +69,8 @@ public final class ArenaEditor implements Feature {
 
     @Override
     public void start() {
-        commands.registerForPlayers("arena crea", Permission.ADMIN, this::create);
-        commands.registerForPlayers("arena modifica", Permission.ADMIN, this::edit, firstArgument(arenas::names));
+        commands.registerForPlayers("arena create", Permission.ADMIN, this::create);
+        commands.registerForPlayers("arena edit", Permission.ADMIN, this::edit, firstArgument(arenas::names));
         events.subscribe(ToolUsed.class, this::toolUsed);
         events.subscribe(ChatTyped.class, this::named);
         events.subscribe(PlayerLeft.class, event -> leave(event.player()));
@@ -114,7 +114,7 @@ public final class ArenaEditor implements Feature {
 
     private void edit(Player admin, List<String> args) {
         if (args.isEmpty()) {
-            menus.pick(admin, Message.MENU_ARENA_PICK_EDIT, "modifica");
+            menus.pick(admin, Message.MENU_ARENA_PICK_EDIT, "edit");
             return;
         }
         if (args.size() != 1) {

@@ -25,7 +25,7 @@ import java.util.function.Function;
  */
 public final class ArenaCommands implements Feature {
 
-    static final String CONFIRM = "conferma";
+    static final String CONFIRM = "confirm";
 
     private final Commands commands;
     private final Messages messages;
@@ -52,9 +52,9 @@ public final class ArenaCommands implements Feature {
     @Override
     public void start() {
         commands.register("arena", Permission.ADMIN, (sender, args) -> overview(sender));
-        commands.register("arena lista", Permission.ADMIN, (sender, args) -> list(sender));
-        commands.register("arena elimina", Permission.ADMIN, this::delete, firstArgument(arenas::names));
-        commands.registerForPlayers("arena vai", Permission.ADMIN, this::visit, firstArgument(arenas::names));
+        commands.register("arena list", Permission.ADMIN, (sender, args) -> list(sender));
+        commands.register("arena delete", Permission.ADMIN, this::delete, firstArgument(arenas::names));
+        commands.registerForPlayers("arena tp", Permission.ADMIN, this::visit, firstArgument(arenas::names));
     }
 
     @Override
@@ -90,7 +90,7 @@ public final class ArenaCommands implements Feature {
     private void delete(CommandSender sender, List<String> args) {
         boolean confirmed = args.size() == 2 && args.get(1).equalsIgnoreCase(CONFIRM);
         if (args.isEmpty() && sender instanceof Player admin) {
-            menus.pick(admin, Message.MENU_ARENA_PICK_DELETE, "elimina");
+            menus.pick(admin, Message.MENU_ARENA_PICK_DELETE, "delete");
             return;
         }
         if (args.size() != 1 && !confirmed) {
@@ -114,7 +114,7 @@ public final class ArenaCommands implements Feature {
 
     private void visit(Player player, List<String> args) {
         if (args.isEmpty()) {
-            menus.pick(player, Message.MENU_ARENA_PICK_VISIT, "vai");
+            menus.pick(player, Message.MENU_ARENA_PICK_VISIT, "tp");
             return;
         }
         if (args.size() != 1) {

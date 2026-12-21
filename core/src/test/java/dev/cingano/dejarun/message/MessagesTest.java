@@ -17,11 +17,11 @@ class MessagesTest {
 
     @Test
     void placeholdersAreFilled() {
-        var messages = TestMessages.create(Map.of(Message.ARENA_DELETED, "Arena {arena} eliminata"));
+        var messages = TestMessages.create(Map.of(Message.ARENA_DELETED, "Arena {arena} deleted"));
 
-        messages.send(player, Message.ARENA_DELETED, Map.of("arena", "corridoio"));
+        messages.send(player, Message.ARENA_DELETED, Map.of("arena", "corridor"));
 
-        assertEquals(List.of("Arena corridoio eliminata"), player.received);
+        assertEquals(List.of("Arena corridor deleted"), player.received);
         assertEquals(List.of(), player.buttons);
     }
 
@@ -29,16 +29,16 @@ class MessagesTest {
     void clickTagsBecomeButtonsThatRunTheCommand() {
         var messages = TestMessages.create(Map.of(
                 Message.ARENA_LIST_ENTRY,
-                "{arena} <click:/dejarun arena vai {arena}>[Vai]</click> "
-                        + "<click:/dejarun arena elimina {arena}>[X]</click>!",
+                "{arena} <click:/dejarun arena tp {arena}>[Teleport]</click> "
+                        + "<click:/dejarun arena delete {arena}>[X]</click>!",
                 Message.BUTTON_RUN,
-                "Esegui {command}"));
+                "Run {command}"));
 
-        messages.send(player, Message.ARENA_LIST_ENTRY, Map.of("arena", "ponte"));
+        messages.send(player, Message.ARENA_LIST_ENTRY, Map.of("arena", "tunnel"));
 
-        assertEquals(List.of("ponte [Vai] [X]!"), player.received);
-        var visit = new ChatButton(Action.RUN, "/dejarun arena vai ponte", "Esegui /dejarun arena vai ponte");
-        var delete = new ChatButton(Action.RUN, "/dejarun arena elimina ponte", "Esegui /dejarun arena elimina ponte");
+        assertEquals(List.of("tunnel [Teleport] [X]!"), player.received);
+        var visit = new ChatButton(Action.RUN, "/dejarun arena tp tunnel", "Run /dejarun arena tp tunnel");
+        var delete = new ChatButton(Action.RUN, "/dejarun arena delete tunnel", "Run /dejarun arena delete tunnel");
         assertEquals(List.of(visit, delete), player.buttons);
     }
 
@@ -46,14 +46,14 @@ class MessagesTest {
     void suggestTagsBecomeButtonsThatWriteTheCommandInTheChatBox() {
         var messages = TestMessages.create(Map.of(
                 Message.CHALLENGE_USAGE,
-                "Uso: <suggest:/dejarun sfida >/dejarun sfida <giocatore></suggest>",
+                "Usage: <suggest:/dejarun challenge >/dejarun challenge <player></suggest>",
                 Message.BUTTON_SUGGEST,
-                "Scrivi {command}"));
+                "Type {command}"));
 
         messages.send(player, Message.CHALLENGE_USAGE);
 
-        assertEquals(List.of("Uso: /dejarun sfida <giocatore>"), player.received);
-        var button = new ChatButton(Action.SUGGEST, "/dejarun sfida ", "Scrivi /dejarun sfida ");
+        assertEquals(List.of("Usage: /dejarun challenge <player>"), player.received);
+        var button = new ChatButton(Action.SUGGEST, "/dejarun challenge ", "Type /dejarun challenge ");
         assertEquals(List.of(button), player.buttons);
     }
 
@@ -61,20 +61,20 @@ class MessagesTest {
     void everyLineIsSentOnItsOwn() {
         var messages = TestMessages.create(Map.of(
                 Message.HELP_HEADER,
-                "\nDeja Run\n<click:/dejarun classifica>/dejarun classifica</click>"));
+                "\nDeja Run\n<click:/dejarun top>/dejarun top</click>"));
 
         messages.send(player, Message.HELP_HEADER);
 
-        assertEquals(List.of("", "Deja Run", "/dejarun classifica"), player.received);
+        assertEquals(List.of("", "Deja Run", "/dejarun top"), player.received);
         assertEquals(1, player.buttons.size());
     }
 
     @Test
     void linesComeWithTheirPlaceholdersFilled() {
-        var messages = TestMessages.create(Map.of(Message.SIDEBAR_ROUND_LINES, "Round {round}\n\nTempo {seconds}"));
+        var messages = TestMessages.create(Map.of(Message.SIDEBAR_ROUND_LINES, "Round {round}\n\nTime {seconds}"));
 
         var lines = messages.lines(Message.SIDEBAR_ROUND_LINES, Map.of("round", 2, "seconds", 14));
 
-        assertEquals(List.of("Round 2", "", "Tempo 14"), lines);
+        assertEquals(List.of("Round 2", "", "Time 14"), lines);
     }
 }

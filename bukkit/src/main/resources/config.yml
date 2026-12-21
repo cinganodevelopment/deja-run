@@ -1,43 +1,43 @@
-# Punti che servono per vincere una partita.
+# Points needed to win a match.
 points-to-win: 5
 
 round:
-  # Conto alla rovescia prima di ogni round, con i giocatori fermi nella propria base.
+  # Countdown before each round, with the players held in their base.
   countdown-seconds: 3
-  # Durata massima di un round. Allo scadere nessuno fa punto e le due corse diventano comunque fantasmi.
+  # Longest a round can last. When time runs out nobody scores, and both runs still become ghosts.
   max-seconds: 30
-  # Pausa dopo un punto o un pareggio, prima del conto alla rovescia del round successivo.
+  # Pause after a point or a draw, before the countdown of the next round.
   pause-seconds: 2
 
-# Una base è la zona entro questi blocchi dal centro scelto preparando l'arena. Dentro una base i fantasmi
-# non contano, si prende la bandiera avversaria e si consegna la propria.
+# A base is the area within this many blocks of the center picked while setting up the arena. Inside a base
+# ghosts don't count, the opponent's flag is taken and your own is delivered.
 base-radius: 2.0
 
-# Ingombro di un giocatore e di un fantasma, in blocchi: si toccano quando i due ingombri si sovrappongono.
+# Size of a player and of a ghost, in blocks: they touch when the two boxes overlap.
 contact:
   width: 0.6
   height: 1.8
 
-# Colori delle bandiere, tra quelli delle tinture: WHITE, ORANGE, LIGHT_BLUE, LIME, RED e così via.
+# Flag colors, among the dye colors: WHITE, ORANGE, LIGHT_BLUE, LIME, RED and so on.
 flags:
-  # Bandiera della base 1, di chi lancia la sfida.
+  # Flag of base 1, of who sends the challenge.
   first: LIGHT_BLUE
-  # Bandiera della base 2, di chi la accetta.
+  # Flag of base 2, of who accepts it.
   second: ORANGE
 
-# Secondi per accettare una sfida prima che scada.
+# Seconds to accept a challenge before it expires.
 challenge-seconds: 30
 
-# Quanti giocatori mostra /dejarun classifica.
+# How many players /dejarun top shows.
 leaderboard-size: 10
 
-# Riquadro a destra dello schermo con lo stato della partita, che ognuno dei due giocatori vede per sé. I testi
-# sono in messages.yml, alla voce sidebar. Con false non compare.
+# Box on the right of the screen with the state of the match, which each of the two players sees for themselves.
+# The texts are in messages.yml, under sidebar. With false it doesn't show.
 sidebar: true
 
-# Preparazione delle arene con /dejarun arena crea e /dejarun arena modifica.
+# Arena setup with /dejarun arena create and /dejarun arena edit.
 arena-editor:
-  # Strumenti dati al posto dell'inventario: un oggetto di Minecraft e lo slot della hotbar, da 0 a 8.
+  # Tools given in place of the inventory: a Minecraft item and its hotbar slot, from 0 to 8.
   tools:
     first-base:
       material: LIGHT_BLUE_BANNER
@@ -54,36 +54,36 @@ arena-editor:
     cancel:
       material: BARRIER
       slot: 8
-  # Distanza tra le basi consigliata, in blocchi. Fuori da questi valori l'arena si salva comunque, ma
-  # chi la prepara viene avvisato.
+  # Suggested distance between the bases, in blocks. Outside these values the arena is saved anyway, but
+  # whoever is setting it up gets a warning.
   corridor-length:
     min: 25
     max: 35
-  # Durata di un round che ci si aspetta, in secondi, con cui confrontare la corsa di prova.
+  # How long a round is expected to last, in seconds, to compare the test run with.
   expected-round-seconds:
     min: 10
     max: 15
-  # Secondi per scrivere in chat il nome di un'arena nuova, dopo aver premuto Nuova arena nel menu o scritto
-  # /dejarun arena crea senza il nome.
+  # Seconds to type the name of a new arena in the chat, after pressing New arena in the menu or running
+  # /dejarun arena create without a name.
   name-seconds: 30
 
-# Menu olografici: /dejarun da solo apre il menu principale, e i comandi a cui manca qualcosa, come il giocatore
-# da sfidare o l'arena, aprono il loro. Un menu compare davanti a chi lo apre e lo vede solo lui. L'aspetto è in
-# effects.yml e i testi in messages.yml, tutti e due alla voce menu.
+# Holographic menus: /dejarun alone opens the main menu, and commands missing something, like the player to
+# challenge or the arena, open their own. A menu appears in front of whoever opens it, and only they see it. The
+# look is in effects.yml and the texts in messages.yml, both under menu.
 menu:
-  # Pulsanti al massimo in una riga e righe al massimo in una pagina. Con più pulsanti il menu va a pagine.
+  # Most buttons in a row and most rows in a page. With more buttons the menu goes on to more pages.
   columns: 5
   rows: 2
-  # Il menu si chiude quando chi l'ha aperto si allontana più di tanti blocchi dal punto in cui era.
+  # The menu closes when whoever opened it moves more than this many blocks from where they were.
   close-distance: 4.0
-  # Oggetto di Minecraft mostrato da ogni pulsante. I pulsanti dei giocatori mostrano la loro testa.
+  # Minecraft item shown by each button. Player buttons show their head.
   items:
-    # In fondo a ogni menu.
+    # At the bottom of every menu.
     back: OAK_DOOR
     previous: ARROW
     next: SPECTRAL_ARROW
     close: BARRIER
-    # Menu principale.
+    # Main menu.
     challenge: IRON_SWORD
     abandon: WHITE_BANNER
     stats: BOOK
@@ -91,14 +91,14 @@ menu:
     arenas: FILLED_MAP
     reload: COMPARATOR
     help: KNOWLEDGE_BOOK
-    # Menu delle arene.
+    # Arena menus.
     arena: FILLED_MAP
     incomplete-arena: MAP
     new-arena: WRITABLE_BOOK
     edit: BRUSH
     visit: ENDER_PEARL
     delete: TNT
-    # Statistiche di un giocatore.
+    # Stats of a player.
     played: LEATHER_BOOTS
     won: GOLD_INGOT
     points: ORANGE_BANNER

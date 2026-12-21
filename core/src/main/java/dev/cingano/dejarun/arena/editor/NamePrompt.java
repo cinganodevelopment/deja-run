@@ -14,11 +14,11 @@ import java.util.UUID;
 
 /**
  * The administrators asked to write in the chat the name of the arena they want to create. The game waits for
- * one line, which nobody else sees, until the time runs out. Writing {@code annulla} gives up.
+ * one line, which nobody else sees, until the time runs out. Writing {@code cancel} gives up.
  */
 final class NamePrompt {
 
-    private static final String CANCEL = "annulla";
+    private static final String CANCEL = "cancel";
 
     private final ChatInput chat;
     private final Messages messages;

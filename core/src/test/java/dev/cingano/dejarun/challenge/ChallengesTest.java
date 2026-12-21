@@ -41,7 +41,7 @@ class ChallengesTest {
             commands,
             TestMessages.create(Map.of(
                     Message.MENU_CHALLENGE_PLAYER, "{player}",
-                    Message.MENU_CHALLENGE_BUSY, "{player} occupato")),
+                    Message.MENU_CHALLENGE_BUSY, "{player} busy")),
             matches,
             new Online(),
             menus,
@@ -55,9 +55,9 @@ class ChallengesTest {
 
     @Test
     void acceptedChallengeStartsAMatchWithTheChallengerFirst() {
-        commands.dispatch(alice, List.of("sfida", "Bob"));
+        commands.dispatch(alice, List.of("challenge", "Bob"));
 
-        commands.dispatch(bob, List.of("accetta"));
+        commands.dispatch(bob, List.of("accept"));
 
         assertEquals(List.of(List.of(alice, bob)), matches.started);
         assertEquals(List.of("CHALLENGE_SENT"), alice.received);
@@ -66,10 +66,10 @@ class ChallengesTest {
 
     @Test
     void challengeIsAcceptedOnlyOnce() {
-        commands.dispatch(alice, List.of("sfida", "Bob"));
-        commands.dispatch(bob, List.of("accetta"));
+        commands.dispatch(alice, List.of("challenge", "Bob"));
+        commands.dispatch(bob, List.of("accept"));
 
-        commands.dispatch(bob, List.of("accetta"));
+        commands.dispatch(bob, List.of("accept"));
 
         assertEquals(1, matches.started.size());
         assertEquals("CHALLENGE_NONE", bob.received.getLast());
@@ -77,10 +77,10 @@ class ChallengesTest {
 
     @Test
     void challengeExpiresAfterTheTimeLimit() {
-        commands.dispatch(alice, List.of("sfida", "Bob"));
+        commands.dispatch(alice, List.of("challenge", "Bob"));
 
         ticks(EXPIRY);
-        commands.dispatch(bob, List.of("accetta"));
+        commands.dispatch(bob, List.of("accept"));
 
         assertEquals(List.of(), matches.started);
         assertEquals(List.of("CHALLENGE_SENT", "CHALLENGE_EXPIRED"), alice.received);
@@ -88,24 +88,24 @@ class ChallengesTest {
 
     @Test
     void challengeCanBeAcceptedUntilItExpires() {
-        commands.dispatch(alice, List.of("sfida", "Bob"));
+        commands.dispatch(alice, List.of("challenge", "Bob"));
 
         ticks(EXPIRY - 1);
-        commands.dispatch(bob, List.of("accetta"));
+        commands.dispatch(bob, List.of("accept"));
 
         assertEquals(1, matches.started.size());
     }
 
     @Test
     void playerWhoIsNotOnlineCannotBeChallenged() {
-        commands.dispatch(alice, List.of("sfida", "Carol"));
+        commands.dispatch(alice, List.of("challenge", "Carol"));
 
         assertEquals(List.of("CHALLENGE_OFFLINE"), alice.received);
     }
 
     @Test
     void playerCannotChallengeThemselves() {
-        commands.dispatch(alice, List.of("sfida", "alice"));
+        commands.dispatch(alice, List.of("challenge", "alice"));
 
         assertEquals(List.of("CHALLENGE_SELF"), alice.received);
     }
@@ -114,7 +114,7 @@ class ChallengesTest {
     void playerInAMatchCannotBeChallenged() {
         matches.playing.add(bob);
 
-        commands.dispatch(alice, List.of("sfida", "Bob"));
+        commands.dispatch(alice, List.of("challenge", "Bob"));
 
         assertEquals(List.of("CHALLENGE_BUSY"), alice.received);
     }
@@ -123,7 +123,7 @@ class ChallengesTest {
     void playerPreparingAnArenaCannotBeChallenged() {
         preparing.add(bob);
 
-        commands.dispatch(alice, List.of("sfida", "Bob"));
+        commands.dispatch(alice, List.of("challenge", "Bob"));
 
         assertEquals(List.of("CHALLENGE_BUSY"), alice.received);
     }
@@ -132,17 +132,17 @@ class ChallengesTest {
     void playerPreparingAnArenaCannotChallenge() {
         preparing.add(alice);
 
-        commands.dispatch(alice, List.of("sfida", "Bob"));
+        commands.dispatch(alice, List.of("challenge", "Bob"));
 
         assertEquals(List.of("CHALLENGE_PREPARING"), alice.received);
     }
 
     @Test
     void playerPreparingAnArenaCannotAccept() {
-        commands.dispatch(alice, List.of("sfida", "Bob"));
+        commands.dispatch(alice, List.of("challenge", "Bob"));
         preparing.add(bob);
 
-        commands.dispatch(bob, List.of("accetta"));
+        commands.dispatch(bob, List.of("accept"));
 
         assertEquals(List.of(), matches.started);
         assertEquals("CHALLENGE_PREPARING", bob.received.getLast());
@@ -150,10 +150,10 @@ class ChallengesTest {
 
     @Test
     void challengeOfAPlayerWhoLeftCannotBeAccepted() {
-        commands.dispatch(alice, List.of("sfida", "Bob"));
+        commands.dispatch(alice, List.of("challenge", "Bob"));
 
         events.publish(new PlayerLeft(alice));
-        commands.dispatch(bob, List.of("accetta"));
+        commands.dispatch(bob, List.of("accept"));
 
         assertEquals(List.of(), matches.started);
     }
@@ -161,9 +161,9 @@ class ChallengesTest {
     @Test
     void bothPlayersHearWhenNoArenaIsFree() {
         matches.arenaFree = false;
-        commands.dispatch(alice, List.of("sfida", "Bob"));
+        commands.dispatch(alice, List.of("challenge", "Bob"));
 
-        commands.dispatch(bob, List.of("accetta"));
+        commands.dispatch(bob, List.of("accept"));
 
         assertEquals("CHALLENGE_NO_ARENA", alice.received.getLast());
         assertEquals("CHALLENGE_NO_ARENA", bob.received.getLast());
@@ -171,10 +171,10 @@ class ChallengesTest {
 
     @Test
     void challengerIsKnownUntilTheChallengeIsAccepted() {
-        commands.dispatch(alice, List.of("sfida", "Bob"));
+        commands.dispatch(alice, List.of("challenge", "Bob"));
         assertEquals(Optional.of(alice), challenges.challenger(bob));
 
-        commands.dispatch(bob, List.of("accetta"));
+        commands.dispatch(bob, List.of("accept"));
 
         assertEquals(Optional.empty(), challenges.challenger(bob));
     }
@@ -183,7 +183,7 @@ class ChallengesTest {
     void challengeWithoutANameShowsTheOtherPlayersByTheirHeads() {
         online.add(new FakePlayer("carol"));
 
-        commands.dispatch(alice, List.of("sfida"));
+        commands.dispatch(alice, List.of("challenge"));
 
         assertEquals(List.of("Bob", "carol"), menus.labels());
         assertEquals(new Icon.Head(bob.id()), menus.last().buttons().getFirst().icon());
@@ -191,7 +191,7 @@ class ChallengesTest {
 
     @Test
     void pressingAPlayerChallengesThem() {
-        commands.dispatch(alice, List.of("sfida"));
+        commands.dispatch(alice, List.of("challenge"));
 
         menus.press("Bob");
 
@@ -203,16 +203,16 @@ class ChallengesTest {
     void playerWhoCannotPlayIsShownAsSuch() {
         matches.playing.add(bob);
 
-        commands.dispatch(alice, List.of("sfida"));
+        commands.dispatch(alice, List.of("challenge"));
 
-        assertEquals(List.of("Bob occupato"), menus.labels());
+        assertEquals(List.of("Bob busy"), menus.labels());
     }
 
     @Test
     void playerAloneOnlineIsToldThereIsNobodyToChallenge() {
         online.remove(bob);
 
-        commands.dispatch(alice, List.of("sfida"));
+        commands.dispatch(alice, List.of("challenge"));
 
         assertTrue(menus.opened.isEmpty());
         assertEquals(List.of("MENU_CHALLENGE_NOBODY"), alice.received);
@@ -220,7 +220,7 @@ class ChallengesTest {
 
     @Test
     void onlinePlayersAreSuggested() {
-        assertEquals(List.of("Bob"), commands.complete(alice, List.of("sfida", "b")));
+        assertEquals(List.of("Bob"), commands.complete(alice, List.of("challenge", "b")));
     }
 
     private void ticks(int count) {

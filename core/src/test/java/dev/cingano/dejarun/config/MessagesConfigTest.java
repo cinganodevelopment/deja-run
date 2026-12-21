@@ -15,10 +15,10 @@ class MessagesConfigTest {
 
     @Test
     void colorCodesBecomeChatColors() {
-        var values = everyText("testo");
-        values.put("arena.deleted", "&7Fatto &Fora");
+        var values = everyText("text");
+        values.put("arena.deleted", "&7Done &Fnow");
 
-        assertEquals("§7Fatto §fora", MessagesConfig.from(values).texts().get(Message.ARENA_DELETED));
+        assertEquals("§7Done §fnow", MessagesConfig.from(values).texts().get(Message.ARENA_DELETED));
     }
 
     @Test
@@ -30,36 +30,36 @@ class MessagesConfigTest {
 
     @Test
     void listOfLinesBecomesOneTextWithLineBreaks() {
-        var values = everyText("testo");
-        values.put("help.header", List.of("", "&fDeja Run", "&7Ruba la bandiera"));
+        var values = everyText("text");
+        values.put("help.header", List.of("", "&fDeja Run", "&7Steal the flag"));
 
-        assertEquals("\n§fDeja Run\n§7Ruba la bandiera", MessagesConfig.from(values).texts().get(Message.HELP_HEADER));
+        assertEquals("\n§fDeja Run\n§7Steal the flag", MessagesConfig.from(values).texts().get(Message.HELP_HEADER));
     }
 
     @Test
     void listWithSomethingOtherThanTextIsRejected() {
-        var values = everyText("testo");
-        values.put("help.footer", List.of("riga", 3));
+        var values = everyText("text");
+        values.put("help.footer", List.of("line", 3));
 
         var error = assertThrows(InvalidConfigException.class, () -> MessagesConfig.from(values));
 
         assertEquals(
-                "messages.yml: help.footer must be a text or a list of texts, found [riga, 3]",
+                "messages.yml: help.footer must be a text or a list of texts, found [line, 3]",
                 error.getMessage());
     }
 
     @Test
     void sidebarCanHaveFifteenLines() {
-        var values = everyText("testo");
-        values.put("sidebar.round.lines", Collections.nCopies(15, "riga"));
+        var values = everyText("text");
+        values.put("sidebar.round.lines", Collections.nCopies(15, "line"));
 
         assertEquals(15, MessagesConfig.from(values).texts().get(Message.SIDEBAR_ROUND_LINES).split("\n").length);
     }
 
     @Test
     void sidebarWithMoreLinesThanMinecraftShowsIsRejected() {
-        var values = everyText("testo");
-        values.put("sidebar.pause.lines", Collections.nCopies(16, "riga"));
+        var values = everyText("text");
+        values.put("sidebar.pause.lines", Collections.nCopies(16, "line"));
 
         var error = assertThrows(InvalidConfigException.class, () -> MessagesConfig.from(values));
 
@@ -69,7 +69,7 @@ class MessagesConfigTest {
 
     @Test
     void readsTheTitleTimes() {
-        var config = MessagesConfig.from(everyText("testo"));
+        var config = MessagesConfig.from(everyText("text"));
 
         assertEquals(new TitleTimes(0, 30, 10), config.titleTimes());
     }

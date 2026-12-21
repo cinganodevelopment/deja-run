@@ -1,78 +1,78 @@
-# Scia che i fantasmi lasciano dietro di sé. La vede solo il giocatore che li deve evitare.
+# Trail that ghosts leave behind them. Only the player who has to avoid them sees it.
 ghost-trail:
   enabled: true
-  # Una particella di Minecraft che non richiede dati, per esempio SMOKE, LARGE_SMOKE, SOUL, ASH,
-  # WHITE_ASH, SCULK_SOUL.
+  # A Minecraft particle that needs no extra data, for example SMOKE, LARGE_SMOKE, SOUL, ASH, WHITE_ASH,
+  # SCULK_SOUL.
   particle: SMOKE
-  # Particelle create a ogni tick dal fantasma del round appena giocato.
+  # Particles made every tick by the ghost of the round just played.
   count: 4
-  # Particelle in meno per ogni round più vecchio, fino a un minimo di una: la scia dice quanto è vecchia
-  # una corsa.
+  # How many particles fewer for each older round, down to one: the trail tells how old a run is.
   fade: 1
-  # Quanto si allargano le particelle attorno al fantasma, in blocchi.
+  # How far the particles spread around the ghost, in blocks.
   spread: 0.15
-  # Velocità delle particelle appena create. 0 le lascia quasi ferme.
+  # Speed of the particles when they are made. 0 leaves them almost still.
   speed: 0.01
 
-# Anteprima dell'arena che vede solo chi la sta preparando, fatta di polvere dei colori delle bandiere: un
-# anello largo quanto la base attorno a ogni base, due linee che scorrono da una base all'altra e una
-# spirale che sale attorno alla base appena messa.
+# Preview of the arena that only whoever is setting it up sees, made of dust in the flag colors: a ring as wide
+# as the base around each base, two lines flowing from one base to the other and a spiral rising around the base
+# just placed.
 arena-preview:
-  # Grandezza della polvere, da 0.01 a 4. 1 è quella della polvere di redstone.
+  # Size of the dust, from 0.01 to 4. 1 is the size of redstone dust.
   dust-size: 1.0
-  # Punti di polvere di ogni anello.
+  # Dust points in each ring.
   ring-points: 24
-  # Distanza tra due punti delle linee, in blocchi.
+  # Distance between two points of the lines, in blocks.
   line-spacing: 1.0
-  # Ogni quanti tick si ridisegnano anelli e linee (20 tick fanno un secondo).
+  # Every how many ticks rings and lines are drawn again (20 ticks make a second).
   refresh-ticks: 4
-  # Durata della spirale, in tick, e altezza che raggiunge, in blocchi.
+  # How long the spiral lasts, in ticks, and how high it goes, in blocks.
   rise-ticks: 20
   rise-height: 2.0
 
-# Aspetto dei menu olografici, con le misure in blocchi. Un pulsante è un oggetto con sotto una scritta: quello su
-# cui si punta il mirino si ingrandisce, si illumina, fa qualche scintilla e cambia lo sfondo della scritta.
+# Look of the holographic menus, with sizes in blocks. A button is an item with a label under it: the one under
+# the crosshair grows, glows, gives off a few sparks and changes the background of its label.
 menu:
-  # Distanza tra gli occhi del giocatore e il menu.
+  # Distance between the player's eyes and the menu.
   distance: 3.5
-  # Distanza minima tra i centri di due pulsanti vicini nella stessa riga, e distanza tra due righe.
+  # Shortest distance between the centers of two buttons next to each other in a row, and distance between two
+  # rows.
   spacing: 1.0
   row-spacing: 1.2
-  # Spazio minimo tra le scritte di due pulsanti vicini: con scritte lunghe, come i nomi dei giocatori, i
-  # pulsanti si allontanano.
+  # Smallest gap between the labels of two buttons next to each other: with long labels, like player names, the
+  # buttons move apart.
   label-spacing: 0.25
-  # Larghezza massima di una riga di pulsanti: con scritte lunghe in una riga ci stanno meno pulsanti, e il menu
-  # va su più righe o pagine.
+  # Widest a row of buttons can be: with long labels fewer buttons fit in a row, and the menu goes on to more rows
+  # or pages.
   max-width: 6.5
-  # Distanza tra il centro dell'oggetto e la parte alta della scritta sotto.
+  # Distance between the center of the item and the top of the label under it.
   label-gap: 0.45
-  # Grandezza dell'oggetto, dell'oggetto quando ci si punta il mirino, delle scritte dei pulsanti e del titolo.
-  # 1 è la grandezza normale.
+  # Size of the item, of the item under the crosshair, of the button labels and of the title. 1 is the normal
+  # size.
   icon-scale: 0.5
   hover-scale: 0.7
   label-scale: 0.7
   title-scale: 1.2
-  # Tick che servono a un pulsante per comparire, ingrandirsi e tornare com'era (20 tick fanno un secondo).
+  # Ticks a button takes to appear, grow and shrink back (20 ticks make a second).
   animation-ticks: 4
-  # I colori si scrivono in esadecimale tra virgolette: "#RRGGBB", oppure "#AARRGGBB" con davanti l'opacità,
-  # da 00 (trasparente) a FF (pieno).
-  # Bordo luminoso dell'oggetto puntato.
+  # Colors are written in hexadecimal between quotes: "#RRGGBB", or "#AARRGGBB" with the opacity in front, from
+  # 00 (transparent) to FF (solid).
+  # Glowing outline of the item under the crosshair.
   glow-color: "#36B9F4"
-  # Sfondo della scritta di un pulsante, normale e quando ci si punta il mirino.
+  # Background of a button label, normally and under the crosshair.
   label-background: "#60000000"
   hover-background: "#A036B9F4"
-  # Scintille attorno all'oggetto puntato: una particella che non richiede dati, quante sono (0 per nessuna),
-  # quanto si allargano e la loro velocità.
+  # Sparks around the item under the crosshair: a particle that needs no extra data, how many (0 for none), how
+  # far they spread and their speed.
   hover-particles:
     particle: ELECTRIC_SPARK
     count: 6
     spread: 0.2
     speed: 0.0
 
-# Suoni della partita, della preparazione delle arene e dei menu, li sente solo il giocatore interessato. sound è il
-# nome di un suono di Minecraft, come quelli del comando /playsound. volume parte da 0, pitch va da 0.5 a 2.
+# Sounds of the match, of the arena setup and of the menus, heard only by the player they concern. sound is the
+# name of a Minecraft sound, like those of the /playsound command. volume starts at 0, pitch goes from 0.5 to 2.
 sounds:
-  # Ogni secondo del conto alla rovescia.
+  # Every second of the countdown.
   countdown:
     sound: block.note_block.hat
     volume: 1.0
@@ -81,12 +81,12 @@ sounds:
     sound: block.note_block.pling
     volume: 1.0
     pitch: 2.0
-  # A chi prende la bandiera avversaria.
+  # To whoever takes the opponent's flag.
   flag-taken:
     sound: entity.experience_orb.pickup
     volume: 1.0
     pitch: 1.0
-  # A chi si è visto prendere la bandiera.
+  # To whoever had their flag taken.
   flag-stolen:
     sound: block.note_block.bass
     volume: 1.0
@@ -115,7 +115,7 @@ sounds:
     sound: block.beacon.deactivate
     volume: 1.0
     pitch: 1.0
-  # A chi apre la preparazione di un'arena.
+  # To whoever starts setting up an arena.
   editor-opened:
     sound: block.beacon.activate
     volume: 1.0
@@ -132,12 +132,12 @@ sounds:
     sound: entity.player.levelup
     volume: 1.0
     pitch: 1.2
-  # A chi apre un menu.
+  # To whoever opens a menu.
   menu-opened:
     sound: block.beacon.power_select
     volume: 0.5
     pitch: 1.8
-  # Quando il mirino passa su un pulsante.
+  # When the crosshair moves onto a button.
   button-pointed:
     sound: block.amethyst_block.hit
     volume: 0.6

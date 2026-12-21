@@ -30,7 +30,7 @@ import java.util.function.Predicate;
 
 /**
  * How two players start a match on their own: one challenges the other, who accepts within a time limit.
- * {@code /dejarun sfida} without a name shows the players online in a menu, to pick one.
+ * {@code /dejarun challenge} without a name shows the players online in a menu, to pick one.
  */
 public final class Challenges implements Feature {
 
@@ -74,8 +74,8 @@ public final class Challenges implements Feature {
 
     @Override
     public void start() {
-        commands.registerForPlayers("sfida", Permission.PLAY, this::challenge, firstArgument(players::playerNames));
-        commands.registerForPlayers("accetta", Permission.PLAY, (player, args) -> accept(player));
+        commands.registerForPlayers("challenge", Permission.PLAY, this::challenge, firstArgument(players::playerNames));
+        commands.registerForPlayers("accept", Permission.PLAY, (player, args) -> accept(player));
         events.subscribe(PlayerLeft.class, event -> forget(event.player()));
         ticking = clock.onTick(this::expire);
     }

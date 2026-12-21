@@ -12,9 +12,9 @@ class CompletionTest {
 
     @Test
     void wordsOfTheFirstArgumentAreNotOfferedForTheOthers() {
-        var completion = Completion.firstArgument(() -> List.of("corridoio", "ponte"));
+        var completion = Completion.firstArgument(() -> List.of("corridor", "tunnel"));
 
-        assertEquals(List.of("corridoio", "ponte"), completion.words(player, 0));
+        assertEquals(List.of("corridor", "tunnel"), completion.words(player, 0));
         assertEquals(List.of(), completion.words(player, 1));
     }
 }

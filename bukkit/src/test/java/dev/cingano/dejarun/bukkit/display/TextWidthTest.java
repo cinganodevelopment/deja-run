@@ -8,7 +8,7 @@ class TextWidthTest {
 
     @Test
     void mostLettersTakeSixPixels() {
-        assertEquals(18, TextWidth.pixels("Uno"));
+        assertEquals(18, TextWidth.pixels("One"));
     }
 
     @Test

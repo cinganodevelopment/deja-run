@@ -65,12 +65,12 @@ class GameConfigTest {
     @Test
     void menuIconMustBeAnItem() {
         var values = game();
-        values.put("menu.items.close", "PORTA");
+        values.put("menu.items.close", "DOOR");
 
         var error = assertThrows(InvalidConfigException.class, () -> GameConfig.from(values, ITEMS));
 
         assertEquals(
-                "config.yml: menu.items.close must be a Minecraft item such as CLOCK, found PORTA",
+                "config.yml: menu.items.close must be a Minecraft item such as CLOCK, found DOOR",
                 error.getMessage());
     }
 
@@ -101,11 +101,11 @@ class GameConfigTest {
     @Test
     void flagColorMustBeADyeColor() {
         var values = game();
-        values.put("flags.second", "AZZURRO");
+        values.put("flags.second", "SKY_BLUE");
 
         var error = assertThrows(InvalidConfigException.class, () -> GameConfig.from(values, ITEMS));
 
-        assertEquals("config.yml: flags.second must be a dye color such as ORANGE, found AZZURRO", error.getMessage());
+        assertEquals("config.yml: flags.second must be a dye color such as ORANGE, found SKY_BLUE", error.getMessage());
     }
 
     @Test
@@ -119,13 +119,13 @@ class GameConfigTest {
     @Test
     void toolMustBeAnItem() {
         var values = game();
-        values.put("arena-editor.tools.test-run.material", "OROLOGIO");
+        values.put("arena-editor.tools.test-run.material", "WATCH");
 
         var error = assertThrows(InvalidConfigException.class, () -> GameConfig.from(values, ITEMS));
 
         assertEquals(
                 "config.yml: arena-editor.tools.test-run.material must be a Minecraft item such as CLOCK, "
-                        + "found OROLOGIO",
+                        + "found WATCH",
                 error.getMessage());
     }
 

@@ -12,7 +12,7 @@ class MatchStatusTest {
 
     private final FakePlayer alice = new FakePlayer("Alice");
     private final FakePlayer bob = new FakePlayer("Bob");
-    private final MatchStatus status = new MatchStatus(new Rivals(alice, bob), "ponte", 5);
+    private final MatchStatus status = new MatchStatus(new Rivals(alice, bob), "tunnel", 5);
 
     @Test
     void eachPlayerSeesTheScoreFromTheirSide() {

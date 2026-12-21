@@ -38,25 +38,25 @@ class MatchSidebarsTest {
     @BeforeEach
     void startMatch() {
         var messages = TestMessages.create(Map.of(
-                Message.SIDEBAR_COUNTDOWN_TITLE, "Si parte a {arena}",
+                Message.SIDEBAR_COUNTDOWN_TITLE, "Starting in {arena}",
                 Message.SIDEBAR_COUNTDOWN_LINES, LINES,
-                Message.SIDEBAR_ROUND_TITLE, "Si corre a {arena}",
+                Message.SIDEBAR_ROUND_TITLE, "Running in {arena}",
                 Message.SIDEBAR_ROUND_LINES, LINES,
-                Message.SIDEBAR_PAUSE_TITLE, "Pausa a {arena}",
+                Message.SIDEBAR_PAUSE_TITLE, "Pause in {arena}",
                 Message.SIDEBAR_PAUSE_LINES, LINES,
-                Message.SIDEBAR_FIRST_COLOR, "[azzurro]",
-                Message.SIDEBAR_SECOND_COLOR, "[arancione]",
-                Message.SIDEBAR_FLAG_STOLEN, "presa da {opponent}"));
+                Message.SIDEBAR_FIRST_COLOR, "[blue]",
+                Message.SIDEBAR_SECOND_COLOR, "[orange]",
+                Message.SIDEBAR_FLAG_STOLEN, "taken by {opponent}"));
         sidebars = new MatchSidebars(events, messages, this::show, 30);
         sidebars.start();
-        events.publish(new MatchStarted(rivals, "ponte", 5));
+        events.publish(new MatchStarted(rivals, "tunnel", 5));
     }
 
     @Test
     void bothPlayersGetASidebarOfTheirOwnWhenTheMatchStarts() {
-        assertEquals("Si parte a ponte", shown.get(alice).title);
-        assertEquals("[azzurro]Alice 0-0", shown.get(alice).lines.getFirst());
-        assertEquals("[arancione]Bob 0-0", shown.get(bob).lines.getFirst());
+        assertEquals("Starting in tunnel", shown.get(alice).title);
+        assertEquals("[blue]Alice 0-0", shown.get(alice).lines.getFirst());
+        assertEquals("[orange]Bob 0-0", shown.get(bob).lines.getFirst());
     }
 
     @Test
@@ -71,23 +71,23 @@ class MatchSidebarsTest {
     @Test
     void countdownRoundAndPauseEachHaveTheirOwnSidebar() {
         events.publish(new CountdownTicked(rivals, 1, 1, 0));
-        assertEquals("Si parte a ponte", shown.get(bob).title);
+        assertEquals("Starting in tunnel", shown.get(bob).title);
 
         events.publish(new RoundClockTicked(rivals, 0, 0, 30));
-        assertEquals("Si corre a ponte", shown.get(bob).title);
+        assertEquals("Running in tunnel", shown.get(bob).title);
 
         events.publish(new RoundDrawn(rivals, true));
-        assertEquals("Pausa a ponte", shown.get(bob).title);
+        assertEquals("Pause in tunnel", shown.get(bob).title);
 
         events.publish(new CountdownTicked(rivals, 2, 1, 1));
-        assertEquals("Si parte a ponte", shown.get(bob).title);
+        assertEquals("Starting in tunnel", shown.get(bob).title);
     }
 
     @Test
     void textsCanTellWhoDidWhat() {
         events.publish(new FlagTaken(alice, bob));
 
-        assertEquals("presa da Alice", shown.get(bob).lines.get(2));
+        assertEquals("taken by Alice", shown.get(bob).lines.get(2));
         assertEquals("SIDEBAR_FLAG_HOME", shown.get(alice).lines.get(2));
     }
 
@@ -95,8 +95,8 @@ class MatchSidebarsTest {
     void pointChangesTheScoreOfBoth() {
         events.publish(new PointScored(bob, alice, 1, 0));
 
-        assertEquals("[azzurro]Alice 0-1", shown.get(alice).lines.getFirst());
-        assertEquals("[arancione]Bob 1-0", shown.get(bob).lines.getFirst());
+        assertEquals("[blue]Alice 0-1", shown.get(alice).lines.getFirst());
+        assertEquals("[orange]Bob 1-0", shown.get(bob).lines.getFirst());
     }
 
     @Test

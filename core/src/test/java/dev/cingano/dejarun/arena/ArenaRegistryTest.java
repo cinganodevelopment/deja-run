@@ -26,28 +26,28 @@ class ArenaRegistryTest {
 
     @Test
     void completeArenaIsReservedWithItsBases() {
-        save("corridoio", COMPLETE);
+        save("corridor", COMPLETE);
 
         Optional<Arena> arena = load().reserve();
 
-        var expected = new Arena("corridoio", FakePlayer.WORLD, new Base(FIRST, 2), new Base(SECOND, 2));
+        var expected = new Arena("corridor", FakePlayer.WORLD, new Base(FIRST, 2), new Base(SECOND, 2));
         assertEquals(Optional.of(expected), arena);
     }
 
     @Test
     void reservedArenaIsNotGivenTwice() {
-        save("corridoio", COMPLETE);
+        save("corridor", COMPLETE);
         var arenas = load();
 
         arenas.reserve();
 
         assertTrue(arenas.reserve().isEmpty());
-        assertTrue(arenas.isBusy("corridoio"));
+        assertTrue(arenas.isBusy("corridor"));
     }
 
     @Test
     void releasedArenaCanBeReservedAgain() {
-        save("corridoio", COMPLETE);
+        save("corridor", COMPLETE);
         var arenas = load();
 
         arenas.release(arenas.reserve().orElseThrow());
@@ -57,14 +57,14 @@ class ArenaRegistryTest {
 
     @Test
     void arenaWithOneBaseIsNotPlayable() {
-        save("corridoio", ArenaConfig.empty("world").withBase(Side.FIRST, FIRST));
+        save("corridor", ArenaConfig.empty("world").withBase(Side.FIRST, FIRST));
 
         assertTrue(load().reserve().isEmpty());
     }
 
     @Test
     void arenaWhoseWorldIsNotLoadedIsNotPlayable() {
-        save("corridoio", ArenaConfig.empty("nether").withBase(Side.FIRST, FIRST).withBase(Side.SECOND, SECOND));
+        save("corridor", ArenaConfig.empty("nether").withBase(Side.FIRST, FIRST).withBase(Side.SECOND, SECOND));
 
         assertTrue(load().reserve().isEmpty());
     }
@@ -74,58 +74,58 @@ class ArenaRegistryTest {
         var arenas = load();
         var arena = ArenaConfig.empty("world").withBase(Side.SECOND, SECOND);
 
-        arenas.save("corridoio", arena);
+        arenas.save("corridor", arena);
 
-        assertEquals(arena, ArenaConfig.from("corridoio.yml", files.load("arenas/corridoio.yml")));
-        assertEquals(Optional.of(arena), arenas.find("corridoio"));
+        assertEquals(arena, ArenaConfig.from("corridor.yml", files.load("arenas/corridor.yml")));
+        assertEquals(Optional.of(arena), arenas.find("corridor"));
     }
 
     @Test
     void claimedArenaIsNotGivenToMatches() {
-        save("corridoio", COMPLETE);
+        save("corridor", COMPLETE);
         var arenas = load();
 
-        assertTrue(arenas.claim("corridoio"));
+        assertTrue(arenas.claim("corridor"));
 
         assertTrue(arenas.reserve().isEmpty());
-        assertFalse(arenas.claim("corridoio"));
+        assertFalse(arenas.claim("corridor"));
     }
 
     @Test
     void arenaInAMatchCannotBeClaimed() {
-        save("corridoio", COMPLETE);
+        save("corridor", COMPLETE);
         var arenas = load();
         arenas.reserve();
 
-        assertFalse(arenas.claim("corridoio"));
+        assertFalse(arenas.claim("corridor"));
     }
 
     @Test
     void arenaThatDoesNotExistYetCanBeClaimedAndReleased() {
         var arenas = load();
-        arenas.claim("nuova");
+        arenas.claim("unsaved");
 
-        arenas.release("nuova");
+        arenas.release("unsaved");
 
-        assertFalse(arenas.isBusy("nuova"));
+        assertFalse(arenas.isBusy("unsaved"));
     }
 
     @Test
     void onlyNamesThatCanBeFileNamesAreValid() {
-        assertTrue(ArenaRegistry.isValidName("corridoio_2"));
+        assertTrue(ArenaRegistry.isValidName("corridor_2"));
         assertFalse(ArenaRegistry.isValidName("../server"));
-        assertFalse(ArenaRegistry.isValidName("Corridoio"));
+        assertFalse(ArenaRegistry.isValidName("Corridor"));
     }
 
     @Test
     void deletedArenaIsGoneWithItsFile() {
-        save("corridoio", ArenaConfig.empty("world").withBase(Side.FIRST, FIRST));
+        save("corridor", ArenaConfig.empty("world").withBase(Side.FIRST, FIRST));
         var arenas = load();
 
-        arenas.delete("corridoio");
+        arenas.delete("corridor");
 
-        assertTrue(arenas.find("corridoio").isEmpty());
-        assertFalse(files.files.containsKey("arenas/corridoio.yml"));
+        assertTrue(arenas.find("corridor").isEmpty());
+        assertFalse(files.files.containsKey("arenas/corridor.yml"));
     }
 
     private void save(String name, ArenaConfig arena) {

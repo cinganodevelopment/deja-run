@@ -36,11 +36,11 @@ class ArenaCommandsTest {
     @BeforeEach
     void start() {
         var messages = TestMessages.create(Map.of(
-                Message.ARENA_LIST_ENTRY, "{arena}{state} <click:/dejarun arena vai {arena}>[Vai]</click>",
-                Message.ARENA_INCOMPLETE, " (incompleta)",
+                Message.ARENA_LIST_ENTRY, "{arena}{state} <click:/dejarun arena tp {arena}>[Teleport]</click>",
+                Message.ARENA_INCOMPLETE, " (incomplete)",
                 Message.MENU_ARENA, "{arena}",
-                Message.MENU_ARENA_INCOMPLETE, "{arena} incompleta",
-                Message.MENU_ARENA_BUSY, "{arena} in uso"));
+                Message.MENU_ARENA_INCOMPLETE, "{arena} incomplete",
+                Message.MENU_ARENA_BUSY, "{arena} in use"));
         var settings = TestConfigs.game().menu();
         var arenaMenus = new ArenaMenus(commands, menus, messages, arenas, settings);
         new ArenaCommands(commands, messages, arenas, this::world, arenaMenus).start();
@@ -55,22 +55,24 @@ class ArenaCommandsTest {
 
     @Test
     void consoleListHasEveryArenaWithItsState() {
-        saveBoth("corridoio");
-        arenas.save("ponte", ArenaConfig.empty("world").withBase(Side.FIRST, FIRST));
+        saveBoth("corridor");
+        arenas.save("tunnel", ArenaConfig.empty("world").withBase(Side.FIRST, FIRST));
 
-        commands.dispatch(console, List.of("arena", "lista"));
+        commands.dispatch(console, List.of("arena", "list"));
 
-        assertEquals(List.of("ARENA_LIST_HEADER", "corridoio [Vai]", "ponte (incompleta) [Vai]"), console.received);
+        assertEquals(
+                List.of("ARENA_LIST_HEADER", "corridor [Teleport]", "tunnel (incomplete) [Teleport]"),
+                console.received);
     }
 
     @Test
     void playerSeesTheArenasInAMenuWithAButtonForANewOne() {
-        saveBoth("corridoio");
-        arenas.save("ponte", ArenaConfig.empty("world").withBase(Side.FIRST, FIRST));
+        saveBoth("corridor");
+        arenas.save("tunnel", ArenaConfig.empty("world").withBase(Side.FIRST, FIRST));
 
         commands.dispatch(admin, List.of("arena"));
 
-        assertEquals(List.of("corridoio", "ponte incompleta", "MENU_ARENA_NEW"), menus.labels());
+        assertEquals(List.of("corridor", "tunnel incomplete", "MENU_ARENA_NEW"), menus.labels());
         var icons = TestConfigs.game().menu();
         assertEquals(icons.icon(MenuIcon.ARENA), menus.last().buttons().get(0).icon());
         assertEquals(icons.icon(MenuIcon.INCOMPLETE_ARENA), menus.last().buttons().get(1).icon());
@@ -78,29 +80,29 @@ class ArenaCommandsTest {
 
     @Test
     void arenaInUseIsShownAsSuch() {
-        saveBoth("corridoio");
-        arenas.claim("corridoio");
+        saveBoth("corridor");
+        arenas.claim("corridor");
 
-        commands.dispatch(admin, List.of("arena", "lista"));
+        commands.dispatch(admin, List.of("arena", "list"));
 
-        assertEquals("corridoio in uso", menus.labels().getFirst());
+        assertEquals("corridor in use", menus.labels().getFirst());
     }
 
     @Test
     void arenaPressedInTheMenuShowsWhatCanBeDoneWithIt() {
-        saveBoth("corridoio");
+        saveBoth("corridor");
         commands.dispatch(admin, List.of("arena"));
 
-        menus.press("corridoio");
+        menus.press("corridor");
 
         assertEquals(List.of("MENU_ARENA_EDIT", "MENU_ARENA_VISIT", "MENU_ARENA_DELETE"), menus.labels());
     }
 
     @Test
     void administratorCanGoToAnArenaFromTheMenu() {
-        saveBoth("corridoio");
+        saveBoth("corridor");
         commands.dispatch(admin, List.of("arena"));
-        menus.press("corridoio");
+        menus.press("corridor");
 
         menus.press("MENU_ARENA_VISIT");
 
@@ -109,69 +111,69 @@ class ArenaCommandsTest {
 
     @Test
     void deletionIsConfirmedInAMenu() {
-        saveBoth("corridoio");
+        saveBoth("corridor");
 
-        commands.dispatch(admin, List.of("arena", "elimina", "Corridoio"));
+        commands.dispatch(admin, List.of("arena", "delete", "Corridor"));
 
-        assertTrue(arenas.find("corridoio").isPresent());
+        assertTrue(arenas.find("corridor").isPresent());
         assertEquals(List.of("MENU_ARENA_DELETE_CONFIRM"), menus.labels());
     }
 
     @Test
     void confirmingInTheMenuDeletesTheArena() {
-        saveBoth("corridoio");
-        commands.dispatch(admin, List.of("arena", "elimina", "corridoio"));
+        saveBoth("corridor");
+        commands.dispatch(admin, List.of("arena", "delete", "corridor"));
 
         menus.press("MENU_ARENA_DELETE_CONFIRM");
 
-        assertTrue(arenas.find("corridoio").isEmpty());
+        assertTrue(arenas.find("corridor").isEmpty());
         assertEquals(List.of("ARENA_DELETED"), admin.received);
     }
 
     @Test
     void consoleConfirmsDeletionInTheChat() {
-        saveBoth("corridoio");
+        saveBoth("corridor");
 
-        commands.dispatch(console, List.of("arena", "elimina", "corridoio"));
+        commands.dispatch(console, List.of("arena", "delete", "corridor"));
 
-        assertTrue(arenas.find("corridoio").isPresent());
+        assertTrue(arenas.find("corridor").isPresent());
         assertEquals(List.of("ARENA_DELETE_CONFIRM"), console.received);
     }
 
     @Test
     void confirmedDeletionRemovesTheArena() {
-        arenas.save("corridoio", ArenaConfig.empty("world").withBase(Side.FIRST, FIRST));
+        arenas.save("corridor", ArenaConfig.empty("world").withBase(Side.FIRST, FIRST));
 
-        commands.dispatch(admin, List.of("arena", "elimina", "corridoio", "conferma"));
+        commands.dispatch(admin, List.of("arena", "delete", "corridor", "confirm"));
 
-        assertTrue(arenas.find("corridoio").isEmpty());
+        assertTrue(arenas.find("corridor").isEmpty());
         assertEquals(List.of("ARENA_DELETED"), admin.received);
     }
 
     @Test
     void unknownArenaCannotBeDeleted() {
-        commands.dispatch(admin, List.of("arena", "elimina", "corridoio", "conferma"));
+        commands.dispatch(admin, List.of("arena", "delete", "corridor", "confirm"));
 
         assertEquals(List.of("ARENA_UNKNOWN"), admin.received);
     }
 
     @Test
     void arenaInUseCannotBeDeleted() {
-        arenas.save("corridoio", ArenaConfig.empty("world").withBase(Side.FIRST, FIRST));
-        arenas.claim("corridoio");
+        arenas.save("corridor", ArenaConfig.empty("world").withBase(Side.FIRST, FIRST));
+        arenas.claim("corridor");
 
-        commands.dispatch(admin, List.of("arena", "elimina", "corridoio", "conferma"));
+        commands.dispatch(admin, List.of("arena", "delete", "corridor", "confirm"));
 
-        assertTrue(arenas.find("corridoio").isPresent());
+        assertTrue(arenas.find("corridor").isPresent());
         assertEquals(List.of("ARENA_BUSY"), admin.received);
     }
 
     @Test
     void arenaLeftOutOfTheCommandIsPickedInAMenu() {
-        saveBoth("corridoio");
+        saveBoth("corridor");
 
-        commands.dispatch(admin, List.of("arena", "vai"));
-        menus.press("corridoio");
+        commands.dispatch(admin, List.of("arena", "tp"));
+        menus.press("corridor");
 
         assertEquals("MENU_ARENA_PICK_VISIT", menus.last().title());
         assertEquals(List.of(FIRST), admin.teleports);
@@ -179,7 +181,7 @@ class ArenaCommandsTest {
 
     @Test
     void withoutArenasThereIsNothingToPick() {
-        commands.dispatch(admin, List.of("arena", "elimina"));
+        commands.dispatch(admin, List.of("arena", "delete"));
 
         assertTrue(menus.opened.isEmpty());
         assertEquals(List.of("ARENA_LIST_EMPTY"), admin.received);
@@ -187,9 +189,9 @@ class ArenaCommandsTest {
 
     @Test
     void visitTakesTheAdministratorToTheFirstBase() {
-        saveBoth("corridoio");
+        saveBoth("corridor");
 
-        commands.dispatch(admin, List.of("arena", "vai", "corridoio"));
+        commands.dispatch(admin, List.of("arena", "tp", "corridor"));
 
         assertEquals(List.of(FIRST), admin.teleports);
         assertEquals(List.of("ARENA_VISITED"), admin.received);
@@ -197,18 +199,18 @@ class ArenaCommandsTest {
 
     @Test
     void visitTakesTheAdministratorToTheOnlyBase() {
-        arenas.save("corridoio", ArenaConfig.empty("world").withBase(Side.SECOND, SECOND));
+        arenas.save("corridor", ArenaConfig.empty("world").withBase(Side.SECOND, SECOND));
 
-        commands.dispatch(admin, List.of("arena", "vai", "corridoio"));
+        commands.dispatch(admin, List.of("arena", "tp", "corridor"));
 
         assertEquals(List.of(SECOND), admin.teleports);
     }
 
     @Test
     void arenaInAWorldNotLoadedCannotBeVisited() {
-        arenas.save("corridoio", ArenaConfig.empty("nether").withBase(Side.FIRST, FIRST));
+        arenas.save("corridor", ArenaConfig.empty("nether").withBase(Side.FIRST, FIRST));
 
-        commands.dispatch(admin, List.of("arena", "vai", "corridoio"));
+        commands.dispatch(admin, List.of("arena", "tp", "corridor"));
 
         assertTrue(admin.teleports.isEmpty());
         assertEquals(List.of("ARENA_WORLD_MISSING"), admin.received);
@@ -216,11 +218,11 @@ class ArenaCommandsTest {
 
     @Test
     void arenaNamesAreSuggested() {
-        arenas.save("corridoio", ArenaConfig.empty("world").withBase(Side.FIRST, FIRST));
-        arenas.save("ponte", ArenaConfig.empty("world").withBase(Side.FIRST, FIRST));
+        arenas.save("corridor", ArenaConfig.empty("world").withBase(Side.FIRST, FIRST));
+        arenas.save("tunnel", ArenaConfig.empty("world").withBase(Side.FIRST, FIRST));
 
-        assertEquals(List.of("corridoio"), commands.complete(admin, List.of("arena", "vai", "c")));
-        assertEquals(List.of("corridoio", "ponte"), commands.complete(admin, List.of("arena", "elimina", "")));
+        assertEquals(List.of("corridor"), commands.complete(admin, List.of("arena", "tp", "c")));
+        assertEquals(List.of("corridor", "tunnel"), commands.complete(admin, List.of("arena", "delete", "")));
     }
 
     private void saveBoth(String name) {

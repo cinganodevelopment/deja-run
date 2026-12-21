@@ -54,7 +54,7 @@ class MatchTest {
     private final List<String> flags = new ArrayList<>();
     private final List<Match> ended = new ArrayList<>();
     private final Arena arena = new Arena(
-            "corridoio",
+            "corridor",
             FakePlayer.WORLD,
             new Base(FIRST_BASE, 2),
             new Base(SECOND_BASE, 2));
@@ -90,7 +90,7 @@ class MatchTest {
         assertTrue(bob.prepared);
         assertEquals(FIRST_BASE, alice.position);
         assertEquals(SECOND_BASE, bob.position);
-        assertEquals(new MatchStarted(new Rivals(alice, bob), "corridoio", 2), published.getFirst());
+        assertEquals(new MatchStarted(new Rivals(alice, bob), "corridor", 2), published.getFirst());
     }
 
     @Test

@@ -69,16 +69,16 @@ public final class MainMenu implements Feature {
         if (playing) {
             buttons.add(button(settings.icon(MenuIcon.ABANDON), Message.MENU_MAIN_ABANDON, () -> confirm(player)));
         } else {
-            add(buttons, player, MenuIcon.CHALLENGE, Message.MENU_MAIN_CHALLENGE, "sfida");
+            add(buttons, player, MenuIcon.CHALLENGE, Message.MENU_MAIN_CHALLENGE, "challenge");
             challengers.apply(player).ifPresent(challenger -> buttons.add(accept(player, challenger)));
         }
-        add(buttons, player, MenuIcon.STATS, Message.MENU_MAIN_STATS, "statistiche");
-        add(buttons, player, MenuIcon.LEADERBOARD, Message.MENU_MAIN_LEADERBOARD, "classifica");
+        add(buttons, player, MenuIcon.STATS, Message.MENU_MAIN_STATS, "stats");
+        add(buttons, player, MenuIcon.LEADERBOARD, Message.MENU_MAIN_LEADERBOARD, "top");
         if (!playing) {
             add(buttons, player, MenuIcon.ARENAS, Message.MENU_MAIN_ARENAS, "arena");
         }
         add(buttons, player, MenuIcon.RELOAD, Message.MENU_MAIN_RELOAD, "reload");
-        add(buttons, player, MenuIcon.HELP, Message.MENU_MAIN_HELP, "aiuto");
+        add(buttons, player, MenuIcon.HELP, Message.MENU_MAIN_HELP, "help");
         return buttons;
     }
 
@@ -93,12 +93,12 @@ public final class MainMenu implements Feature {
 
     private Button accept(Player player, Player challenger) {
         String label = messages.format(Message.MENU_MAIN_ACCEPT, Map.of("player", challenger.name()));
-        return new Button(new Icon.Head(challenger.id()), label, () -> run(player, "accetta"));
+        return new Button(new Icon.Head(challenger.id()), label, () -> run(player, "accept"));
     }
 
     private void confirm(Player player) {
         Icon icon = settings.icon(MenuIcon.ABANDON);
-        var leave = button(icon, Message.MENU_ABANDON_CONFIRM, () -> run(player, "abbandona"));
+        var leave = button(icon, Message.MENU_ABANDON_CONFIRM, () -> run(player, "leave"));
         menus.open(player, new Menu(messages.format(Message.MENU_ABANDON_TITLE, Map.of()), List.of(leave)));
     }
 

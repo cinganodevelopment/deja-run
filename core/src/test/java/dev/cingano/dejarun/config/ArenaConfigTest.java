@@ -33,14 +33,14 @@ class ArenaConfigTest {
     void savedArenaIsReadBackTheSame() {
         var arena = ArenaConfig.empty("world").withBase(Side.FIRST, FIRST).withBase(Side.SECOND, SECOND);
 
-        assertEquals(arena, ArenaConfig.from("corridoio.yml", arena.values()));
+        assertEquals(arena, ArenaConfig.from("corridor.yml", arena.values()));
     }
 
     @Test
     void arenaBeingPreparedIsReadBackWithItsOnlyBase() {
         var arena = ArenaConfig.empty("world").withBase(Side.FIRST, FIRST);
 
-        assertEquals(arena, ArenaConfig.from("corridoio.yml", arena.values()));
+        assertEquals(arena, ArenaConfig.from("corridor.yml", arena.values()));
     }
 
     @Test
@@ -56,15 +56,15 @@ class ArenaConfigTest {
     void fileWithoutBasesIsRejected() {
         Map<String, Object> values = Map.of("world", "world");
 
-        assertThrows(InvalidConfigException.class, () -> ArenaConfig.from("corridoio.yml", values));
+        assertThrows(InvalidConfigException.class, () -> ArenaConfig.from("corridor.yml", values));
     }
 
     @Test
     void errorNamesTheArenaFile() {
-        Map<String, Object> values = Map.of("world", "world", "first.x", "uno");
+        Map<String, Object> values = Map.of("world", "world", "first.x", "one");
 
-        var error = assertThrows(InvalidConfigException.class, () -> ArenaConfig.from("corridoio.yml", values));
+        var error = assertThrows(InvalidConfigException.class, () -> ArenaConfig.from("corridor.yml", values));
 
-        assertEquals("arenas/corridoio.yml: first.x must be a number, found uno", error.getMessage());
+        assertEquals("arenas/corridor.yml: first.x must be a number, found one", error.getMessage());
     }
 }

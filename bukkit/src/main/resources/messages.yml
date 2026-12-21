@@ -1,219 +1,220 @@
-# Testi del gioco. I colori si scrivono con & seguito dal codice di Minecraft: &b azzurro, &6 arancione,
-# &7 grigio, &8 grigio scuro, &f bianco, &a verde, &e giallo, &c rosso, &l grassetto, &m barrato e &r per
-# tornare al testo normale. Le parole tra graffe, come {player}, vengono sostituite dal gioco.
+# Game texts. Colors are written with & followed by the Minecraft code: &b light blue, &6 orange, &7 gray,
+# &8 dark gray, &f white, &a green, &e yellow, &c red, &l bold, &m strikethrough and &r to go back to plain text.
+# Words in braces, like {player}, are filled in by the game.
 #
-# Un testo in chat si può scrivere come elenco: ogni voce va su una riga, "" è una riga vuota.
+# A chat text can be written as a list: each item goes on its own line, and "" is an empty line.
 #
-# Nei messaggi in chat, <click:/comando>testo</click> diventa un pulsante che esegue il comando e
-# <suggest:/comando>testo</suggest> uno che lo scrive nella chat, da completare e inviare. Con uno spazio alla
-# fine del comando il cursore è già pronto per scrivere il primo argomento.
+# In chat messages, <click:/command>text</click> becomes a button that runs the command, and
+# <suggest:/command>text</suggest> one that writes it in the chat box, to complete and send. With a space at the
+# end of the command the cursor is ready for the first argument.
 
-# /dejarun e /dejarun aiuto. Tutti vedono l'inizio e la fine, ognuno vede solo i comandi che ha il permesso di
-# usare.
+# /dejarun and /dejarun help. Everyone sees the header and the footer, and only the commands they have the
+# permission to use.
 help:
   header:
     - ""
     - "&8&m                          &r &f&lDÉJÀ &6&lRUN &8&m                          "
-    - "&7Ruba la bandiera dell'avversario e riportala alla tua base per fare un punto."
-    - "&7Dal secondo round le sue corse passate tornano come &bfantasmi&7: se ne tocchi uno torni alla partenza."
-  # Comandi per chi ha il permesso dejarun.play.
+    - "&7Steal your opponent's flag and bring it back to your base to score a point."
+    - "&7From the second round their past runs come back as &bghosts&7: touch one and you go back to the start."
+  # Commands for players with the dejarun.play permission.
   play:
     - ""
-    - "&6&lGioca"
-    - " <click:/dejarun>&f/dejarun</click> &8- &7apre il menu"
-    - " <suggest:/dejarun sfida >&f/dejarun sfida &7<giocatore></suggest> &8- &7sfida qualcuno"
-    - " <click:/dejarun accetta>&f/dejarun accetta</click> &8- &7accetta la sfida"
-    - " <suggest:/dejarun abbandona>&f/dejarun abbandona</suggest> &8- &7lascia la partita"
-    - " <suggest:/dejarun statistiche >&f/dejarun statistiche &7[giocatore]</suggest> &8- &7i risultati"
-    - " <click:/dejarun classifica>&f/dejarun classifica</click> &8- &7i migliori"
-  # Comandi per chi ha il permesso dejarun.admin.
+    - "&6&lPlay"
+    - " <click:/dejarun>&f/dejarun</click> &8- &7opens the menu"
+    - " <suggest:/dejarun challenge >&f/dejarun challenge &7<player></suggest> &8- &7challenges someone"
+    - " <click:/dejarun accept>&f/dejarun accept</click> &8- &7accepts a challenge"
+    - " <suggest:/dejarun leave>&f/dejarun leave</suggest> &8- &7leaves the match"
+    - " <suggest:/dejarun stats >&f/dejarun stats &7[player]</suggest> &8- &7match results"
+    - " <click:/dejarun top>&f/dejarun top</click> &8- &7the best players"
+  # Commands for players with the dejarun.admin permission.
   admin:
     - ""
-    - "&b&lAmministra"
-    - " <click:/dejarun arena>&f/dejarun arena</click> &8- &7prepara e gestisci le arene"
-    - " <click:/dejarun reload>&f/dejarun reload</click> &8- &7ricarica i file"
+    - "&b&lAdmin"
+    - " <click:/dejarun arena>&f/dejarun arena</click> &8- &7sets up and manages the arenas"
+    - " <click:/dejarun reload>&f/dejarun reload</click> &8- &7reloads the files"
   footer:
     - ""
-    - "&8Clicca su un comando per usarlo."
+    - "&8Click a command to use it."
 
-unknown-command: "&7Il comando &f/dejarun {command} &7non esiste. <click:/dejarun aiuto>&e[Aiuto]</click>"
-players-only: "&7Questo comando si usa solo in gioco."
-no-permission: "&cNon hai il permesso di usare questo comando."
+unknown-command: "&7There's no command &f/dejarun {command}&7. <click:/dejarun help>&e[Help]</click>"
+players-only: "&7This command can only be used in game."
+no-permission: "&cYou don't have permission to use this command."
 
-# Il testo che compare passando con il mouse su un pulsante in chat. {command} è il comando del pulsante.
+# The text shown when the mouse is over a chat button. {command} is the command of the button.
 button:
-  run: "&7Clicca per eseguire &f{command}"
-  suggest: "&7Clicca per scrivere nella chat &f{command}"
+  run: "&7Click to run &f{command}"
+  suggest: "&7Click to type &f{command}"
 
 reload:
-  done: "&7File di configurazione ricaricati."
-  busy: "&cCi sono partite in corso: riprova quando sono finite."
-  failed: "&cFile non ricaricati, il gioco resta com'era. Errore: &f{error}"
+  done: "&7Config files reloaded."
+  busy: "&cThere are matches in progress: try again when they're over."
+  failed: "&cFiles not reloaded, the game stays as it was. Error: &f{error}"
 
 arena:
   usage:
     - ""
-    - "&b&lComandi delle arene"
-    - " <suggest:/dejarun arena crea >&f/dejarun arena crea &7<nome></suggest> &8- &7prepara un'arena nuova"
-    - " <suggest:/dejarun arena modifica >&f/dejarun arena modifica &7<nome></suggest> &8- &7sposta le basi"
-    - " <suggest:/dejarun arena vai >&f/dejarun arena vai &7<nome></suggest> &8- &7vai alla base 1"
-    - " <suggest:/dejarun arena elimina >&f/dejarun arena elimina &7<nome></suggest> &8- &7elimina un'arena"
-    - " <click:/dejarun arena lista>&f/dejarun arena lista</click> &8- &7elenco delle arene"
-  invalid-name: "&c{arena} non va bene come nome: usa da 1 a 32 caratteri tra lettere, numeri, - e _."
-  exists: "&cL'arena &f{arena} &cesiste già. <click:/dejarun arena modifica {arena}>&e[Modificala]</click>"
-  other-world: "&cL'arena &f{arena} &cè nel mondo &f{world}&c: si prepara da lì. <click:/dejarun arena vai {arena}>&b[Vai]</click>"
-  world-missing: "&cIl mondo &f{world} &cdell'arena &f{arena} &cnon è caricato."
-  unknown: "&cNon c'è nessuna arena che si chiama &f{arena}&c. <click:/dejarun arena lista>&e[Arene]</click>"
-  busy: "&cL'arena &f{arena} &cè in uso, per una partita o perché qualcuno la sta preparando: riprova più tardi."
-  delete-confirm: "&7Eliminare l'arena &f{arena}&7? Non si torna indietro. <click:/dejarun arena elimina {arena} conferma>&c[Elimina]</click>"
-  deleted: "&7Arena &f{arena} &7eliminata."
-  visited: "&7Sei nell'arena &f{arena}&7."
+    - "&b&lArena commands"
+    - " <suggest:/dejarun arena create >&f/dejarun arena create &7<name></suggest> &8- &7sets up a new arena"
+    - " <suggest:/dejarun arena edit >&f/dejarun arena edit &7<name></suggest> &8- &7moves the bases"
+    - " <suggest:/dejarun arena tp >&f/dejarun arena tp &7<name></suggest> &8- &7takes you to base 1"
+    - " <suggest:/dejarun arena delete >&f/dejarun arena delete &7<name></suggest> &8- &7deletes an arena"
+    - " <click:/dejarun arena list>&f/dejarun arena list</click> &8- &7lists the arenas"
+  invalid-name: "&c{arena} isn't a valid name: use 1 to 32 characters, letters, numbers, - and _."
+  exists: "&cThe arena &f{arena} &calready exists. <click:/dejarun arena edit {arena}>&e[Edit it]</click>"
+  other-world: "&cThe arena &f{arena} &cis in the world &f{world}&c: set it up from there. <click:/dejarun arena tp {arena}>&b[Teleport]</click>"
+  world-missing: "&cThe world &f{world} &cof the arena &f{arena} &cisn't loaded."
+  unknown: "&cThere's no arena called &f{arena}&c. <click:/dejarun arena list>&e[Arenas]</click>"
+  busy: "&cThe arena &f{arena} &cis in use, by a match or by someone setting it up: try again later."
+  delete-confirm: "&7Delete the arena &f{arena}&7? This can't be undone. <click:/dejarun arena delete {arena} confirm>&c[Delete]</click>"
+  deleted: "&7Arena &f{arena} &7deleted."
+  visited: "&7You're in the arena &f{arena}&7."
   list:
     header:
       - ""
-      - "&8&m                            &r &f&lARENE &8&m                            "
-    entry: " &f{arena}{state}  <click:/dejarun arena modifica {arena}>&e[Modifica]</click> <click:/dejarun arena vai {arena}>&b[Vai]</click> <click:/dejarun arena elimina {arena}>&c[Elimina]</click>"
-    empty: " &7Non ci sono ancora arene. <suggest:/dejarun arena crea >&e[Creane una]</suggest>"
-    # Aggiunto al nome di un'arena a cui manca una base.
-    incomplete: " &7(manca una base)"
+      - "&8&m                            &r &f&lARENAS &8&m                            "
+    entry: " &f{arena}{state}  <click:/dejarun arena edit {arena}>&e[Edit]</click> <click:/dejarun arena tp {arena}>&b[Teleport]</click> <click:/dejarun arena delete {arena}>&c[Delete]</click>"
+    empty: " &7There are no arenas yet. <suggest:/dejarun arena create >&e[Create one]</suggest>"
+    # Added to the name of an arena that is missing a base.
+    incomplete: " &7(missing a base)"
 
-# Preparazione delle arene. Gli strumenti si usano con il tasto destro.
+# Arena setup. The tools are used with right click.
 arena-editor:
   opened:
     title: "&6{arena}"
-    subtitle: "&7Prepara l'arena con gli strumenti nella hotbar"
-  guide: "&7Metti le due basi alle estremità del corridoio, dove ti trovi, prova una corsa e salva. Il tuo inventario torna quando esci."
-  already-open: "&cStai già preparando l'arena &f{arena}&c: salvala o esci prima di aprirne un'altra."
-  # Sopra la hotbar, finché si prepara l'arena.
+    subtitle: "&7Set up the arena with the tools in your hotbar"
+  guide: "&7Place the two bases at the ends of the corridor, where you're standing, try a run and save. You get your inventory back when you leave."
+  already-open: "&cYou're already setting up the arena &f{arena}&c: save it or leave it before opening another one."
+  # Above the hotbar, while the arena is being set up.
   hint:
-    no-bases: "&7Vai a un'estremità del corridoio e metti la &bbase 1"
-    first-base: "&7Manca la &bbase 1"
-    second-base: "&7Vai all'altra estremità e metti la &6base 2"
-    ready: "&aArena pronta &7- corridoio di &f{length} &7blocchi"
-    too-short: "&eCorridoio di &f{length} &eblocchi: è corto, ne servono da &f{min} &ea &f{max}"
-    too-long: "&eCorridoio di &f{length} &eblocchi: è lungo, ne servono da &f{min} &ea &f{max}"
-  base-placed: "&7Base &f{base} &7messa qui"
-  no-floor: "&cSotto di te non c'è un pavimento su cui mettere la base."
-  bases-too-close: "&cLe basi si sovrappongono: allontanale più di &f{distance} &cblocchi."
-  other-world: "&cLe basi dell'arena &f{arena} &cvanno nel mondo &f{world}&c."
-  nothing-to-save: "&cMetti almeno una base prima di salvare."
+    no-bases: "&7Go to one end of the corridor and place &bbase 1"
+    first-base: "&bBase 1 &7is missing"
+    second-base: "&7Go to the other end and place &6base 2"
+    ready: "&aArena ready &7- corridor of &f{length} &7blocks"
+    too-short: "&eCorridor of &f{length} &eblocks: too short, it should be &f{min} &eto &f{max}"
+    too-long: "&eCorridor of &f{length} &eblocks: too long, it should be &f{min} &eto &f{max}"
+  base-placed: "&7Base &f{base} &7placed here"
+  no-floor: "&cThere's no floor under you to place the base on."
+  bases-too-close: "&cThe bases overlap: move them more than &f{distance} &cblocks apart."
+  other-world: "&cThe bases of the arena &f{arena} &cgo in the world &f{world}&c."
+  nothing-to-save: "&cPlace at least one base before saving."
   saved:
-    title: "&a&lArena salvata"
-    ready: "&f{arena} &7è pronta per le partite"
-    incomplete: "&f{arena} &7è salvata, ma manca la base &f{base}"
-  closed: "&7Hai lasciato l'arena &f{arena} &7com'era."
-  # Il nome di un'arena nuova si scrive in chat, e lo vede solo il gioco. {seconds} sono i secondi per scriverlo.
+    title: "&a&lArena saved"
+    ready: "&f{arena} &7is ready for matches"
+    incomplete: "&f{arena} &7is saved, but base &f{base} &7is missing"
+  closed: "&7You left the arena &f{arena} &7as it was."
+  # The name of a new arena is typed in the chat, and only the game sees it. {seconds} is the time to type it.
   name:
-    prompt: "&7Scrivi in chat il nome della nuova arena, o &fannulla&7. Hai &f{seconds} &7secondi."
-    cancelled: "&7Nessuna arena nuova."
-    expired: "&7Tempo scaduto: nessuna arena nuova."
+    prompt: "&7Type the name of the new arena in the chat, or &fcancel&7. You have &f{seconds} &7seconds."
+    cancelled: "&7No new arena."
+    expired: "&7Time's up: no new arena."
   tools:
     first-base:
       name: "&bBase 1"
-      description: "&7Mette qui la base 1"
+      description: "&7Places base 1 here"
     second-base:
       name: "&6Base 2"
-      description: "&7Mette qui la base 2"
+      description: "&7Places base 2 here"
     test-run:
-      name: "&fCorsa di prova"
-      description: "&7Corri da una base all'altra e ritorno, di nuovo per fermarti"
+      name: "&fTest run"
+      description: "&7Run from one base to the other and back, use it again to stop"
     save:
-      name: "&aSalva"
-      description: "&7Salva l'arena e ti ridà l'inventario"
+      name: "&aSave"
+      description: "&7Saves the arena and gives your inventory back"
     cancel:
-      name: "&cEsci senza salvare"
-      description: "&7Lascia l'arena com'era e ti ridà l'inventario"
+      name: "&cLeave without saving"
+      description: "&7Leaves the arena as it was and gives your inventory back"
   test-run:
-    needs-bases: "&cPer la corsa di prova servono tutte e due le basi."
+    needs-bases: "&cA test run needs both bases."
     countdown:
       title: "&f{seconds}"
-      subtitle: "&7Corsa di prova"
+      subtitle: "&7Test run"
     go:
-      title: "&6&lVia!"
-      subtitle: "&7Prendi la bandiera e riportala qui"
-    clock: "&7Corsa di prova &f{seconds},{tenths} s"
-    flag-taken: "&6Bandiera presa, torna alla base 1!"
+      title: "&6&lGo!"
+      subtitle: "&7Take the flag and bring it back here"
+    clock: "&7Test run &f{seconds}.{tenths} s"
+    flag-taken: "&6Flag taken, back to base 1!"
     finished:
-      title: "&f{seconds},{tenths} s"
-      fast: "&eVeloce: un round dovrebbe durare da &f{min} &ea &f{max} &esecondi"
-      on-time: "&aGiusto: un round dura da &f{min} &aa &f{max} &asecondi"
-      slow: "&eLenta: un round dovrebbe durare da &f{min} &ea &f{max} &esecondi"
-    replay: "&7Ecco la tua corsa come la vedrà l'avversario: un fantasma."
-    time-up: "&7Tempo scaduto: un round sarebbe finito qui."
-    stopped: "&7Corsa di prova interrotta."
+      title: "&f{seconds}.{tenths} s"
+      fast: "&eFast: a round should take &f{min} &eto &f{max} &eseconds"
+      on-time: "&aJust right: a round takes &f{min} &ato &f{max} &aseconds"
+      slow: "&eSlow: a round should take &f{min} &eto &f{max} &eseconds"
+    replay: "&7Here's your run as your opponent will see it: a ghost."
+    time-up: "&7Time's up: a round would have ended here."
+    stopped: "&7Test run stopped."
 
 challenge:
-  usage: "&7Uso: <suggest:/dejarun sfida >&f/dejarun sfida <giocatore></suggest>"
-  sent: "&7Hai sfidato &f{player}&7. Ha &f{seconds} &7secondi per accettare."
-  received: "&f{player} &7ti sfida a Déjà Run: hai &f{seconds} &7secondi per accettare. <click:/dejarun accetta>&a[Accetta]</click>"
-  expired: "&7La sfida a &f{player} &7è scaduta."
-  none: "&7Non hai sfide da accettare."
-  self: "&cNon puoi sfidare te stesso."
-  offline: "&f{player} &cnon è online."
-  busy: "&f{player} &cnon può giocare adesso: è in partita o sta preparando un'arena."
-  playing: "&cSei già in partita."
-  preparing: "&cStai preparando un'arena: salvala o esci prima di giocare."
-  no-arena: "&cNessuna arena libera in questo momento: riprova tra poco."
+  usage: "&7Usage: <suggest:/dejarun challenge >&f/dejarun challenge <player></suggest>"
+  sent: "&7You challenged &f{player}&7. They have &f{seconds} &7seconds to accept."
+  received: "&f{player} &7challenges you to Déjà Run: you have &f{seconds} &7seconds to accept. <click:/dejarun accept>&a[Accept]</click>"
+  expired: "&7Your challenge to &f{player} &7has expired."
+  none: "&7You have no challenges to accept."
+  self: "&cYou can't challenge yourself."
+  offline: "&f{player} &cisn't online."
+  busy: "&f{player} &ccan't play right now: they're in a match or setting up an arena."
+  playing: "&cYou're already in a match."
+  preparing: "&cYou're setting up an arena: save it or leave it before playing."
+  no-arena: "&cThere's no free arena right now: try again in a moment."
 
 match:
-  started: "&7Partita contro &f{player} &7nell'arena &f{arena}&7. Vince chi arriva a &f{points} &7punti."
-  not-playing: "&7Non sei in partita."
-  opponent-left: "&f{player} &7ha abbandonato la partita."
+  started: "&7Match against &f{player} &7in the arena &f{arena}&7. First to &f{points} &7points wins."
+  not-playing: "&7You're not in a match."
+  opponent-left: "&f{player} &7left the match."
   countdown:
     title: "&f{seconds}"
     subtitle: "&7Round &f{round}"
   go:
-    title: "&6&lVia!"
-    subtitle: "&7Fantasmi in campo: &b{ghosts}"
+    title: "&6&lGo!"
+    subtitle: "&7Ghosts in play: &b{ghosts}"
   score: "&b{first} &f{first-points} &7- &f{second-points} &6{second}  &7{seconds} s"
-  flag-taken: "&6Hai la bandiera, riportala alla tua base!"
-  flag-stolen: "&f{player} &7ha preso la tua bandiera."
-  ghost-touched: "&bHai toccato un fantasma, torni alla base."
-  flag-returned: "&f{player} &7ha toccato un fantasma: la tua bandiera è tornata alla base."
+  flag-taken: "&6You have the flag, bring it back to your base!"
+  flag-stolen: "&f{player} &7took your flag."
+  ghost-touched: "&bYou touched a ghost, back to your base."
+  flag-returned: "&f{player} &7touched a ghost: your flag is back at your base."
   point-scored:
-    title: "&a&lPunto!"
-    subtitle: "&f{points} &7- &f{opponent-points} &7contro &f{player}"
+    title: "&a&lPoint!"
+    subtitle: "&f{points} &7- &f{opponent-points} &7against &f{player}"
   point-lost:
-    title: "&c{player} segna"
+    title: "&c{player} scores"
     subtitle: "&f{points} &7- &f{opponent-points}"
   time-up:
-    title: "&7Tempo scaduto"
-    subtitle: "&7Nessun punto, le corse restano come fantasmi"
+    title: "&7Time's up"
+    subtitle: "&7No point, the runs stay as ghosts"
   tie:
-    title: "&7Pareggio"
-    subtitle: "&7Consegna nello stesso istante, nessun punto"
+    title: "&7Draw"
+    subtitle: "&7Both flags delivered at the same moment, no point"
   won:
-    title: "&a&lHai vinto!"
-    subtitle: "&f{points} &7- &f{opponent-points} &7contro &f{player}"
+    title: "&a&lYou won!"
+    subtitle: "&f{points} &7- &f{opponent-points} &7against &f{player}"
   lost:
-    title: "&c&lHai perso"
-    subtitle: "&f{points} &7- &f{opponent-points} &7contro &f{player}"
+    title: "&c&lYou lost"
+    subtitle: "&f{points} &7- &f{opponent-points} &7against &f{player}"
 
-# Riquadro a destra dello schermo durante la partita: ognuno dei due giocatori vede il suo, aggiornato appena
-# cambia qualcosa. Ogni momento della partita ha il suo titolo e le sue righe, al massimo 15: countdown per il
-# conto alla rovescia prima di un round, round mentre si corre, pause tra la fine di un round e il conto alla
-# rovescia del successivo. Si toglie con sidebar: false in config.yml.
+# The box on the right of the screen during a match: each of the two players sees their own, updated as soon as
+# something changes. Each moment of the match has its own title and lines, 15 at most: countdown for the
+# countdown before a round, round while running, pause between the end of a round and the countdown of the next
+# one. Turn it off with sidebar: false in config.yml.
 #
-# Nei titoli e nelle righe si possono usare:
-#   {arena}, {round}, {seconds} (secondi rimasti nel round), {ghosts} (fantasmi da evitare nel round),
-#   {points-to-win} (punti per vincere);
-#   {player} e {points}, chi guarda e i suoi punti; {opponent} e {opponent-points}, l'avversario e i suoi punti;
-#   {first}, {first-points}, {second} e {second-points}, chi ha lanciato la sfida e chi l'ha accettata;
-#   {color} e {opponent-color}, il colore di chi guarda e quello dell'avversario (colors);
-#   {flag}, dov'è la bandiera di chi guarda (flag); {goal}, cosa deve fare (goal).
+# Titles and lines can use:
+#   {arena}, {round}, {seconds} (seconds left in the round), {ghosts} (ghosts to avoid in the round),
+#   {points-to-win} (points needed to win);
+#   {player} and {points}, who is looking and their points; {opponent} and {opponent-points}, the opponent and
+#   their points;
+#   {first}, {first-points}, {second} and {second-points}, who sent the challenge and who accepted it;
+#   {color} and {opponent-color}, the color of who is looking and the opponent's (colors);
+#   {flag}, where the flag of who is looking is (flag); {goal}, what they have to do (goal).
 sidebar:
   countdown:
     title: "&f&lDÉJÀ &6&lRUN"
     lines:
       - "&7Arena &f{arena}"
       - ""
-      - "&eRound {round} &7in arrivo"
-      - "&7Fantasmi in campo &b{ghosts}"
-      - "&7Durata massima &f{seconds} s"
+      - "&eRound {round} &7coming up"
+      - "&7Ghosts in play &b{ghosts}"
+      - "&7Time limit &f{seconds} s"
       - ""
-      - "{color}Tu &f{points}"
+      - "{color}You &f{points}"
       - "{opponent-color}{opponent} &f{opponent-points}"
-      - "&7Si vince a &f{points-to-win}"
+      - "&7First to &f{points-to-win}"
       - ""
       - "{goal}"
   round:
@@ -222,14 +223,14 @@ sidebar:
       - "&7Arena &f{arena}"
       - ""
       - "&7Round &f{round}"
-      - "&7Tempo &f{seconds} s"
+      - "&7Time &f{seconds} s"
       - ""
-      - "{color}Tu &f{points}"
+      - "{color}You &f{points}"
       - "{opponent-color}{opponent} &f{opponent-points}"
-      - "&7Si vince a &f{points-to-win}"
+      - "&7First to &f{points-to-win}"
       - ""
-      - "&7Fantasmi &b{ghosts}"
-      - "&7La tua bandiera: {flag}"
+      - "&7Ghosts &b{ghosts}"
+      - "&7Your flag: {flag}"
       - ""
       - "{goal}"
   pause:
@@ -237,123 +238,123 @@ sidebar:
     lines:
       - "&7Arena &f{arena}"
       - ""
-      - "&7Round &f{round} &7finito"
+      - "&7Round &f{round} &7over"
       - ""
-      - "{color}Tu &f{points}"
+      - "{color}You &f{points}"
       - "{opponent-color}{opponent} &f{opponent-points}"
-      - "&7Si vince a &f{points-to-win}"
+      - "&7First to &f{points-to-win}"
       - ""
-      - "&7Le corse di questo round"
-      - "&7diventano fantasmi"
-  # Colore di chi lancia la sfida e di chi la accetta.
+      - "&7The runs of this round"
+      - "&7become ghosts"
+  # Color of who sends the challenge and of who accepts it.
   colors:
     first: "&b"
     second: "&6"
   flag:
-    home: "&ain base"
-    stolen: "&crubata!"
+    home: "&aat base"
+    stolen: "&cstolen!"
   goal:
-    take: "&eRuba la bandiera!"
-    bring: "&6Riportala alla base!"
+    take: "&eSteal the flag!"
+    bring: "&6Bring it home!"
 
 stats:
-  usage: "&7Uso: <suggest:/dejarun statistiche >&f/dejarun statistiche <giocatore></suggest>"
-  player: "&f{player}&7: partite &f{played}&7, vinte &f{won}&7, punti &f{points}"
-  none: "&f{player} &7non ha ancora giocato."
+  usage: "&7Usage: <suggest:/dejarun stats >&f/dejarun stats <player></suggest>"
+  player: "&f{player}&7: played &f{played}&7, won &f{won}&7, points &f{points}"
+  none: "&f{player} &7hasn't played yet."
   leaderboard:
-    header: "&6Classifica di Déjà Run"
-    line: "&7{rank}. &f{player} &7vinte &f{won} &7su &f{played}&7, punti &f{points}"
-    empty: "&7Nessuna partita giocata finora."
+    header: "&6Déjà Run leaderboard"
+    line: "&7{rank}. &f{player} &7won &f{won} &7of &f{played}&7, points &f{points}"
+    empty: "&7No matches played yet."
 
-# Menu olografici, che compaiono davanti a chi li apre. Ogni pulsante ha una scritta sotto l'oggetto: un testo
-# su più righe si scrive come elenco.
+# Holographic menus, which appear in front of whoever opens them. Each button has a label under its item: a label
+# on more than one line is written as a list.
 menu:
-  # Titolo di un menu con più pagine: {title} è il titolo, {page} la pagina e {pages} quante sono.
+  # Title of a menu with more than one page: {title} is the title, {page} the page and {pages} how many there are.
   page: "{title} &8{page}/{pages}"
-  # Pulsanti in fondo a ogni menu. Indietro torna al menu da cui si è arrivati.
-  back: "&7Indietro"
-  previous: "&7Pagina prima"
-  next: "&7Pagina dopo"
-  close: "&7Chiudi"
-  # Il menu di /dejarun. Ognuno vede solo i pulsanti dei comandi che può usare in quel momento.
+  # Buttons at the bottom of every menu. Back goes to the menu this one was opened from.
+  back: "&7Back"
+  previous: "&7Previous page"
+  next: "&7Next page"
+  close: "&7Close"
+  # The /dejarun menu. Everyone sees only the buttons of the commands they can use at that moment.
   main:
     title: "&f&lDÉJÀ &6&lRUN"
-    challenge: "&fSfida"
-    # Solo a chi ha una sfida da accettare: {player} è chi l'ha lanciata.
+    challenge: "&fChallenge"
+    # Only for players with a challenge to accept: {player} is who sent it.
     accept:
-      - "&aAccetta"
-      - "&7la sfida di &f{player}"
-    # Solo in partita, al posto di Sfida e Arene.
-    abandon: "&cAbbandona"
-    stats: "&fStatistiche"
-    leaderboard: "&6Classifica"
-    arenas: "&bArene"
-    reload: "&bRicarica"
-    help: "&7Aiuto"
+      - "&aAccept"
+      - "&7{player}'s challenge"
+    # Only during a match, in place of Challenge and Arenas.
+    abandon: "&cLeave"
+    stats: "&fStats"
+    leaderboard: "&6Leaderboard"
+    arenas: "&bArenas"
+    reload: "&bReload"
+    help: "&7Help"
   abandon:
-    title: "&fVuoi abbandonare la partita?"
+    title: "&fLeave the match?"
     confirm:
-      - "&cAbbandona"
-      - "&7vince l'avversario"
-  # /dejarun sfida senza il nome: i giocatori online, {player} è uno di loro.
+      - "&cLeave"
+      - "&7your opponent wins"
+  # /dejarun challenge without a name: the players online, {player} is one of them.
   challenge:
-    title: "&fChi vuoi sfidare?"
+    title: "&fWho do you want to challenge?"
     player: "&f{player}"
-    # Chi è in partita o sta preparando un'arena.
+    # Players in a match or setting up an arena.
     busy:
       - "&7{player}"
-      - "&8non può giocare"
-    # In chat, se non c'è nessuno.
-    nobody: "&7Non c'è nessun altro online da sfidare."
-  # /dejarun statistiche: {player} è il giocatore, {played}, {won} e {points} le sue partite giocate e vinte e i
-  # suoi punti.
+      - "&8can't play"
+    # In the chat, when nobody is there.
+    nobody: "&7There's nobody else online to challenge."
+  # /dejarun stats: {player} is the player, {played}, {won} and {points} their matches played and won and their
+  # points.
   stats:
-    title: "&fStatistiche di {player}"
+    title: "&f{player}'s stats"
     player: "&f{player}"
     played:
-      - "&7Partite"
+      - "&7Played"
       - "&f{played}"
     won:
-      - "&7Vinte"
+      - "&7Won"
       - "&a{won}"
     points:
-      - "&7Punti"
+      - "&7Points"
       - "&6{points}"
-  # /dejarun classifica, con le stesse parole di stats e {rank} per la posizione. Una testa apre le statistiche
-  # del suo giocatore.
+  # /dejarun top, with the same words as stats and {rank} for the position. A head opens the stats of its
+  # player.
   leaderboard:
-    title: "&6Classifica"
+    title: "&6Leaderboard"
     entry:
       - "&e{rank}. &f{player}"
-      - "&7{won} vinte, {points} punti"
-  # /dejarun arena e i suoi comandi senza il nome dell'arena. {arena} è il nome di un'arena.
+      - "&7{won} won, {points} points"
+  # /dejarun arena and its commands without the name of the arena. {arena} is the name of an arena.
   arenas:
-    title: "&bArene"
+    title: "&bArenas"
     arena: "&f{arena}"
     incomplete:
       - "&f{arena}"
-      - "&cmanca una base"
-    # Un'arena in cui si gioca o che qualcuno sta preparando.
+      - "&cmissing a base"
+    # An arena with a match in it, or that someone is setting up.
     busy:
       - "&f{arena}"
-      - "&7in uso"
-    new: "&aNuova arena"
+      - "&7in use"
+    new: "&aNew arena"
     pick:
-      edit: "&fQuale arena vuoi modificare?"
-      visit: "&fIn quale arena vuoi andare?"
-      delete: "&fQuale arena vuoi eliminare?"
+      edit: "&fWhich arena do you want to edit?"
+      visit: "&fWhich arena do you want to go to?"
+      delete: "&fWhich arena do you want to delete?"
     actions:
       title: "&fArena {arena}"
-      edit: "&eModifica"
-      visit: "&bVai"
-      delete: "&cElimina"
+      edit: "&eEdit"
+      visit: "&bTeleport"
+      delete: "&cDelete"
     delete:
       title:
-        - "&fEliminare l'arena {arena}?"
-        - "&7Non si torna indietro."
-      confirm: "&cElimina"
+        - "&fDelete the arena {arena}?"
+        - "&7This can't be undone."
+      confirm: "&cDelete"
 
-# Tempi dei titoli in tick (20 tick fanno un secondo).
+# Title timings in ticks (20 ticks make a second).
 title:
   fade-in: 0
   stay: 20
