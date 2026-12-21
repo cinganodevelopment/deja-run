@@ -33,6 +33,26 @@ might score now, run down the lane they always take and your ghost will be stand
 Ghosts pile up at the same rate on both sides, so whoever is losing never has more of them to deal with.
 
 <p align="center">
+  <img src="docs/images/screenshots.png" alt="Screenshots" width="100%">
+</p>
+
+<p align="center">
+  <img src="docs/images/screenshot-flag.jpg" alt="The challenger carrying the flag home between the other player's ghosts" width="100%">
+</p>
+
+The challenger is carrying the orange flag home. The figures in white armor, outlined in orange, are the other
+player's earlier runs.
+
+<p align="center">
+  <img src="docs/images/screenshot-menu.jpg" alt="The main menu" width="32%">
+  <img src="docs/images/screenshot-arena.jpg" alt="An arena being set up" width="32%">
+  <img src="docs/images/screenshot-leaderboard.jpg" alt="The leaderboard" width="32%">
+</p>
+
+From the left: the menu that `/dejarun` opens, an arena being set up, with dust lines between the two bases and the
+tools in the hotbar, and the leaderboard.
+
+<p align="center">
   <img src="docs/images/features.png" alt="Features" width="100%">
 </p>
 
