@@ -3,6 +3,7 @@ package dev.cingano.dejarun.menu;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import dev.cingano.dejarun.api.match.Matches;
+import dev.cingano.dejarun.api.menu.Button;
 import dev.cingano.dejarun.api.menu.Icon;
 import dev.cingano.dejarun.api.platform.Player;
 import dev.cingano.dejarun.command.Commands;
@@ -16,6 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -54,7 +56,8 @@ class MainMenuTest {
                         "MENU_MAIN_LEADERBOARD",
                         "MENU_MAIN_ARENAS",
                         "MENU_MAIN_RELOAD",
-                        "MENU_MAIN_HELP"),
+                        "MENU_MAIN_HELP",
+                        "MENU_MAIN_CREDITS"),
                 menus.labels());
     }
 
@@ -91,7 +94,8 @@ class MainMenuTest {
                         "MENU_MAIN_STATS",
                         "MENU_MAIN_LEADERBOARD",
                         "MENU_MAIN_RELOAD",
-                        "MENU_MAIN_HELP"),
+                        "MENU_MAIN_HELP",
+                        "MENU_MAIN_CREDITS"),
                 menus.labels());
     }
 
@@ -102,6 +106,19 @@ class MainMenuTest {
         menus.press("MENU_MAIN_LEADERBOARD");
 
         assertEquals(List.of("top"), ran);
+    }
+
+    @Test
+    void creditsShowTheHeadOfTheAuthor() {
+        commands.dispatch(player, List.of());
+
+        menus.press("MENU_MAIN_CREDITS");
+
+        assertEquals("MENU_CREDITS_TITLE", menus.last().title());
+        var voxiByte = UUID.fromString("e6859a64-74da-4a21-9e81-a372ac5f36c7");
+        assertEquals(
+                List.of(new Button(new Icon.Head(voxiByte), "§fCingano Development\n§7aka VoxiByte", Optional.empty())),
+                menus.last().buttons());
     }
 
     @Test

@@ -17,6 +17,7 @@ public enum MenuIcon {
     ARENAS("arenas"),
     RELOAD("reload"),
     HELP("help"),
+    CREDITS("credits"),
     ARENA("arena"),
     INCOMPLETE_ARENA("incomplete-arena"),
     NEW_ARENA("new-arena"),

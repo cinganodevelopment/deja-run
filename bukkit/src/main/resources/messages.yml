@@ -291,11 +291,16 @@ menu:
     arenas: "&bArenas"
     reload: "&bReload"
     help: "&7Help"
+    # Only for admins.
+    credits: "&bCredits"
   abandon:
     title: "&fLeave the match?"
     confirm:
       - "&cLeave"
       - "&7your opponent wins"
+  # The page of the Credits button. Only its title can be changed.
+  credits:
+    title: "&fCredits"
   # /dejarun challenge without a name: the players online, {player} is one of them.
   challenge:
     title: "&fWho do you want to challenge?"

@@ -91,6 +91,7 @@ menu:
     arenas: FILLED_MAP
     reload: COMPARATOR
     help: KNOWLEDGE_BOOK
+    credits: NAME_TAG
     # Arena menus.
     arena: FILLED_MAP
     incomplete-arena: MAP

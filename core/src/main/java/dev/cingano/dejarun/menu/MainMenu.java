@@ -8,6 +8,7 @@ import dev.cingano.dejarun.api.menu.Menu;
 import dev.cingano.dejarun.api.menu.Menus;
 import dev.cingano.dejarun.api.platform.Player;
 import dev.cingano.dejarun.command.Commands;
+import dev.cingano.dejarun.command.Permission;
 import dev.cingano.dejarun.config.GameConfig.MenuSettings;
 import dev.cingano.dejarun.config.MenuIcon;
 import dev.cingano.dejarun.config.Message;
@@ -16,14 +17,22 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.function.Function;
 
 /**
  * The menu that {@code /dejarun} alone opens for a player: a button for each subcommand they can use at that
  * moment, which runs it. Outside a match they can challenge someone, or accept a challenge they received;
- * in a match they can only leave it, after confirming.
+ * in a match they can only leave it, after confirming. Admins also find the credits of the plugin.
  */
 public final class MainMenu implements Feature {
+
+    /**
+     * The credits are written here rather than in {@code messages.yml}, so that a server cannot change or
+     * remove them. The head is the one of the Minecraft account VoxiByte.
+     */
+    private static final UUID AUTHOR = UUID.fromString("e6859a64-74da-4a21-9e81-a372ac5f36c7");
+    private static final String AUTHOR_LABEL = "§fCingano Development\n§7aka VoxiByte";
 
     private final Commands commands;
     private final Menus menus;
@@ -79,6 +88,9 @@ public final class MainMenu implements Feature {
         }
         add(buttons, player, MenuIcon.RELOAD, Message.MENU_MAIN_RELOAD, "reload");
         add(buttons, player, MenuIcon.HELP, Message.MENU_MAIN_HELP, "help");
+        if (player.hasPermission(Permission.ADMIN.node())) {
+            buttons.add(button(settings.icon(MenuIcon.CREDITS), Message.MENU_MAIN_CREDITS, () -> credits(player)));
+        }
         return buttons;
     }
 
@@ -100,6 +112,11 @@ public final class MainMenu implements Feature {
         Icon icon = settings.icon(MenuIcon.ABANDON);
         var leave = button(icon, Message.MENU_ABANDON_CONFIRM, () -> run(player, "leave"));
         menus.open(player, new Menu(messages.format(Message.MENU_ABANDON_TITLE, Map.of()), List.of(leave)));
+    }
+
+    private void credits(Player player) {
+        var author = new Button(new Icon.Head(AUTHOR), AUTHOR_LABEL, Optional.empty());
+        menus.open(player, new Menu(messages.format(Message.MENU_CREDITS_TITLE, Map.of()), List.of(author)));
     }
 
     private Button button(Icon icon, Message label, Runnable action) {
