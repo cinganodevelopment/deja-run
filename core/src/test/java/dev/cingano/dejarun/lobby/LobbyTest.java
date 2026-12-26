@@ -483,7 +483,7 @@ class LobbyTest {
     }
 
     private void start() {
-        arenas = ArenaRegistry.load(files, 2, name -> Optional.of(FakePlayer.WORLD));
+        arenas = ArenaRegistry.load(files, 2, name -> Optional.of(FakePlayer.WORLD), () -> 0);
         var setup = new LobbySetup(
                 players,
                 instance,

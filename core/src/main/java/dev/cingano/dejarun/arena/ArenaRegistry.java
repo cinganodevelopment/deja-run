@@ -17,6 +17,7 @@ import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.function.Function;
+import java.util.random.RandomGenerator;
 import java.util.regex.Pattern;
 
 /**
@@ -32,6 +33,7 @@ public final class ArenaRegistry implements Arenas {
     private final DataFiles files;
     private final double baseRadius;
     private final Function<String, Optional<World>> worlds;
+    private final RandomGenerator random;
     private final SortedMap<String, ArenaConfig> arenas;
     private final Set<String> busy = new HashSet<>();
 
@@ -39,18 +41,24 @@ public final class ArenaRegistry implements Arenas {
             DataFiles files,
             double baseRadius,
             Function<String, Optional<World>> worlds,
+            RandomGenerator random,
             SortedMap<String, ArenaConfig> arenas) {
         this.files = files;
         this.baseRadius = baseRadius;
         this.worlds = worlds;
+        this.random = random;
         this.arenas = arenas;
     }
 
     /**
      * Reads every arena file. {@code worlds} finds a world by its name when a match needs the arena, so that
-     * an arena whose world is not loaded yet does not stop the others.
+     * an arena whose world is not loaded yet does not stop the others. {@code random} picks the arena of each match.
      */
-    public static ArenaRegistry load(DataFiles files, double baseRadius, Function<String, Optional<World>> worlds) {
+    public static ArenaRegistry load(
+            DataFiles files,
+            double baseRadius,
+            Function<String, Optional<World>> worlds,
+            RandomGenerator random) {
         var arenas = new TreeMap<String, ArenaConfig>();
         for (String file : files.list(ArenaConfig.FOLDER)) {
             if (file.endsWith(EXTENSION)) {
@@ -58,7 +66,7 @@ public final class ArenaRegistry implements Arenas {
                 arenas.put(name, ArenaConfig.from(file, files.load(path(file))));
             }
         }
-        return new ArenaRegistry(files, baseRadius, worlds, arenas);
+        return new ArenaRegistry(files, baseRadius, worlds, random, arenas);
     }
 
     public static boolean isValidName(String name) {
@@ -67,14 +75,13 @@ public final class ArenaRegistry implements Arenas {
 
     @Override
     public Optional<Arena> reserve() {
-        for (Map.Entry<String, ArenaConfig> entry : arenas.entrySet()) {
-            Optional<Arena> arena = playable(entry.getKey(), entry.getValue());
-            if (!busy.contains(entry.getKey()) && arena.isPresent()) {
-                busy.add(entry.getKey());
-                return arena;
-            }
+        List<String> free = free();
+        if (free.isEmpty()) {
+            return Optional.empty();
         }
-        return Optional.empty();
+        String name = free.get(random.nextInt(free.size()));
+        busy.add(name);
+        return playable(name, arenas.get(name));
     }
 
     @Override

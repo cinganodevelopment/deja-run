@@ -12,8 +12,11 @@ import dev.cingano.dejarun.api.platform.World;
 import dev.cingano.dejarun.config.ArenaConfig;
 import dev.cingano.dejarun.fake.FakeDataFiles;
 import dev.cingano.dejarun.fake.FakePlayer;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Random;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class ArenaRegistryTest {
@@ -66,6 +69,24 @@ class ArenaRegistryTest {
         assertEquals(List.of("north", "south"), arenas.free());
         assertEquals("north", arenas.reserve().orElseThrow().name());
         assertEquals(List.of("south"), arenas.free());
+    }
+
+    @Test
+    void everyFreeArenaCanBePicked() {
+        save("north", COMPLETE);
+        save("south", COMPLETE);
+        save("west", COMPLETE);
+        var arenas = ArenaRegistry.load(files, 2, this::world, new Random(1));
+        arenas.claim("south");
+
+        var picked = new HashSet<String>();
+        for (var match = 0; match < 50; match++) {
+            Arena arena = arenas.reserve().orElseThrow();
+            picked.add(arena.name());
+            arenas.release(arena);
+        }
+
+        assertEquals(Set.of("north", "west"), picked);
     }
 
     @Test
@@ -156,7 +177,7 @@ class ArenaRegistryTest {
     }
 
     private ArenaRegistry load() {
-        return ArenaRegistry.load(files, 2, this::world);
+        return ArenaRegistry.load(files, 2, this::world, () -> 0);
     }
 
     private Optional<World> world(String name) {

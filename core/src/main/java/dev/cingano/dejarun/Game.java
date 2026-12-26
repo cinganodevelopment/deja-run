@@ -45,6 +45,7 @@ import dev.cingano.dejarun.stats.Statistics;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.random.RandomGenerator;
 
 /**
  * The whole game, built from the configuration files. The platform drives it from outside: it calls
@@ -112,7 +113,7 @@ public final class Game {
         var events = new Events();
         var commands = new Commands(messages);
         var menus = new HologramMenus(clock, events, menuSetup(config, effects, messages));
-        var arenas = ArenaRegistry.load(platform.dataFiles(), config.baseRadius(), platform::world);
+        var arenas = loadArenas(config);
         var arenaMenus = new ArenaMenus(commands, menus, messages, arenas, config.menu());
         var setup = matchSetup(config, effects, events);
         var matches = new MatchRegistry(clock, events, setup);
@@ -133,6 +134,11 @@ public final class Game {
         features.addAll(forPlayers(config, commands, messages, menus, matches, ledger));
         commands.register("reload", Permission.ADMIN, (sender, args) -> reload(sender, messages));
         return new Parts(clock, events, commands, matches, saver, features);
+    }
+
+    private ArenaRegistry loadArenas(GameConfig config) {
+        var random = RandomGenerator.getDefault();
+        return ArenaRegistry.load(platform.dataFiles(), config.baseRadius(), platform::world, random);
     }
 
     private MenuSetup menuSetup(GameConfig config, EffectsConfig effects, Messages messages) {

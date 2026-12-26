@@ -39,7 +39,7 @@ class ArenaEditorTest {
     private final Events events = new Events();
     private final Commands commands = new Commands(TestMessages.create());
     private final FakeDataFiles files = new FakeDataFiles();
-    private final ArenaRegistry arenas = ArenaRegistry.load(files, 2, name -> Optional.empty());
+    private final ArenaRegistry arenas = ArenaRegistry.load(files, 2, name -> Optional.empty(), () -> 0);
     private final FakeMatches matches = new FakeMatches(events);
     private final EditorFixture fixture = new EditorFixture();
     private final FakeMenus menus = new FakeMenus();

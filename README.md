@@ -72,8 +72,8 @@ What's in the plugin:
   hotbar: place the two bases, look at the preview, time a test run and watch it again as a ghost. Then save.
 - During a match there are titles for the countdown and the points, an action bar with score and time left, a
   sidebar that changes between countdown, round and pause, and a sound for everything that happens.
-- Matches start on their own. The first two players in the lobby are paired and play in the first free arena, and
-  there can be as many matches at once as there are arenas. The lobby has its own sidebar, which says what you're
+- Matches start on their own. The first two players in the lobby are paired and play in a free arena picked at random,
+  and there can be as many matches at once as there are arenas. The lobby has its own sidebar, which says what you're
   waiting for and then counts down to the match.
 - Whoever comes with a party plays against someone of that party. The first to arrive waits a few seconds for the
   others before playing against anyone else.

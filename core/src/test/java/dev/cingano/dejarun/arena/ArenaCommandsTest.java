@@ -28,7 +28,7 @@ class ArenaCommandsTest {
     private static final Position SECOND = new Position(30, 64, 0, 90, 0);
 
     private final Commands commands = new Commands(TestMessages.create());
-    private final ArenaRegistry arenas = ArenaRegistry.load(new FakeDataFiles(), 2, this::world);
+    private final ArenaRegistry arenas = ArenaRegistry.load(new FakeDataFiles(), 2, this::world, () -> 0);
     private final FakeMenus menus = new FakeMenus();
     private final FakePlayer admin = new FakePlayer("Admin");
     private final FakeConsole console = new FakeConsole();

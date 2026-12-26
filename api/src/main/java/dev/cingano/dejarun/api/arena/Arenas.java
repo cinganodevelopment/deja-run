@@ -9,12 +9,12 @@ import java.util.Optional;
 public interface Arenas {
 
     /**
-     * Takes a free arena for a match, or gives nothing if every arena is taken.
+     * Takes a free arena for a match, picked at random, or gives nothing if every arena is taken.
      */
     Optional<Arena> reserve();
 
     /**
-     * The names of the arenas a match could start in now, the one {@link #reserve()} would take first.
+     * The names of the arenas a match could start in now, in alphabetical order.
      */
     List<String> free();
 
