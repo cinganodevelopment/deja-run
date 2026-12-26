@@ -13,6 +13,7 @@ import dev.cingano.dejarun.fake.TestMessages;
 import dev.cingano.dejarun.lobby.event.StartTicked;
 import dev.cingano.dejarun.lobby.event.WaitingOver;
 import dev.cingano.dejarun.lobby.event.WaitingTicked;
+import dev.cingano.dejarun.lobby.event.WaitingTicked.Need;
 import dev.cingano.dejarun.match.event.Rivals;
 import java.util.HashMap;
 import java.util.List;
@@ -39,19 +40,22 @@ class WaitingSidebarsTest {
 
     @Test
     void whoIsWaitingSeesWhatFor() {
-        events.publish(new WaitingTicked(alice, 3, true));
+        events.publish(new WaitingTicked(alice, Need.OPPONENT, 3));
         assertEquals("SIDEBAR_WAITING_TITLE", shown.get(alice).title);
         assertEquals(
                 List.of("Alice", "SIDEBAR_WAITING_FOR_OPPONENT", "3 matches", "To 5"),
                 shown.get(alice).lines);
 
-        events.publish(new WaitingTicked(alice, 4, false));
+        events.publish(new WaitingTicked(alice, Need.PARTY, 3));
+        assertEquals("SIDEBAR_WAITING_FOR_PARTY", shown.get(alice).lines.get(1));
+
+        events.publish(new WaitingTicked(alice, Need.ARENA, 4));
         assertEquals("SIDEBAR_WAITING_FOR_ARENA", shown.get(alice).lines.get(1));
     }
 
     @Test
     void countdownShowsTheOpponentToBoth() {
-        events.publish(new WaitingTicked(alice, 0, true));
+        events.publish(new WaitingTicked(alice, Need.OPPONENT, 0));
         ShownSidebar waiting = shown.get(alice);
 
         events.publish(new StartTicked(new Rivals(alice, bob), "tunnel", 7));
@@ -63,8 +67,8 @@ class WaitingSidebarsTest {
 
     @Test
     void sidebarGoesAwayWithTheWait() {
-        events.publish(new WaitingTicked(alice, 0, true));
-        events.publish(new WaitingTicked(bob, 0, true));
+        events.publish(new WaitingTicked(alice, Need.OPPONENT, 0));
+        events.publish(new WaitingTicked(bob, Need.OPPONENT, 0));
 
         events.publish(new WaitingOver(alice));
 
@@ -74,7 +78,7 @@ class WaitingSidebarsTest {
 
     @Test
     void stoppingTakesEverySidebarAway() {
-        events.publish(new WaitingTicked(alice, 0, true));
+        events.publish(new WaitingTicked(alice, Need.OPPONENT, 0));
 
         sidebars.stop();
 

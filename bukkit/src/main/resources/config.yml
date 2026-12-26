@@ -25,11 +25,14 @@ flags:
   # Flag of base 2, of who came in second.
   second: ORANGE
 
-# Players wait in the lobby until an opponent comes in, then the two play in a free arena. /dejarun lobby set
-# makes players arrive where you are standing.
+# Players wait in the lobby until an opponent comes in, then the two play in a free arena. Those of the same party
+# play against each other. /dejarun lobby set makes players arrive where you are standing.
 lobby:
   # Countdown before the match, once there are two players.
   countdown-seconds: 10
+  # How long the first of a party to arrive waits for the others. After that they play against anyone. With 0 they
+  # don't wait.
+  party-seconds: 15
   # Where players go after the match, or when they leave.
   hub:
     # Name of the server in the configuration of the proxy.

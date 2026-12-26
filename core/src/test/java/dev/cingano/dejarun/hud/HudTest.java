@@ -10,6 +10,7 @@ import dev.cingano.dejarun.fake.FakePlayer;
 import dev.cingano.dejarun.fake.TestMessages;
 import dev.cingano.dejarun.lobby.event.OpponentFound;
 import dev.cingano.dejarun.lobby.event.WaitingTicked;
+import dev.cingano.dejarun.lobby.event.WaitingTicked.Need;
 import dev.cingano.dejarun.match.event.CountdownTicked;
 import dev.cingano.dejarun.match.event.GhostTouched;
 import dev.cingano.dejarun.match.event.MatchEnded;
@@ -47,11 +48,12 @@ class HudTest {
     }
 
     @Test
-    void waitingPlayerIsToldWhetherAnArenaIsFree() {
-        events.publish(new WaitingTicked(alice, 0, true));
-        events.publish(new WaitingTicked(alice, 2, false));
+    void waitingPlayerIsToldWhatFor() {
+        events.publish(new WaitingTicked(alice, Need.PARTY, 0));
+        events.publish(new WaitingTicked(alice, Need.OPPONENT, 0));
+        events.publish(new WaitingTicked(alice, Need.ARENA, 2));
 
-        assertEquals(List.of("LOBBY_WAITING", "LOBBY_NO_ARENA"), alice.actionBars);
+        assertEquals(List.of("LOBBY_WAITING_FOR_PARTY", "LOBBY_WAITING", "LOBBY_NO_ARENA"), alice.actionBars);
     }
 
     @Test

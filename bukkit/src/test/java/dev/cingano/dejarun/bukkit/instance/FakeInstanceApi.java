@@ -5,6 +5,8 @@ import it.eblcraft.instance.api.GamePhase;
 import it.eblcraft.instance.api.GameStatus;
 import it.eblcraft.instance.api.InstanceApi;
 import it.eblcraft.instance.api.InstanceIdentity;
+import it.eblcraft.instance.api.PlayerAdmission;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -29,7 +31,9 @@ final class FakeInstanceApi implements InstanceApi, InstanceApi.Game, InstanceAp
     private final int maxPlayers;
     private final boolean multiArena;
     private final Map<String, ArenaSnapshot> matches = new TreeMap<>();
+    private final Map<UUID, PlayerAdmission> admissions = new HashMap<>();
     private UUID session;
+    private int opened;
     private boolean draining;
     private boolean finished;
 
@@ -38,8 +42,12 @@ final class FakeInstanceApi implements InstanceApi, InstanceApi.Game, InstanceAp
         this.multiArena = multiArena;
     }
 
-    void drain() {
-        draining = true;
+    void admit(PlayerAdmission admission) {
+        admissions.put(admission.playerId(), admission);
+    }
+
+    void playMatches(int count) {
+        opened += count;
     }
 
     @Override
@@ -68,6 +76,21 @@ final class FakeInstanceApi implements InstanceApi, InstanceApi.Game, InstanceAp
     }
 
     @Override
+    public void requestDrain() {
+        draining = true;
+    }
+
+    @Override
+    public Optional<PlayerAdmission> admission(UUID playerId) {
+        return Optional.ofNullable(admissions.get(playerId));
+    }
+
+    @Override
+    public int sessionMatchCount() {
+        return opened;
+    }
+
+    @Override
     public void beginSession(UUID sessionId) {
         require(session == null && !draining, "Session already assigned or draining");
         session = sessionId;
@@ -89,6 +112,7 @@ final class FakeInstanceApi implements InstanceApi, InstanceApi.Game, InstanceAp
             require(!draining, "Draining");
             require(previous == null || previous.status().phase() == GamePhase.FINISHED, "Arena in use");
             require(status.phase() == GamePhase.WAITING, "New arena must begin in WAITING");
+            opened++;
         }
         int others = players() - (previous == null ? 0 : previous.status().players());
         if (status.capacity() > maxPlayers || others + status.players() > maxPlayers) {
@@ -120,8 +144,8 @@ final class FakeInstanceApi implements InstanceApi, InstanceApi.Game, InstanceAp
     public CompletionStage<Void> finishSession(UUID sessionId) {
         require(sessionId.equals(session) && draining, "Drain before sealing session");
         require(
-                matches.values().stream().allMatch(match -> match.status().phase() == GamePhase.FINISHED),
-                "Unfinished arenas");
+                matches.values().stream().map(ArenaSnapshot::status).allMatch(FakeInstanceApi::isClosable),
+                "Unfinished arenas or occupants");
         finished = true;
         return CompletableFuture.completedFuture(null);
     }
@@ -144,6 +168,11 @@ final class FakeInstanceApi implements InstanceApi, InstanceApi.Game, InstanceAp
 
     @Override
     public boolean controllerHealthy() {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public CompletionStage<Void> requestDrainDurably() {
         throw new UnsupportedOperationException();
     }
 
@@ -179,6 +208,11 @@ final class FakeInstanceApi implements InstanceApi, InstanceApi.Game, InstanceAp
 
     private int players() {
         return matches.values().stream().mapToInt(match -> match.status().players()).sum();
+    }
+
+    private static boolean isClosable(GameStatus status) {
+        return status.players() == 0
+                && (status.phase() == GamePhase.FINISHED || status.phase() == GamePhase.WAITING);
     }
 
     private static void require(boolean condition, String message) {

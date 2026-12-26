@@ -1,6 +1,7 @@
 package dev.cingano.dejarun.bukkit.instance;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -10,9 +11,11 @@ import dev.cingano.dejarun.instance.ArenaStatus.Stage;
 import it.eblcraft.instance.api.ArenaSnapshot;
 import it.eblcraft.instance.api.GamePhase;
 import it.eblcraft.instance.api.GameStatus;
+import it.eblcraft.instance.api.PlayerAdmission;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Logger;
 import org.junit.jupiter.api.Test;
@@ -25,6 +28,7 @@ class EblInstanceTest {
     private static final ArenaStatus COUNTDOWN = new ArenaStatus(Stage.STARTING, 2);
     private static final ArenaStatus MATCH = new ArenaStatus(Stage.PLAYING, 2);
     private static final ArenaStatus LEAVING = new ArenaStatus(Stage.ENDING, 1);
+    private static final GameStatus UNUSED = new GameStatus(GamePhase.WAITING, 0, 2, 0, false);
 
     static {
         LOGGER.setUseParentHandlers(false);
@@ -134,13 +138,26 @@ class EblInstanceTest {
     }
 
     @Test
-    void removedArenaIsClosed() {
+    void removedArenaTakesNoMorePlayers() {
         var instance = EblInstance.open(api, LOGGER);
         instance.report(Map.of("north", ONE_WAITING));
 
-        reportUntilStill(instance, Map.of());
+        instance.report(Map.of());
 
-        assertEquals(GamePhase.FINISHED, status("north").phase());
+        assertEquals(UNUSED, status("north"));
+    }
+
+    @Test
+    void arenaAddedAgainGoesOnFromWhereItWas() {
+        var instance = EblInstance.open(api, LOGGER);
+        instance.report(Map.of("north", FREE));
+        UUID match = arena("north").matchId();
+        instance.report(Map.of());
+
+        instance.report(Map.of("north", ONE_WAITING));
+
+        assertEquals(new GameStatus(GamePhase.WAITING, 1, 2, 0, true), status("north"));
+        assertEquals(match, arena("north").matchId());
     }
 
     @Test
@@ -149,11 +166,11 @@ class EblInstanceTest {
         instance.report(Map.of("north", COUNTDOWN, "south", FREE));
         instance.report(Map.of("north", COUNTDOWN, "south", FREE));
 
-        api.drain();
+        api.requestDrain();
         reportUntilStill(instance, Map.of("north", MATCH));
         assertTrue(instance.isDraining());
         assertEquals(GamePhase.INGAME, status("north").phase());
-        assertEquals(GamePhase.FINISHED, status("south").phase());
+        assertEquals(UNUSED, status("south"));
         assertNotEquals(GamePhase.FINISHED, api.snapshot().phase());
 
         reportUntilStill(instance, Map.of());
@@ -161,9 +178,45 @@ class EblInstanceTest {
     }
 
     @Test
+    void countdownStoppedByTheDrainEndsWithoutAMatch() {
+        var instance = EblInstance.open(api, LOGGER);
+        instance.report(Map.of("north", COUNTDOWN));
+        instance.report(Map.of("north", COUNTDOWN));
+
+        api.requestDrain();
+        instance.report(Map.of());
+
+        assertEquals(UNUSED, status("north"));
+        assertEquals(GamePhase.FINISHED, api.snapshot().phase());
+    }
+
+    @Test
+    void instanceAsksToBeReplacedBeforeTheLimitOfMatches() {
+        var instance = EblInstance.open(api, LOGGER);
+        api.playMatches(9_498);
+        instance.report(Map.of("north", FREE));
+        assertFalse(instance.isDraining());
+
+        instance.report(Map.of("north", FREE, "south", FREE));
+
+        assertTrue(instance.isDraining());
+    }
+
+    @Test
+    void partyIsTheOneOfTheReservation() {
+        var instance = EblInstance.open(api, LOGGER);
+        UUID alice = UUID.randomUUID();
+        UUID bob = UUID.randomUUID();
+        api.admit(new PlayerAdmission(alice, UUID.randomUUID(), List.of(alice, bob)));
+
+        assertEquals(Set.of(alice, bob), instance.party(alice));
+        assertEquals(Set.of(bob), instance.party(bob));
+    }
+
+    @Test
     void nothingOpensOnceTheInstanceIsDraining() {
         var instance = EblInstance.open(api, LOGGER);
-        api.drain();
+        api.requestDrain();
 
         instance.report(Map.of("north", FREE));
 
@@ -172,7 +225,7 @@ class EblInstanceTest {
 
     @Test
     void serverStartedWhileDrainingHasNoSession() {
-        api.drain();
+        api.requestDrain();
 
         var instance = EblInstance.open(api, LOGGER);
         instance.report(Map.of());

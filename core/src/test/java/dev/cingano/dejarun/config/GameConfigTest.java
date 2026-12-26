@@ -37,7 +37,7 @@ class GameConfigTest {
                 new ContactBox(0.6, 1.8),
                 DyeColor.LIGHT_BLUE,
                 DyeColor.ORANGE,
-                new LobbySettings(200, "hub", 100, 60),
+                new LobbySettings(200, 300, "hub", 100, 60),
                 10,
                 new LedgerSettings("Déjà Run", "Steal the flag", "CLOCK", "Played", "Won", "Points", 200),
                 true,
@@ -233,6 +233,7 @@ class GameConfigTest {
     private static Map<String, Object> lobby() {
         return Map.of(
                 "lobby.countdown-seconds", 10,
+                "lobby.party-seconds", 15,
                 "lobby.hub.server", "hub",
                 "lobby.hub.delay-seconds", 5,
                 "lobby.hub.timeout-seconds", 3);

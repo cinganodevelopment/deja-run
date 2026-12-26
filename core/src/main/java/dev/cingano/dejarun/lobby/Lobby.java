@@ -21,22 +21,20 @@ import dev.cingano.dejarun.lobby.event.OpponentFound;
 import dev.cingano.dejarun.lobby.event.StartTicked;
 import dev.cingano.dejarun.lobby.event.WaitingOver;
 import dev.cingano.dejarun.lobby.event.WaitingTicked;
+import dev.cingano.dejarun.lobby.event.WaitingTicked.Need;
 import dev.cingano.dejarun.match.event.MatchEnded;
 import dev.cingano.dejarun.match.event.Rivals;
 import dev.cingano.dejarun.message.Messages;
 import dev.cingano.dejarun.stats.ResultsSaved;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.SequencedMap;
-import java.util.UUID;
 import java.util.function.Predicate;
 
 /**
- * Where players arrive and wait. Whoever comes in plays against the first who was already waiting, in a free
- * arena, after a countdown, and once the match is over both go back to the hub. When the instance is draining
- * nobody finds an opponent any more, and those waiting go to the hub.
+ * Where players arrive and wait. Whoever comes in plays against someone of their party, or else against the first
+ * who was already waiting, in a free arena, after a countdown, and once the match is over both go back to the hub.
+ * When the instance is draining nobody finds an opponent any more, and those waiting go to the hub.
  */
 public final class Lobby implements Feature {
 
@@ -52,7 +50,7 @@ public final class Lobby implements Feature {
     private final LobbySettings settings;
     private final Departures departures;
     private final Bookings bookings;
-    private final SequencedMap<UUID, Player> queue = new LinkedHashMap<>();
+    private final WaitingLine line;
     private Subscription ticking;
     private int now;
 
@@ -80,6 +78,7 @@ public final class Lobby implements Feature {
         this.settings = setup.settings();
         this.departures = new Departures(setup.toHub(), settings.hubTimeoutTicks());
         this.bookings = new Bookings(arenas, settings.countdownTicks());
+        this.line = new WaitingLine(instance, settings.partyTicks());
     }
 
     @Override
@@ -99,7 +98,7 @@ public final class Lobby implements Feature {
     @Override
     public void stop() {
         ticking.cancel();
-        queue.clear();
+        line.clear();
         bookings.clear();
         departures.clear();
     }
@@ -111,7 +110,7 @@ public final class Lobby implements Feature {
     }
 
     private void enqueue(Player player) {
-        queue.putLast(player.id(), player);
+        line.addLast(player);
         announceWaiting(player);
     }
 
@@ -128,6 +127,7 @@ public final class Lobby implements Feature {
         // The end of the match puts its players on their way to the hub, so it has to come first.
         matches.leave(player);
         withdraw(player);
+        line.forget(player);
         bookings.leave(player);
         departures.remove(player);
     }
@@ -161,11 +161,13 @@ public final class Lobby implements Feature {
         } else {
             pair();
         }
+        line.tick();
         now++;
         if (now % TICKS_PER_SECOND == 0) {
-            queue.values().forEach(this::announceWaiting);
+            line.players().forEach(this::announceWaiting);
         }
-        instance.report(bookings.statuses(ready().size(), instance.isDraining()));
+        int waiting = Math.toIntExact(line.players().stream().filter(preparing.negate()).count());
+        instance.report(bookings.statuses(waiting, instance.isDraining()));
     }
 
     private void countDown(Booking booking) {
@@ -198,24 +200,21 @@ public final class Lobby implements Feature {
     }
 
     /**
-     * Gives an arena to every two players ready to play, in the order they came, as long as there are free ones.
+     * Gives an arena to every two players ready to play against each other, as long as there are free ones.
      */
     private void pair() {
-        List<Player> ready = ready();
-        for (var index = 0; index + 1 < ready.size(); index += 2) {
-            var rivals = new Rivals(ready.get(index), ready.get(index + 1));
+        for (Rivals rivals : line.matches(preparing.negate())) {
             Optional<Booking> booking = bookings.book(rivals);
             if (booking.isEmpty()) {
                 return;
             }
-            queue.remove(rivals.first().id());
-            queue.remove(rivals.second().id());
+            rivals.both().forEach(line::remove);
             events.publish(new OpponentFound(rivals, booking.get().arena().name()));
         }
     }
 
     private void evacuate() {
-        for (Player player : List.copyOf(queue.values())) {
+        for (Player player : line.players()) {
             withdraw(player);
             messages.send(player, Message.HUB_CLOSING);
             departures.add(player, 0);
@@ -223,18 +222,18 @@ public final class Lobby implements Feature {
     }
 
     /**
-     * Takes {@code player} out of the queue or of the countdown. In the second case their opponent goes back
-     * to the front of the queue.
+     * Takes {@code player} out of the line or of the countdown. In the second case their opponent goes back to
+     * the front of the line.
      */
     private void withdraw(Player player) {
-        queue.remove(player.id());
+        line.remove(player);
         events.publish(new WaitingOver(player));
         bookings.cancel(player).ifPresent(opponent -> waitAgain(opponent, player));
     }
 
     private void waitAgain(Player player, Player leaver) {
         messages.send(player, Message.LOBBY_OPPONENT_LEFT, Map.of("player", leaver.name()));
-        queue.putFirst(player.id(), player);
+        line.addFirst(player);
         announceWaiting(player);
     }
 
@@ -242,11 +241,14 @@ public final class Lobby implements Feature {
         if (preparing.test(player)) {
             events.publish(new WaitingOver(player));
         } else {
-            events.publish(new WaitingTicked(player, bookings.playing(), bookings.hasRoom()));
+            events.publish(new WaitingTicked(player, need(player), bookings.playing()));
         }
     }
 
-    private List<Player> ready() {
-        return queue.values().stream().filter(preparing.negate()).toList();
+    private Need need(Player player) {
+        if (!bookings.hasRoom()) {
+            return Need.ARENA;
+        }
+        return line.isWaitingForParty(player) ? Need.PARTY : Need.OPPONENT;
     }
 }

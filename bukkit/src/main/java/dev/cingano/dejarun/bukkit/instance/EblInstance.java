@@ -7,6 +7,7 @@ import it.eblcraft.instance.api.GamePhase;
 import it.eblcraft.instance.api.GameStatus;
 import it.eblcraft.instance.api.InstanceApi;
 import it.eblcraft.instance.api.InstanceIdentity.Kind;
+import it.eblcraft.instance.api.PlayerAdmission;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -28,7 +29,10 @@ import java.util.logging.Logger;
 public final class EblInstance implements Instance {
 
     private static final int PLAYERS_PER_MATCH = 2;
+    // The manual of EBLInstanceAPI suggests this margin.
+    private static final int MATCHES_PER_SESSION = InstanceApi.Arenas.MAX_SESSION_MATCHES - 500;
     private static final GameStatus CLOSED = status(GamePhase.FINISHED, 0);
+    private static final GameStatus UNUSED = new GameStatus(GamePhase.WAITING, 0, PLAYERS_PER_MATCH, 0, false);
 
     private final InstanceApi api;
     private final Logger logger;
@@ -59,6 +63,12 @@ public final class EblInstance implements Instance {
     }
 
     @Override
+    public Set<UUID> party(UUID player) {
+        return api.instance().admission(player).map(PlayerAdmission::partyMembers).map(Set::copyOf)
+                .orElse(Set.of(player));
+    }
+
+    @Override
     public void report(Map<String, ArenaStatus> arenas) {
         // Without a session the server was already draining when it started, and nobody can come in.
         if (api.game().matchId().isEmpty() || api.game().snapshot().phase() == GamePhase.FINISHED) {
@@ -75,8 +85,10 @@ public final class EblInstance implements Instance {
                 advance(change);
             }
         }
-        // A match can go on without the manager knowing of it, if its arena was refused.
-        if (isDraining() && arenas.isEmpty()) {
+        if (!isDraining()) {
+            renewBeforeTheLimit();
+        } else if (arenas.isEmpty()) {
+            // A match can go on without the manager knowing of it, if its arena was refused.
             closeSession();
         }
     }
@@ -132,9 +144,19 @@ public final class EblInstance implements Instance {
         api.arenas().status(change.arena(), change.match(), change.to());
     }
 
+    /**
+     * Asks for the instance to be drained, and so replaced, before it runs out of the matches of its session.
+     */
+    private void renewBeforeTheLimit() {
+        if (api.arenas().sessionMatchCount() >= MATCHES_PER_SESSION) {
+            api.instance().requestDrain();
+            logger.info("The session is close to its limit of matches: the instance asked to be replaced");
+        }
+    }
+
     private void closeSession() {
         for (ArenaSnapshot match : api.arenas().snapshots()) {
-            if (match.status().phase() != GamePhase.FINISHED) {
+            if (match.status().phase() != GamePhase.FINISHED && !match.status().equals(UNUSED)) {
                 return;
             }
         }
@@ -165,9 +187,13 @@ public final class EblInstance implements Instance {
 
     /**
      * The status that comes after the phase {@code from} on the way to {@code wanted}. If {@code wanted} is
-     * behind, it belongs to the next match of the arena, and this one goes on to its end without players.
+     * behind, it belongs to the next match of the arena, and this one goes on to its end without players. A
+     * match that is closed before it starts stays empty, and ends with the session.
      */
     private static GameStatus next(GamePhase from, GameStatus wanted) {
+        if (isBeforeMatch(from) && wanted.equals(CLOSED)) {
+            return UNUSED;
+        }
         GamePhase phase = switch (from) {
             case FINISHED -> GamePhase.WAITING;
             case WAITING, STARTING -> isBeforeMatch(wanted.phase()) ? wanted.phase() : GamePhase.INGAME;

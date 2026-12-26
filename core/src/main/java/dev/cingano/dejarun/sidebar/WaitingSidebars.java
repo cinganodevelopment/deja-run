@@ -50,7 +50,11 @@ public final class WaitingSidebars implements Feature {
     }
 
     private void waitingTicked(WaitingTicked event) {
-        Message status = event.arenaFree() ? Message.SIDEBAR_WAITING_FOR_OPPONENT : Message.SIDEBAR_WAITING_FOR_ARENA;
+        Message status = switch (event.needs()) {
+            case OPPONENT -> Message.SIDEBAR_WAITING_FOR_OPPONENT;
+            case PARTY -> Message.SIDEBAR_WAITING_FOR_PARTY;
+            case ARENA -> Message.SIDEBAR_WAITING_FOR_ARENA;
+        };
         var values = Map.of(
                 "player", event.player().name(),
                 "matches", event.matches(),

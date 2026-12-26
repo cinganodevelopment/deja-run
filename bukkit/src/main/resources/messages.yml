@@ -142,8 +142,10 @@ arena-editor:
     stopped: "&7Test run stopped."
 
 lobby:
-  # Above the hotbar, while waiting for an opponent, for a free arena, and during the countdown.
+  # Above the hotbar, while waiting for an opponent, for the rest of the party, for a free arena, and during the
+  # countdown.
   waiting: "&7Waiting for an opponent"
+  waiting-for-party: "&7Waiting for the rest of your party"
   no-arena: "&7All the arenas are taken: you'll play as soon as one is free"
   starting: "&7The match starts in &f{seconds} s"
   opponent-found:
@@ -225,6 +227,7 @@ sidebar:
       - "&7mind the &bghosts"
     status:
       opponent: "&eWaiting for an opponent"
+      party: "&eWaiting for your party"
       arena: "&eWaiting for a free arena"
   starting:
     title: "&f&lDÉJÀ &6&lRUN"

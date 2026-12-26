@@ -1,6 +1,8 @@
 package dev.cingano.dejarun.instance;
 
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 
 /**
  * The server the game runs on, as one of the instances that a manager outside the game opens, fills with
@@ -13,6 +15,12 @@ public interface Instance {
      * while those already started go on to their end.
      */
     boolean isDraining();
+
+    /**
+     * The accounts that come to play together with {@code player}, who is one of them, whether they are already
+     * here or still on their way. Whoever comes alone is a party of one.
+     */
+    Set<UUID> party(UUID player);
 
     /**
      * Tells the manager what the arenas are being used for, by their name. An arena not in {@code arenas} is

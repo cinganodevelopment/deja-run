@@ -1,7 +1,6 @@
 package dev.cingano.dejarun.lobby;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.cingano.dejarun.api.arena.Side;
@@ -28,12 +27,16 @@ import dev.cingano.dejarun.lobby.event.OpponentFound;
 import dev.cingano.dejarun.lobby.event.StartTicked;
 import dev.cingano.dejarun.lobby.event.WaitingOver;
 import dev.cingano.dejarun.lobby.event.WaitingTicked;
+import dev.cingano.dejarun.lobby.event.WaitingTicked.Need;
 import dev.cingano.dejarun.match.event.Rivals;
 import dev.cingano.dejarun.stats.ResultsSaved;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -41,6 +44,7 @@ class LobbyTest {
 
     private static final Position LOBBY = new Position(100, 70, 100, 90, 0);
     private static final int COUNTDOWN = 40;
+    private static final int PARTY_WAIT = 60;
     private static final int HUB_DELAY = 20;
     private static final int HUB_TIMEOUT = 10;
 
@@ -84,7 +88,7 @@ class LobbyTest {
 
         assertTrue(alice.prepared);
         assertEquals(LOBBY, alice.position);
-        assertEquals(List.of(new WaitingTicked(alice, 0, true)), waiting);
+        assertEquals(List.of(new WaitingTicked(alice, Need.OPPONENT, 0)), waiting);
     }
 
     @Test
@@ -144,7 +148,7 @@ class LobbyTest {
         join(erin);
         join(frank);
         tick(COUNTDOWN + 2);
-        assertFalse(waiting.getFirst().arenaFree());
+        assertEquals(Need.ARENA, waiting.getFirst().needs());
         assertEquals(2, waiting.getFirst().matches());
         assertEquals(2, matches.playing.size());
 
@@ -155,6 +159,45 @@ class LobbyTest {
         tick(COUNTDOWN + 2);
 
         assertEquals(new Rivals(erin, frank), matches.playing.get("north"));
+    }
+
+    @Test
+    void partyPlaysTogetherEvenIfSomeoneWasAlreadyWaiting() {
+        instance.party.addAll(Set.of(bob.id(), carol.id()));
+        join(alice);
+        join(bob);
+        tick(20);
+        assertEquals(List.of(), found);
+        assertEquals(new WaitingTicked(bob, Need.PARTY, 0), waiting.getLast());
+
+        join(carol);
+        tick(1);
+
+        assertEquals(List.of(new OpponentFound(new Rivals(bob, carol), "north")), found);
+    }
+
+    @Test
+    void whoWaitsForTheirPartyTooLongPlaysAgainstAnyone() {
+        instance.party.addAll(Set.of(bob.id(), carol.id()));
+        join(alice);
+        join(bob);
+
+        tick(PARTY_WAIT);
+        assertEquals(List.of(), found);
+        tick(1);
+
+        assertEquals(new Rivals(alice, bob), found.getLast().rivals());
+    }
+
+    @Test
+    void everyoneWithoutAnOpponentWaitsInAnArenaOfTheirOwn() {
+        instance.party.addAll(Set.of(bob.id(), carol.id()));
+        join(alice);
+        join(bob);
+
+        tick(1);
+
+        assertEquals(Map.of("north", waiting(1), "south", waiting(1)), instance.arenas);
     }
 
     @Test
@@ -373,7 +416,7 @@ class LobbyTest {
                 instance,
                 LobbySpawn.load(files, name -> Optional.of(FakePlayer.WORLD)),
                 sentToHub::add,
-                new LobbySettings(COUNTDOWN, "hub", HUB_DELAY, HUB_TIMEOUT));
+                new LobbySettings(COUNTDOWN, PARTY_WAIT, "hub", HUB_DELAY, HUB_TIMEOUT));
         new Lobby(clock, events, commands, TestMessages.create(), arenas, matches, setup, preparing::contains).start();
     }
 
@@ -403,12 +446,18 @@ class LobbyTest {
 
     private static final class FakeInstance implements Instance {
 
+        private final Set<UUID> party = new HashSet<>();
         private boolean draining;
         private Map<String, ArenaStatus> arenas = Map.of();
 
         @Override
         public boolean isDraining() {
             return draining;
+        }
+
+        @Override
+        public Set<UUID> party(UUID player) {
+            return party.contains(player) ? party : Set.of(player);
         }
 
         @Override

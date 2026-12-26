@@ -80,6 +80,7 @@ public record GameConfig(
         }
         return new LobbySettings(
                 section.wholeNumber("lobby.countdown-seconds", 1) * TICKS_PER_SECOND,
+                section.wholeNumber("lobby.party-seconds", 0) * TICKS_PER_SECOND,
                 hub,
                 section.wholeNumber("lobby.hub.delay-seconds", 0) * TICKS_PER_SECOND,
                 section.wholeNumber("lobby.hub.timeout-seconds", 1) * TICKS_PER_SECOND);
@@ -139,11 +140,16 @@ public record GameConfig(
     }
 
     /**
-     * How long the countdown in the lobby lasts once two players are there, the server of the proxy they go to
-     * after the match, how long they stay before that, to read the result, and how long the proxy has to move
-     * them.
+     * How long the countdown in the lobby lasts once two players are there, how long whoever arrives waits for the
+     * rest of their party, the server of the proxy players go to after the match, how long they stay before that,
+     * to read the result, and how long the proxy has to move them.
      */
-    public record LobbySettings(int countdownTicks, String hub, int hubDelayTicks, int hubTimeoutTicks) {
+    public record LobbySettings(
+            int countdownTicks,
+            int partyTicks,
+            String hub,
+            int hubDelayTicks,
+            int hubTimeoutTicks) {
     }
 
     /**

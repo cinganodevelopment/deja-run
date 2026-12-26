@@ -4,8 +4,17 @@ import dev.cingano.dejarun.api.platform.Player;
 import dev.cingano.dejarun.event.GameEvent;
 
 /**
- * Published when {@code player} starts waiting for an opponent and then once a second, with the number of
- * {@code matches} being played. Without an {@code arenaFree} they wait for one of those to end.
+ * Published when {@code player} starts waiting for a match and then once a second, with what the match still
+ * {@code needs} and the number of {@code matches} being played.
  */
-public record WaitingTicked(Player player, int matches, boolean arenaFree) implements GameEvent {
+public record WaitingTicked(Player player, Need needs, int matches) implements GameEvent {
+
+    /**
+     * An {@code OPPONENT}, the rest of the {@code PARTY} the player came with, or a free {@code ARENA}.
+     */
+    public enum Need {
+        OPPONENT,
+        PARTY,
+        ARENA
+    }
 }

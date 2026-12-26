@@ -59,7 +59,11 @@ public final class Hud implements Feature {
     }
 
     private void waitingTicked(WaitingTicked event) {
-        Message waiting = event.arenaFree() ? Message.LOBBY_WAITING : Message.LOBBY_NO_ARENA;
+        Message waiting = switch (event.needs()) {
+            case OPPONENT -> Message.LOBBY_WAITING;
+            case PARTY -> Message.LOBBY_WAITING_FOR_PARTY;
+            case ARENA -> Message.LOBBY_NO_ARENA;
+        };
         messages.actionBar(event.player(), waiting, Map.of());
     }
 

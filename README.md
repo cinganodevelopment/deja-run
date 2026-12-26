@@ -75,8 +75,11 @@ What's in the plugin:
 - Matches start on their own. The first two players in the lobby are paired and play in the first free arena, and
   there can be as many matches at once as there are arenas. The lobby has its own sidebar, which says what you're
   waiting for and then counts down to the match.
+- Whoever comes with a party plays against someone of that party. The first to arrive waits a few seconds for the
+  others before playing against anyone else.
 - Every match is reported to EBLInstanceAPI, so the network knows which servers have room. When a server is about to
-  be closed, the matches already started are played to the end and whoever is still waiting goes back to the hub.
+  be closed, the matches already started are played to the end and whoever is still waiting goes back to the hub. An
+  instance that gets close to the 10,000 matches EBLInstanceAPI allows asks to be replaced on its own.
 - Matches played, matches won and points scored go to the database of the network through EBLStatsAPI, so every
   instance shows the same stats and the same leaderboard.
 - Rules, timings, texts, colors, sounds, particles and menus are all in YAML files, and `/dejarun reload` picks up
@@ -88,7 +91,7 @@ What's in the plugin:
 </p>
 
 You'll need a Paper server on Minecraft 26.3 or later with Java 25, behind a Velocity or BungeeCord proxy, and
-EBLInstanceAPI 0.1.1 and EBLStatsAPI 1.0.0 installed on it.
+EBLInstanceAPI 0.2.0 and EBLStatsAPI 1.0.0 installed on it.
 
 1. The `config.yml` of EBLInstanceAPI needs `multi-arena: true`. Without it the plugin doesn't start.
 2. Put `DejaRun-EBLCraft-<version>.jar` in the `plugins` folder and restart the server. On first start the plugin
@@ -101,6 +104,9 @@ EBLInstanceAPI 0.1.1 and EBLStatsAPI 1.0.0 installed on it.
    run if you like, and save.
 6. Set `max-players` in `server.properties` to two players per arena. With fewer some arenas stay empty, with more
    somebody waits for an arena to be free.
+
+Parties come from Instance Manager, together with the reservation of each player. Where there isn't one, like in a
+workspace, everyone counts as having come alone.
 
 Every instance needs the same worlds and the same `plugins/DejaRun/`.
 
@@ -149,7 +155,7 @@ Everything is in `plugins/DejaRun/`, and each setting has a comment that explain
 
 | File | What's in it |
 |---|---|
-| `config.yml` | Points to win, countdown, round length, pause between rounds, base radius, contact hitbox, flag colors, countdown in the lobby, hub, leaderboard size, names of the stats, sidebar, menus and arena setup tools |
+| `config.yml` | Points to win, countdown, round length, pause between rounds, base radius, contact hitbox, flag colors, countdown in the lobby, wait for the party, hub, leaderboard size, names of the stats, sidebar, menus and arena setup tools |
 | `messages.yml` | All the texts, with their colors, clickable chat buttons and sidebar lines |
 | `ghosts.yml` | Outline color of each player's ghosts, glow, names hidden during a match, armor and its color |
 | `effects.yml` | Ghost trail, arena preview, look of the holographic menus, sounds |
