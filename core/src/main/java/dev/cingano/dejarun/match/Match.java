@@ -15,7 +15,6 @@ import java.util.function.Consumer;
  */
 public final class Match {
 
-    private final Arena arena;
     private final Rivals rivals;
     private final Runner first;
     private final Runner second;
@@ -24,8 +23,7 @@ public final class Match {
     private Round round;
     private int rounds;
 
-    private Match(Arena arena, Rivals rivals, Runner first, Runner second, MatchSetup setup, Consumer<Match> onEnd) {
-        this.arena = arena;
+    private Match(Rivals rivals, Runner first, Runner second, MatchSetup setup, Consumer<Match> onEnd) {
         this.rivals = rivals;
         this.first = first;
         this.second = second;
@@ -42,7 +40,6 @@ public final class Match {
         Flag firstFlag = setup.flags().place(arena.world(), arena.first().spawn(), config.firstFlag());
         Flag secondFlag = setup.flags().place(arena.world(), arena.second().spawn(), config.secondFlag());
         var match = new Match(
-                arena,
                 rivals,
                 Runner.enter(rivals.first(), arena.world(), arena.first(), firstFlag, secondFlag),
                 Runner.enter(rivals.second(), arena.world(), arena.second(), secondFlag, firstFlag),
@@ -51,10 +48,6 @@ public final class Match {
         setup.events().publish(new MatchStarted(rivals, arena.name(), config.pointsToWin()));
         match.nextRound(config.round().countdownTicks());
         return match;
-    }
-
-    public Arena arena() {
-        return arena;
     }
 
     public Rivals rivals() {

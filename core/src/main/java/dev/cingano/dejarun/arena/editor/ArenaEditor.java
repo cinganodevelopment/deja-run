@@ -137,7 +137,7 @@ public final class ArenaEditor implements Feature {
         if (open != null) {
             messages.send(admin, Message.EDITOR_ALREADY_OPEN, Map.of("arena", open.name()));
         } else if (matches.isPlaying(admin)) {
-            messages.send(admin, Message.CHALLENGE_PLAYING);
+            messages.send(admin, Message.MATCH_PLAYING);
         } else if (!arenas.claim(name)) {
             messages.send(admin, Message.ARENA_BUSY, Map.of("arena", name));
         } else {

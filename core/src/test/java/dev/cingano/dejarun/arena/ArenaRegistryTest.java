@@ -12,6 +12,7 @@ import dev.cingano.dejarun.api.platform.World;
 import dev.cingano.dejarun.config.ArenaConfig;
 import dev.cingano.dejarun.fake.FakeDataFiles;
 import dev.cingano.dejarun.fake.FakePlayer;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
@@ -43,6 +44,18 @@ class ArenaRegistryTest {
 
         assertTrue(arenas.reserve().isEmpty());
         assertTrue(arenas.isBusy("corridor"));
+    }
+
+    @Test
+    void freeArenasAreThoseAMatchCouldStartIn() {
+        save("north", COMPLETE);
+        save("south", COMPLETE);
+        save("west", ArenaConfig.empty("world").withBase(Side.FIRST, FIRST));
+        var arenas = load();
+
+        assertEquals(List.of("north", "south"), arenas.free());
+        assertEquals("north", arenas.reserve().orElseThrow().name());
+        assertEquals(List.of("south"), arenas.free());
     }
 
     @Test

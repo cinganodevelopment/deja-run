@@ -20,19 +20,30 @@ contact:
 
 # Flag colors, among the dye colors: WHITE, ORANGE, LIGHT_BLUE, LIME, RED and so on.
 flags:
-  # Flag of base 1, of who sends the challenge.
+  # Flag of base 1, of who was already waiting in the lobby.
   first: LIGHT_BLUE
-  # Flag of base 2, of who accepts it.
+  # Flag of base 2, of who came in second.
   second: ORANGE
 
-# Seconds to accept a challenge before it expires.
-challenge-seconds: 30
+# Players wait in the lobby until an opponent comes in, then the two play in a free arena. /dejarun lobby set
+# makes players arrive where you are standing.
+lobby:
+  # Countdown before the match, once there are two players.
+  countdown-seconds: 10
+  # Where players go after the match, or when they leave.
+  hub:
+    # Name of the server in the configuration of the proxy.
+    server: hub
+    # How long players stay after the match, to read the result.
+    delay-seconds: 5
+    # How long the proxy has to move a player. After that they wait for another match.
+    timeout-seconds: 10
 
 # How many players /dejarun top shows.
 leaderboard-size: 10
 
-# Box on the right of the screen with the state of the match, which each of the two players sees for themselves.
-# The texts are in messages.yml, under sidebar. With false it doesn't show.
+# Box on the right of the screen, in the lobby and during the match, which each player sees for themselves. The
+# texts are in messages.yml, under sidebar. With false it doesn't show.
 sidebar: true
 
 # Arena setup with /dejarun arena create and /dejarun arena edit.
@@ -67,8 +78,8 @@ arena-editor:
   # /dejarun arena create without a name.
   name-seconds: 30
 
-# Holographic menus: /dejarun alone opens the main menu, and commands missing something, like the player to
-# challenge or the arena, open their own. A menu appears in front of whoever opens it, and only they see it. The
+# Holographic menus: /dejarun alone opens the main menu, and commands missing something, like the name of the
+# arena, open their own. A menu appears in front of whoever opens it, and only they see it. The
 # look is in effects.yml and the texts in messages.yml, both under menu.
 menu:
   # Most buttons in a row and most rows in a page. With more buttons the menu goes on to more pages.
@@ -84,7 +95,7 @@ menu:
     next: SPECTRAL_ARROW
     close: BARRIER
     # Main menu.
-    challenge: IRON_SWORD
+    hub: RED_BED
     abandon: WHITE_BANNER
     stats: BOOK
     leaderboard: GOLDEN_HELMET

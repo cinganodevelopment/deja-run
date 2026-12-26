@@ -45,15 +45,15 @@ class MessagesTest {
     @Test
     void suggestTagsBecomeButtonsThatWriteTheCommandInTheChatBox() {
         var messages = TestMessages.create(Map.of(
-                Message.CHALLENGE_USAGE,
-                "Usage: <suggest:/dejarun challenge >/dejarun challenge <player></suggest>",
+                Message.STATS_USAGE,
+                "Usage: <suggest:/dejarun stats >/dejarun stats <player></suggest>",
                 Message.BUTTON_SUGGEST,
                 "Type {command}"));
 
-        messages.send(player, Message.CHALLENGE_USAGE);
+        messages.send(player, Message.STATS_USAGE);
 
-        assertEquals(List.of("Usage: /dejarun challenge <player>"), player.received);
-        var button = new ChatButton(Action.SUGGEST, "/dejarun challenge ", "Type /dejarun challenge ");
+        assertEquals(List.of("Usage: /dejarun stats <player>"), player.received);
+        var button = new ChatButton(Action.SUGGEST, "/dejarun stats ", "Type /dejarun stats ");
         assertEquals(List.of(button), player.buttons);
     }
 

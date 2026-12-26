@@ -8,6 +8,7 @@ import dev.cingano.dejarun.api.menu.Icon;
 import dev.cingano.dejarun.api.platform.DyeColor;
 import dev.cingano.dejarun.config.GameConfig.ContactBox;
 import dev.cingano.dejarun.config.GameConfig.EditorSettings;
+import dev.cingano.dejarun.config.GameConfig.LobbySettings;
 import dev.cingano.dejarun.config.GameConfig.MenuSettings;
 import dev.cingano.dejarun.config.GameConfig.Range;
 import dev.cingano.dejarun.config.GameConfig.RoundTimes;
@@ -35,7 +36,7 @@ class GameConfigTest {
                 new ContactBox(0.6, 1.8),
                 DyeColor.LIGHT_BLUE,
                 DyeColor.ORANGE,
-                600,
+                new LobbySettings(200, "hub", 100, 60),
                 10,
                 true,
                 new EditorSettings(
@@ -50,6 +51,18 @@ class GameConfigTest {
                         600),
                 new MenuSettings(5, 2, 4.0, clocks()));
         assertEquals(expected, config);
+    }
+
+    @Test
+    void hubNeedsTheNameOfAServer() {
+        var values = game();
+        values.put("lobby.hub.server", " ");
+
+        var error = assertThrows(InvalidConfigException.class, () -> GameConfig.from(values, ITEMS));
+
+        assertEquals(
+                "config.yml: lobby.hub.server must be the name of a server of the proxy, found  ",
+                error.getMessage());
     }
 
     @Test
@@ -167,6 +180,7 @@ class GameConfigTest {
 
     private static Map<String, Object> game() {
         var values = new HashMap<>(rules());
+        values.putAll(lobby());
         values.putAll(menu());
         return values;
     }
@@ -182,7 +196,6 @@ class GameConfigTest {
                 Map.entry("contact.height", 1.8),
                 Map.entry("flags.first", "LIGHT_BLUE"),
                 Map.entry("flags.second", "ORANGE"),
-                Map.entry("challenge-seconds", 30),
                 Map.entry("leaderboard-size", 10),
                 Map.entry("sidebar", true),
                 Map.entry("arena-editor.tools.first-base.material", "LIGHT_BLUE_BANNER"),
@@ -200,6 +213,14 @@ class GameConfigTest {
                 Map.entry("arena-editor.expected-round-seconds.min", 10),
                 Map.entry("arena-editor.expected-round-seconds.max", 15),
                 Map.entry("arena-editor.name-seconds", 30));
+    }
+
+    private static Map<String, Object> lobby() {
+        return Map.of(
+                "lobby.countdown-seconds", 10,
+                "lobby.hub.server", "hub",
+                "lobby.hub.delay-seconds", 5,
+                "lobby.hub.timeout-seconds", 3);
     }
 
     private static Map<String, Object> menu() {

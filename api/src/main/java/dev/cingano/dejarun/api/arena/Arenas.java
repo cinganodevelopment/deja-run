@@ -1,5 +1,6 @@
 package dev.cingano.dejarun.api.arena;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -13,7 +14,12 @@ public interface Arenas {
     Optional<Arena> reserve();
 
     /**
-     * Frees {@code arena} at the end of its match.
+     * The names of the arenas a match could start in now, the one {@link #reserve()} would take first.
+     */
+    List<String> free();
+
+    /**
+     * Frees {@code arena} once its match is over.
      */
     void release(Arena arena);
 }

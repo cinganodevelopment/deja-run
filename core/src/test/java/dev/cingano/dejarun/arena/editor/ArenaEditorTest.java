@@ -5,8 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.cingano.dejarun.api.arena.Side;
-import dev.cingano.dejarun.api.match.Matches;
-import dev.cingano.dejarun.api.platform.Player;
 import dev.cingano.dejarun.api.platform.Position;
 import dev.cingano.dejarun.arena.ArenaMenus;
 import dev.cingano.dejarun.arena.ArenaRegistry;
@@ -19,11 +17,12 @@ import dev.cingano.dejarun.event.Events;
 import dev.cingano.dejarun.event.PlayerLeft;
 import dev.cingano.dejarun.event.ToolUsed;
 import dev.cingano.dejarun.fake.FakeDataFiles;
+import dev.cingano.dejarun.fake.FakeMatches;
 import dev.cingano.dejarun.fake.FakeMenus;
 import dev.cingano.dejarun.fake.FakePlayer;
 import dev.cingano.dejarun.fake.TestConfigs;
 import dev.cingano.dejarun.fake.TestMessages;
-import java.util.ArrayList;
+import dev.cingano.dejarun.match.event.Rivals;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -40,7 +39,7 @@ class ArenaEditorTest {
     private final Commands commands = new Commands(TestMessages.create());
     private final FakeDataFiles files = new FakeDataFiles();
     private final ArenaRegistry arenas = ArenaRegistry.load(files, 2, name -> Optional.empty());
-    private final Playing matches = new Playing();
+    private final FakeMatches matches = new FakeMatches(events);
     private final EditorFixture fixture = new EditorFixture();
     private final FakeMenus menus = new FakeMenus();
     private final ArenaEditor editor = new ArenaEditor(
@@ -200,12 +199,12 @@ class ArenaEditorTest {
 
     @Test
     void playerInAMatchCannotPrepareAnArena() {
-        matches.playing.add(admin);
+        matches.playing.put("tunnel", new Rivals(admin, new FakePlayer("Bob")));
 
         commands.dispatch(admin, List.of("arena", "create", "corridor"));
 
         assertTrue(admin.tools.isEmpty());
-        assertEquals(List.of("CHALLENGE_PLAYING"), admin.received);
+        assertEquals(List.of("MATCH_PLAYING"), admin.received);
     }
 
     @Test
@@ -341,20 +340,5 @@ class ArenaEditorTest {
 
     private void use(String tool) {
         events.publish(new ToolUsed(admin, tool));
-    }
-
-    private static final class Playing implements Matches {
-
-        private final List<Player> playing = new ArrayList<>();
-
-        @Override
-        public boolean play(Player first, Player second) {
-            return false;
-        }
-
-        @Override
-        public boolean isPlaying(Player player) {
-            return playing.contains(player);
-        }
     }
 }

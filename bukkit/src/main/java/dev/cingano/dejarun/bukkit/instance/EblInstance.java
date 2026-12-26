@@ -1,0 +1,197 @@
+package dev.cingano.dejarun.bukkit.instance;
+
+import dev.cingano.dejarun.instance.ArenaStatus;
+import dev.cingano.dejarun.instance.Instance;
+import it.eblcraft.instance.api.ArenaSnapshot;
+import it.eblcraft.instance.api.GamePhase;
+import it.eblcraft.instance.api.GameStatus;
+import it.eblcraft.instance.api.InstanceApi;
+import it.eblcraft.instance.api.InstanceIdentity.Kind;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.UUID;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+/**
+ * The instance as EBLInstanceAPI manages it, in its multi-arena mode. There every match goes through the same
+ * phases in the same order and is closed after its results are saved, and only then its arena can open another.
+ * So each report moves an arena one phase towards what the game says it is doing.
+ */
+public final class EblInstance implements Instance {
+
+    private static final int PLAYERS_PER_MATCH = 2;
+    private static final GameStatus CLOSED = status(GamePhase.FINISHED, 0);
+
+    private final InstanceApi api;
+    private final Logger logger;
+    private final Set<String> refused = new HashSet<>();
+
+    private EblInstance(InstanceApi api, Logger logger) {
+        this.api = api;
+        this.logger = logger;
+    }
+
+    /**
+     * Opens the session of this server, which lasts until the manager drains the instance.
+     */
+    public static EblInstance open(InstanceApi api, Logger logger) {
+        if (!api.arenas().enabled()) {
+            throw new IllegalStateException("DejaRun needs multi-arena: true in the config.yml of EBLInstanceAPI");
+        }
+        var instance = new EblInstance(api, logger);
+        if (api.game().matchId().isEmpty()) {
+            instance.unlessDraining(() -> api.arenas().beginSession(UUID.randomUUID()));
+        }
+        return instance;
+    }
+
+    @Override
+    public boolean isDraining() {
+        return api.instance().draining();
+    }
+
+    @Override
+    public void report(Map<String, ArenaStatus> arenas) {
+        // Without a session the server was already draining when it started, and nobody can come in.
+        if (api.game().matchId().isEmpty() || api.game().snapshot().phase() == GamePhase.FINISHED) {
+            return;
+        }
+        List<Change> changes = changes(arenas);
+        // Whoever left an arena is taken away before anyone is added to another: the total can never be more
+        // than the players the server has room for.
+        changes.sort(Comparator.comparingInt(Change::growth));
+        for (Change change : changes) {
+            if (change.from().phase() == GamePhase.FINISHED) {
+                openMatch(change);
+            } else {
+                advance(change);
+            }
+        }
+        // A match can go on without the manager knowing of it, if its arena was refused.
+        if (isDraining() && arenas.isEmpty()) {
+            closeSession();
+        }
+    }
+
+    private List<Change> changes(Map<String, ArenaStatus> arenas) {
+        var matches = new HashMap<String, ArenaSnapshot>();
+        for (ArenaSnapshot match : api.arenas().snapshots()) {
+            matches.put(match.arenaId(), match);
+        }
+        var names = new TreeSet<>(matches.keySet());
+        names.addAll(arenas.keySet());
+        var changes = new ArrayList<Change>();
+        for (String name : names) {
+            GameStatus wanted = arenas.containsKey(name) ? status(arenas.get(name)) : CLOSED;
+            ArenaSnapshot match = matches.get(name);
+            if (match != null && match.status().phase() != GamePhase.FINISHED) {
+                changes.add(new Change(name, match.matchId(), match.status(), next(match.status().phase(), wanted)));
+            } else if (wanted.phase() != GamePhase.FINISHED) {
+                changes.add(new Change(name, UUID.randomUUID(), CLOSED, next(GamePhase.FINISHED, wanted)));
+            }
+        }
+        return changes;
+    }
+
+    private void openMatch(Change change) {
+        if (isDraining() || refused.contains(change.arena())) {
+            return;
+        }
+        try {
+            unlessDraining(() -> api.arenas().status(change.arena(), change.match(), change.to()));
+        } catch (IllegalStateException | IllegalArgumentException e) {
+            // A session has a limit of arenas and one of matches, and no arena can have more room than the server.
+            refused.add(change.arena());
+            logger.log(Level.WARNING, "EBLInstanceAPI opens no more matches in the arena " + change.arena(), e);
+        }
+    }
+
+    private void advance(Change change) {
+        if (change.to().phase() == GamePhase.FINISHED) {
+            api.arenas().resultsCommitted(change.arena(), change.match())
+                    .whenComplete((done, failure) -> logFailure(change.match(), failure));
+        }
+        api.arenas().status(change.arena(), change.match(), change.to());
+    }
+
+    private void closeSession() {
+        for (ArenaSnapshot match : api.arenas().snapshots()) {
+            if (match.status().phase() != GamePhase.FINISHED) {
+                return;
+            }
+        }
+        api.arenas().finishSession(api.game().matchId().orElseThrow());
+        logger.info("The instance is draining and every match is over: session closed");
+    }
+
+    /**
+     * Runs {@code opening}, which EBLInstanceAPI refuses while the instance is draining. The drain comes from
+     * another thread, so it can start right after having checked that there is none.
+     */
+    private void unlessDraining(Runnable opening) {
+        try {
+            opening.run();
+        } catch (IllegalStateException e) {
+            if (!isDraining()) {
+                throw e;
+            }
+        }
+    }
+
+    private void logFailure(UUID match, Throwable failure) {
+        // A workspace has no journal, so there it always fails.
+        if (failure != null && api.instance().identity().kind() != Kind.WORKSPACE) {
+            logger.log(Level.WARNING, "The end of the match " + match + " is not in the journal", failure);
+        }
+    }
+
+    /**
+     * The status that comes after the phase {@code from} on the way to {@code wanted}. If {@code wanted} is
+     * behind, it belongs to the next match of the arena, and this one goes on to its end without players.
+     */
+    private static GameStatus next(GamePhase from, GameStatus wanted) {
+        GamePhase phase = switch (from) {
+            case FINISHED -> GamePhase.WAITING;
+            case WAITING, STARTING -> isBeforeMatch(wanted.phase()) ? wanted.phase() : GamePhase.INGAME;
+            case INGAME -> wanted.phase() == GamePhase.INGAME ? GamePhase.INGAME : GamePhase.ENDING;
+            case ENDING -> wanted.phase() == GamePhase.ENDING ? GamePhase.ENDING : GamePhase.FINISHED;
+            case BOOTING, MAINTENANCE, ERROR -> throw new IllegalStateException("The game never sets " + from);
+        };
+        return phase == wanted.phase() ? wanted : status(phase, 0);
+    }
+
+    private static boolean isBeforeMatch(GamePhase phase) {
+        return phase == GamePhase.WAITING || phase == GamePhase.STARTING;
+    }
+
+    private static GameStatus status(ArenaStatus arena) {
+        GamePhase phase = switch (arena.stage()) {
+            case WAITING -> GamePhase.WAITING;
+            case STARTING -> GamePhase.STARTING;
+            case PLAYING -> GamePhase.INGAME;
+            case ENDING -> GamePhase.ENDING;
+        };
+        return status(phase, arena.players());
+    }
+
+    private static GameStatus status(GamePhase phase, int players) {
+        return new GameStatus(phase, players, PLAYERS_PER_MATCH, 0, phase == GamePhase.WAITING);
+    }
+
+    /**
+     * The move of a match from a status to the next.
+     */
+    private record Change(String arena, UUID match, GameStatus from, GameStatus to) {
+
+        int growth() {
+            return to.players() - from.players();
+        }
+    }
+}

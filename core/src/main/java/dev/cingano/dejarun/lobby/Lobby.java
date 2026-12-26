@@ -1,0 +1,250 @@
+package dev.cingano.dejarun.lobby;
+
+import static dev.cingano.dejarun.clock.GameClock.TICKS_PER_SECOND;
+
+import dev.cingano.dejarun.Feature;
+import dev.cingano.dejarun.Players;
+import dev.cingano.dejarun.api.arena.Arenas;
+import dev.cingano.dejarun.api.match.Matches;
+import dev.cingano.dejarun.api.platform.Player;
+import dev.cingano.dejarun.clock.GameClock;
+import dev.cingano.dejarun.clock.Subscription;
+import dev.cingano.dejarun.command.Commands;
+import dev.cingano.dejarun.command.Permission;
+import dev.cingano.dejarun.config.GameConfig.LobbySettings;
+import dev.cingano.dejarun.config.Message;
+import dev.cingano.dejarun.event.Events;
+import dev.cingano.dejarun.event.PlayerJoined;
+import dev.cingano.dejarun.event.PlayerLeft;
+import dev.cingano.dejarun.instance.Instance;
+import dev.cingano.dejarun.lobby.event.OpponentFound;
+import dev.cingano.dejarun.lobby.event.StartTicked;
+import dev.cingano.dejarun.lobby.event.WaitingOver;
+import dev.cingano.dejarun.lobby.event.WaitingTicked;
+import dev.cingano.dejarun.match.event.MatchEnded;
+import dev.cingano.dejarun.match.event.Rivals;
+import dev.cingano.dejarun.message.Messages;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.SequencedMap;
+import java.util.UUID;
+import java.util.function.Predicate;
+
+/**
+ * Where players arrive and wait. Whoever comes in plays against the first who was already waiting, in a free
+ * arena, after a countdown, and once the match is over both go back to the hub. When the instance is draining
+ * nobody finds an opponent any more, and those waiting go to the hub.
+ */
+public final class Lobby implements Feature {
+
+    private final GameClock clock;
+    private final Events events;
+    private final Commands commands;
+    private final Messages messages;
+    private final Matches matches;
+    private final Players players;
+    private final Instance instance;
+    private final LobbySpawn spawn;
+    private final Predicate<Player> preparing;
+    private final LobbySettings settings;
+    private final Departures departures;
+    private final Bookings bookings;
+    private final SequencedMap<UUID, Player> queue = new LinkedHashMap<>();
+    private Subscription ticking;
+    private int now;
+
+    /**
+     * {@code preparing} tells who is preparing an arena: they don't play until they are done.
+     */
+    public Lobby(
+            GameClock clock,
+            Events events,
+            Commands commands,
+            Messages messages,
+            Arenas arenas,
+            Matches matches,
+            LobbySetup setup,
+            Predicate<Player> preparing) {
+        this.clock = clock;
+        this.events = events;
+        this.commands = commands;
+        this.messages = messages;
+        this.matches = matches;
+        this.players = setup.players();
+        this.instance = setup.instance();
+        this.spawn = setup.spawn();
+        this.preparing = preparing;
+        this.settings = setup.settings();
+        this.departures = new Departures(setup.toHub(), settings.hubTimeoutTicks());
+        this.bookings = new Bookings(arenas, settings.countdownTicks());
+    }
+
+    @Override
+    public void start() {
+        commands.registerForPlayers("leave", Permission.PLAY, (player, args) -> leave(player));
+        commands.registerForPlayers("lobby set", Permission.ADMIN, (admin, args) -> moveSpawn(admin));
+        events.subscribe(PlayerJoined.class, event -> receive(event.player()));
+        events.subscribe(PlayerLeft.class, event -> forget(event.player()));
+        events.subscribe(MatchEnded.class, this::matchEnded);
+        ticking = clock.onTick(this::tick);
+        for (String name : players.playerNames()) {
+            players.player(name).ifPresent(this::enqueue);
+        }
+    }
+
+    @Override
+    public void stop() {
+        ticking.cancel();
+        queue.clear();
+        bookings.clear();
+        departures.clear();
+    }
+
+    private void receive(Player player) {
+        player.prepareForMatch();
+        spawn.receive(player);
+        enqueue(player);
+    }
+
+    private void enqueue(Player player) {
+        queue.putLast(player.id(), player);
+        announceWaiting(player);
+    }
+
+    private void leave(Player player) {
+        if (matches.isPlaying(player)) {
+            matches.leave(player);
+        } else {
+            withdraw(player);
+            departures.add(player, 0);
+        }
+    }
+
+    private void forget(Player player) {
+        // The end of the match puts its players on their way to the hub, so it has to come first.
+        matches.leave(player);
+        withdraw(player);
+        bookings.leave(player);
+        departures.remove(player);
+    }
+
+    private void moveSpawn(Player admin) {
+        spawn.set(admin);
+        messages.send(admin, Message.LOBBY_SET);
+    }
+
+    private void matchEnded(MatchEnded event) {
+        bookings.matchEnded(event.winner());
+        int seconds = settings.hubDelayTicks() / TICKS_PER_SECOND;
+        for (Player player : List.of(event.winner(), event.loser())) {
+            departures.add(player, settings.hubDelayTicks());
+            messages.send(player, Message.HUB_SOON, Map.of("seconds", seconds));
+        }
+    }
+
+    private void tick() {
+        for (Booking booking : bookings.starting()) {
+            countDown(booking);
+        }
+        for (Player player : departures.tick()) {
+            bookings.leave(player);
+            messages.send(player, Message.HUB_UNREACHABLE);
+            enqueue(player);
+        }
+        bookings.releaseEmpty();
+        if (instance.isDraining()) {
+            evacuate();
+        } else {
+            pair();
+        }
+        now++;
+        if (now % TICKS_PER_SECOND == 0) {
+            queue.values().forEach(this::announceWaiting);
+        }
+        instance.report(bookings.statuses(ready().size(), instance.isDraining()));
+    }
+
+    private void countDown(Booking booking) {
+        Rivals rivals = booking.rivals();
+        for (Player player : rivals.both()) {
+            if (preparing.test(player)) {
+                withdraw(player);
+                enqueue(player);
+                return;
+            }
+        }
+        if (booking.ticksLeft() == 0) {
+            play(booking);
+            return;
+        }
+        if (booking.ticksLeft() % TICKS_PER_SECOND == 0) {
+            int seconds = booking.ticksLeft() / TICKS_PER_SECOND;
+            events.publish(new StartTicked(rivals, booking.arena().name(), seconds));
+        }
+        booking.tick();
+    }
+
+    private void play(Booking booking) {
+        Rivals rivals = booking.rivals();
+        for (Player player : rivals.both()) {
+            events.publish(new WaitingOver(player));
+        }
+        booking.matchStarted();
+        matches.play(booking.arena(), rivals.first(), rivals.second());
+    }
+
+    /**
+     * Gives an arena to every two players ready to play, in the order they came, as long as there are free ones.
+     */
+    private void pair() {
+        List<Player> ready = ready();
+        for (var index = 0; index + 1 < ready.size(); index += 2) {
+            var rivals = new Rivals(ready.get(index), ready.get(index + 1));
+            Optional<Booking> booking = bookings.book(rivals);
+            if (booking.isEmpty()) {
+                return;
+            }
+            queue.remove(rivals.first().id());
+            queue.remove(rivals.second().id());
+            events.publish(new OpponentFound(rivals, booking.get().arena().name()));
+        }
+    }
+
+    private void evacuate() {
+        for (Player player : List.copyOf(queue.values())) {
+            withdraw(player);
+            messages.send(player, Message.HUB_CLOSING);
+            departures.add(player, 0);
+        }
+    }
+
+    /**
+     * Takes {@code player} out of the queue or of the countdown. In the second case their opponent goes back
+     * to the front of the queue.
+     */
+    private void withdraw(Player player) {
+        queue.remove(player.id());
+        events.publish(new WaitingOver(player));
+        bookings.cancel(player).ifPresent(opponent -> waitAgain(opponent, player));
+    }
+
+    private void waitAgain(Player player, Player leaver) {
+        messages.send(player, Message.LOBBY_OPPONENT_LEFT, Map.of("player", leaver.name()));
+        queue.putFirst(player.id(), player);
+        announceWaiting(player);
+    }
+
+    private void announceWaiting(Player player) {
+        if (preparing.test(player)) {
+            events.publish(new WaitingOver(player));
+        } else {
+            events.publish(new WaitingTicked(player, bookings.playing(), bookings.hasRoom()));
+        }
+    }
+
+    private List<Player> ready() {
+        return queue.values().stream().filter(preparing.negate()).toList();
+    }
+}

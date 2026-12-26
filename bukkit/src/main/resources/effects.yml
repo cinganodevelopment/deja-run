@@ -72,7 +72,12 @@ menu:
 # Sounds of the match, of the arena setup and of the menus, heard only by the player they concern. sound is the
 # name of a Minecraft sound, like those of the /playsound command. volume starts at 0, pitch goes from 0.5 to 2.
 sounds:
-  # Every second of the countdown.
+  # To both players when they are paired in the lobby.
+  opponent-found:
+    sound: block.note_block.chime
+    volume: 1.0
+    pitch: 1.0
+  # Every second of the countdown before a round.
   countdown:
     sound: block.note_block.hat
     volume: 1.0

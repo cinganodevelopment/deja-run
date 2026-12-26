@@ -6,6 +6,9 @@ import dev.cingano.dejarun.api.platform.Sound;
 import dev.cingano.dejarun.config.Message;
 import dev.cingano.dejarun.config.SoundCue;
 import dev.cingano.dejarun.event.Events;
+import dev.cingano.dejarun.lobby.event.OpponentFound;
+import dev.cingano.dejarun.lobby.event.StartTicked;
+import dev.cingano.dejarun.lobby.event.WaitingTicked;
 import dev.cingano.dejarun.match.event.CountdownTicked;
 import dev.cingano.dejarun.match.event.FlagTaken;
 import dev.cingano.dejarun.match.event.GhostTouched;
@@ -20,8 +23,8 @@ import dev.cingano.dejarun.message.Messages;
 import java.util.Map;
 
 /**
- * Tells the players what is happening in their match: titles, the score above the hotbar, chat messages
- * and sounds.
+ * Tells the players what is happening in the lobby and in their match: titles, the score above the hotbar,
+ * chat messages and sounds.
  */
 public final class Hud implements Feature {
 
@@ -37,6 +40,9 @@ public final class Hud implements Feature {
 
     @Override
     public void start() {
+        events.subscribe(WaitingTicked.class, this::waitingTicked);
+        events.subscribe(OpponentFound.class, this::opponentFound);
+        events.subscribe(StartTicked.class, this::startTicked);
         events.subscribe(MatchStarted.class, this::matchStarted);
         events.subscribe(CountdownTicked.class, this::countdownTicked);
         events.subscribe(RoundStarted.class, this::roundStarted);
@@ -50,6 +56,23 @@ public final class Hud implements Feature {
 
     @Override
     public void stop() {
+    }
+
+    private void waitingTicked(WaitingTicked event) {
+        Message waiting = event.arenaFree() ? Message.LOBBY_WAITING : Message.LOBBY_NO_ARENA;
+        messages.actionBar(event.player(), waiting, Map.of());
+    }
+
+    private void opponentFound(OpponentFound event) {
+        Rivals rivals = event.rivals();
+        introduce(rivals.first(), rivals.second(), event.arena());
+        introduce(rivals.second(), rivals.first(), event.arena());
+    }
+
+    private void startTicked(StartTicked event) {
+        for (Player player : event.rivals().both()) {
+            messages.actionBar(player, Message.LOBBY_STARTING, Map.of("seconds", event.seconds()));
+        }
     }
 
     private void matchStarted(MatchStarted event) {
@@ -139,6 +162,16 @@ public final class Hud implements Feature {
                 Message.MATCH_LOST_SUBTITLE,
                 SoundCue.MATCH_LOST,
                 scoreAgainst(event.winner(), event.loserPoints(), event.winnerPoints()));
+    }
+
+    private void introduce(Player player, Player opponent, String arena) {
+        var values = Map.of("player", opponent.name(), "arena", arena);
+        announce(
+                player,
+                Message.LOBBY_OPPONENT_FOUND_TITLE,
+                Message.LOBBY_OPPONENT_FOUND_SUBTITLE,
+                SoundCue.OPPONENT_FOUND,
+                values);
     }
 
     private void welcome(Player player, Player opponent, MatchStarted event) {

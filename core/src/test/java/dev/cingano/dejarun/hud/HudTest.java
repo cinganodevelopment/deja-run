@@ -8,6 +8,8 @@ import dev.cingano.dejarun.config.SoundCue;
 import dev.cingano.dejarun.event.Events;
 import dev.cingano.dejarun.fake.FakePlayer;
 import dev.cingano.dejarun.fake.TestMessages;
+import dev.cingano.dejarun.lobby.event.OpponentFound;
+import dev.cingano.dejarun.lobby.event.WaitingTicked;
 import dev.cingano.dejarun.match.event.CountdownTicked;
 import dev.cingano.dejarun.match.event.GhostTouched;
 import dev.cingano.dejarun.match.event.MatchEnded;
@@ -32,6 +34,24 @@ class HudTest {
             sounds.put(cue, new Sound(cue.name(), 1, 1));
         }
         new Hud(events, TestMessages.create(), sounds).start();
+    }
+
+    @Test
+    void opponentIsIntroducedToBothPlayers() {
+        events.publish(new OpponentFound(new Rivals(alice, bob), "tunnel"));
+
+        for (FakePlayer player : List.of(alice, bob)) {
+            assertEquals("LOBBY_OPPONENT_FOUND_TITLE", player.titles.getFirst().title());
+            assertEquals(List.of(new Sound("OPPONENT_FOUND", 1, 1)), player.sounds);
+        }
+    }
+
+    @Test
+    void waitingPlayerIsToldWhetherAnArenaIsFree() {
+        events.publish(new WaitingTicked(alice, 0, true));
+        events.publish(new WaitingTicked(alice, 2, false));
+
+        assertEquals(List.of("LOBBY_WAITING", "LOBBY_NO_ARENA"), alice.actionBars);
     }
 
     @Test

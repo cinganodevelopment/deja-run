@@ -20,6 +20,8 @@ public record MessagesConfig(Map<Message, String> texts, TitleTimes titleTimes) 
     // Minecraft shows no more lines than this in the sidebar.
     private static final int SIDEBAR_LINES = 15;
     private static final Set<Message> SIDEBARS = EnumSet.of(
+            Message.SIDEBAR_WAITING_LINES,
+            Message.SIDEBAR_STARTING_LINES,
             Message.SIDEBAR_COUNTDOWN_LINES,
             Message.SIDEBAR_ROUND_LINES,
             Message.SIDEBAR_PAUSE_LINES);

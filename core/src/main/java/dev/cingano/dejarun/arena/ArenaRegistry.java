@@ -6,6 +6,7 @@ import dev.cingano.dejarun.api.arena.Arenas;
 import dev.cingano.dejarun.api.arena.Base;
 import dev.cingano.dejarun.api.platform.World;
 import dev.cingano.dejarun.config.ArenaConfig;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -73,6 +74,17 @@ public final class ArenaRegistry implements Arenas {
             }
         }
         return Optional.empty();
+    }
+
+    @Override
+    public List<String> free() {
+        var free = new ArrayList<String>();
+        for (Map.Entry<String, ArenaConfig> entry : arenas.entrySet()) {
+            if (!busy.contains(entry.getKey()) && playable(entry.getKey(), entry.getValue()).isPresent()) {
+                free.add(entry.getKey());
+            }
+        }
+        return free;
     }
 
     @Override

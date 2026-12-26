@@ -22,10 +22,14 @@
             <groupId>org.spigotmc</groupId>
             <artifactId>spigot-api</artifactId>
         </dependency>
+        <dependency>
+            <groupId>it.eblcraft.eblinstance</groupId>
+            <artifactId>api</artifactId>
+        </dependency>
     </dependencies>
 
     <build>
-        <finalName>DejaRun-${project.version}</finalName>
+        <finalName>DejaRun-EBLCraft-${project.version}</finalName>
         <resources>
             <resource>
                 <directory>src/main/resources</directory>

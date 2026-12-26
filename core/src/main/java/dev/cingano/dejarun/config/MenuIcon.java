@@ -10,7 +10,7 @@ public enum MenuIcon {
     PREVIOUS("previous"),
     NEXT("next"),
     CLOSE("close"),
-    CHALLENGE("challenge"),
+    HUB("hub"),
     ABANDON("abandon"),
     STATS("stats"),
     LEADERBOARD("leaderboard"),

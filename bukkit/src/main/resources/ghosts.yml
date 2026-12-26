@@ -6,9 +6,9 @@ implementation: mannequin
 # Outline color, one of the chat colors: AQUA, GOLD, RED, GREEN, WHITE and so on. The outline has the color of
 # whoever made the run, so the ghosts of the two players can be told apart.
 colors:
-  # Runs of who sends the challenge, starting from base 1.
+  # Runs of who starts from base 1, who was already waiting in the lobby.
   first: AQUA
-  # Runs of who accepts the challenge, starting from base 2.
+  # Runs of who starts from base 2, who came in second.
   second: GOLD
 # Glowing outline around ghosts, visible through blocks too.
 glowing: true

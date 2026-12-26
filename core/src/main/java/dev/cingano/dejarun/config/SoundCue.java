@@ -1,11 +1,12 @@
 package dev.cingano.dejarun.config;
 
 /**
- * The moments of a match, of the preparation of an arena or of a menu that play a sound, with their key in
- * {@code effects.yml}.
+ * The moments of the lobby, of a match, of the preparation of an arena or of a menu that play a sound, with
+ * their key in {@code effects.yml}.
  */
 public enum SoundCue {
 
+    OPPONENT_FOUND("opponent-found"),
     COUNTDOWN("countdown"),
     ROUND_START("round-start"),
     FLAG_TAKEN("flag-taken"),

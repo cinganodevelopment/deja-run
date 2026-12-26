@@ -58,8 +58,8 @@ public record ArenaConfig(String world, Optional<Position> first, Optional<Posit
     public Map<String, Object> values() {
         var values = new LinkedHashMap<String, Object>();
         values.put("world", world);
-        first.ifPresent(position -> putBase(values, "first", position));
-        second.ifPresent(position -> putBase(values, "second", position));
+        first.ifPresent(position -> ConfigSection.putPosition(values, "first", position));
+        second.ifPresent(position -> ConfigSection.putPosition(values, "second", position));
         return values;
     }
 
@@ -67,19 +67,6 @@ public record ArenaConfig(String world, Optional<Position> first, Optional<Posit
         if (!section.has(base + ".x")) {
             return Optional.empty();
         }
-        return Optional.of(new Position(
-                section.number(base + ".x"),
-                section.number(base + ".y"),
-                section.number(base + ".z"),
-                (float) section.number(base + ".yaw"),
-                (float) section.number(base + ".pitch")));
-    }
-
-    private static void putBase(Map<String, Object> values, String base, Position position) {
-        values.put(base + ".x", position.x());
-        values.put(base + ".y", position.y());
-        values.put(base + ".z", position.z());
-        values.put(base + ".yaw", (double) position.yaw());
-        values.put(base + ".pitch", (double) position.pitch());
+        return Optional.of(section.position(base));
     }
 }

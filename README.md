@@ -12,6 +12,10 @@ five ghosts at once, and every run you make ends up in your opponent's way for t
 A round takes 10 to 15 seconds and a whole match two or three minutes. There's no combat: players can't hurt each
 other, they just race.
 
+This is the version for the EBLCraft network, where servers are instances that open and close as needed. Whoever joins
+one waits in a small lobby until an opponent comes in, the match starts after a countdown, and once it's over both
+players go back to the hub.
+
 <p align="center">
   <img src="docs/images/how-it-plays.png" alt="How it plays" width="100%">
 </p>
@@ -37,11 +41,11 @@ Ghosts pile up at the same rate on both sides, so whoever is losing never has mo
 </p>
 
 <p align="center">
-  <img src="docs/images/screenshot-flag.jpg" alt="The challenger carrying the flag home between the other player's ghosts" width="100%">
+  <img src="docs/images/screenshot-flag.jpg" alt="A player carrying the flag home between the other player's ghosts" width="100%">
 </p>
 
-The challenger is carrying the orange flag home. The figures in white armor, outlined in orange, are the other
-player's earlier runs.
+One of the players is carrying the orange flag home. The figures in white armor, outlined in orange, are the
+opponent's earlier runs.
 
 <p align="center">
   <img src="docs/images/screenshot-menu.jpg" alt="The main menu" width="32%">
@@ -59,34 +63,49 @@ tools in the hotbar, and the leaderboard.
 What's in the plugin:
 
 - Ghosts are invisible bodies in ice-white leather armor, which only the player who has to avoid them sees, with a
-  glowing outline in the color of whoever ran them: light blue for the challenger, orange for the other player. They
-  leave a smoke trail, thicker for recent runs, and a ghost that was carrying the flag still shows it.
+  glowing outline in the color of whoever ran them: light blue for who was already waiting in the lobby, orange for
+  who came in second. They leave a smoke trail, thicker for recent runs, and a ghost that was carrying the flag still
+  shows it.
 - `/dejarun` opens a holographic menu right in front of you, visible only to you. Look at a button and click it.
-  From there you can challenge someone, accept a challenge, check stats and the leaderboard, and manage arenas if
-  you're an admin.
+  From there you can go back to the hub, check stats and the leaderboard, and manage arenas if you're an admin.
 - Arenas are set up in game. Build the corridor, run `/dejarun arena create` and you get a set of tools in your
   hotbar: place the two bases, look at the preview, time a test run and watch it again as a ghost. Then save.
 - During a match there are titles for the countdown and the points, an action bar with score and time left, a
   sidebar that changes between countdown, round and pause, and a sound for everything that happens.
-- Players start matches on their own with `/dejarun challenge <player>`. The match goes to the first free arena, and
-  several can run at the same time. Inventory, game mode and position come back when it's over.
+- Matches start on their own. The first two players in the lobby are paired and play in the first free arena, and
+  there can be as many matches at once as there are arenas. The lobby has its own sidebar, which says what you're
+  waiting for and then counts down to the match.
+- Every match is reported to EBLInstanceAPI, so the network knows which servers have room. When a server is about to
+  be closed, the matches already started are played to the end and whoever is still waiting goes back to the hub.
 - Matches played, matches won and points scored are saved for every player, and there's a leaderboard.
 - Rules, timings, texts, colors, sounds, particles and menus are all in YAML files, and `/dejarun reload` picks up
   the changes. Every text the players see is in `messages.yml`, so the game can be translated.
-- It runs on both Spigot and Paper.
+- It runs on Paper, together with EBLInstanceAPI.
 
 <p align="center">
   <img src="docs/images/installation.png" alt="Installation" width="100%">
 </p>
 
-You'll need a Spigot or Paper server on Minecraft 26.3 and Java 25.
+You'll need a Paper server on Minecraft 26.3 or later with Java 25, behind a Velocity or BungeeCord proxy, and
+EBLInstanceAPI 0.1.1 installed on it.
 
-Put `DejaRun-<version>.jar` in the `plugins` folder and restart the server. On first start the plugin creates
-`plugins/DejaRun/` with its config files.
+1. The `config.yml` of EBLInstanceAPI needs `multi-arena: true`. Without it the plugin doesn't start.
+2. Put `DejaRun-EBLCraft-<version>.jar` in the `plugins` folder and restart the server. On first start the plugin
+   creates `plugins/DejaRun/` with its config files.
+3. In `plugins/DejaRun/config.yml`, write under `lobby.hub.server` the name the hub has in the configuration of the
+   proxy.
+4. Stand where players should arrive and run `/dejarun lobby set`. Until you do, they arrive at the spawn of the world.
+5. Build as many corridors as the matches you want to run at once, about 9 by 30 blocks each. Stand in one, run
+   `/dejarun arena create <name>`, use the hotbar tools to place base 1 at one end and base 2 at the other, try a test
+   run if you like, and save.
+6. Set `max-players` in `server.properties` to two players per arena. With fewer some arenas stay empty, with more
+   somebody waits for an arena to be free.
 
-Before anyone can play you need an arena. Build a narrow corridor, about 9 by 30 blocks, stand in it and run
-`/dejarun arena create <name>`. Use the hotbar tools to place base 1 at one end and base 2 at the other, try a test run
-if you like, and save. Players can now challenge each other with `/dejarun challenge <player>`.
+Every instance needs the same worlds and the same `plugins/DejaRun/`. The statistics are in there too, so each instance
+has its own and they're lost when it's deleted.
+
+Joining the server empties the inventory and puts players in adventure mode, admins included. Admins get paired like
+everyone else, except while they're setting up an arena.
 
 <p align="center">
   <img src="docs/images/commands.png" alt="Commands and permissions" width="100%">
@@ -96,11 +115,10 @@ if you like, and save. Players can now challenge each other with `/dejarun chall
 |---|---|---|
 | `/dejarun` | Opens the main menu. From the console it shows the help | everyone |
 | `/dejarun help` | Lists the commands you can use, clickable in chat | `dejarun.play` |
-| `/dejarun challenge [player]` | Challenges a player. Without a name it opens a menu with who's online | `dejarun.play` |
-| `/dejarun accept` | Accepts the challenge you received | `dejarun.play` |
-| `/dejarun leave` | Leaves the match and gives the win to your opponent | `dejarun.play` |
+| `/dejarun leave` | Goes back to the hub from the lobby. During a match, gives the win to your opponent first | `dejarun.play` |
 | `/dejarun stats [player]` | Matches played, won and points, yours or someone else's | `dejarun.play` |
 | `/dejarun top` | Top players by wins, then by points | `dejarun.play` |
+| `/dejarun lobby set` | Makes players arrive where you're standing | `dejarun.admin` |
 | `/dejarun arena` | The arenas and their state, and a button to make a new one | `dejarun.admin` |
 | `/dejarun arena create [name]` | Sets up a new arena. Without a name it asks for one in chat | `dejarun.admin` |
 | `/dejarun arena edit [name]` | Moves the bases of an arena | `dejarun.admin` |
@@ -119,10 +137,11 @@ Everything is in `plugins/DejaRun/`, and each setting has a comment that explain
 
 | File | What's in it |
 |---|---|
-| `config.yml` | Points to win, countdown, round length, pause between rounds, base radius, contact hitbox, flag colors, time to accept a challenge, leaderboard size, sidebar, menus and arena setup tools |
+| `config.yml` | Points to win, countdown, round length, pause between rounds, base radius, contact hitbox, flag colors, countdown in the lobby, hub, leaderboard size, sidebar, menus and arena setup tools |
 | `messages.yml` | All the texts, with their colors, clickable chat buttons and sidebar lines |
 | `ghosts.yml` | Outline color of each player's ghosts, glow, names hidden during a match, armor and its color |
 | `effects.yml` | Ghost trail, arena preview, look of the holographic menus, sounds |
+| `lobby.yml` | Where players arrive. Written by the plugin |
 | `arenas/` | One file per arena, with its world and both bases. Written by the plugin |
 | `stats.yml` | Player statistics. Written by the plugin |
 
@@ -149,13 +168,20 @@ keys missing from your files are taken from the defaults in the jar.
   <img src="docs/images/development.png" alt="Development" width="100%">
 </p>
 
-You need JDK 25 and Maven to build it:
+You need JDK 25 and Maven to build it, and the API of EBLInstanceAPI in your local Maven repository. To put it there,
+run this in a clone of EBLInstanceAPI:
+
+```sh
+mvn -pl api -am clean install
+```
+
+Then, here:
 
 ```sh
 mvn package
 ```
 
-The jar ends up in `bukkit/target/DejaRun-<version>.jar`. The build also runs the tests, a bit over 300 of them with
+The jar ends up in `bukkit/target/DejaRun-EBLCraft-<version>.jar`. The build also runs the tests, over 350 of them with
 JUnit 5, and Checkstyle with the rules in `checkstyle.xml`. If either fails, so does the build.
 
 The project has three Maven modules:
@@ -164,7 +190,7 @@ The project has three Maven modules:
 |---|---|
 | `api` | Public interfaces for ghosts, contact, flags, arenas, matches, sidebar, menus and the platform. No Bukkit types |
 | `core` | The game itself: rules, commands, configuration and texts. It doesn't depend on Spigot, so it's tested without a server |
-| `bukkit` | The Spigot and Paper side: players and worlds, ghosts as `Mannequin` entities, flags, scoreboards and menus made of display entities. It builds the jar |
+| `bukkit` | The Spigot and Paper side: players and worlds, ghosts as `Mannequin` entities, flags, scoreboards and menus made of display entities, and the link with EBLInstanceAPI and with the proxy. It builds the jar |
 
 The game never talks to Bukkit directly. It goes through its own platform interfaces, which the `bukkit` module
 implements, and features talk to each other through internal events. A single game clock, ticked by the adapter on

@@ -2,20 +2,21 @@ package dev.cingano.dejarun.menu;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import dev.cingano.dejarun.api.match.Matches;
+import dev.cingano.dejarun.api.arena.Arena;
+import dev.cingano.dejarun.api.arena.Base;
 import dev.cingano.dejarun.api.menu.Button;
 import dev.cingano.dejarun.api.menu.Icon;
-import dev.cingano.dejarun.api.platform.Player;
+import dev.cingano.dejarun.api.platform.Position;
 import dev.cingano.dejarun.command.Commands;
 import dev.cingano.dejarun.command.Permission;
-import dev.cingano.dejarun.config.Message;
+import dev.cingano.dejarun.event.Events;
+import dev.cingano.dejarun.fake.FakeMatches;
 import dev.cingano.dejarun.fake.FakeMenus;
 import dev.cingano.dejarun.fake.FakePlayer;
 import dev.cingano.dejarun.fake.TestConfigs;
 import dev.cingano.dejarun.fake.TestMessages;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -23,25 +24,27 @@ import org.junit.jupiter.api.Test;
 
 class MainMenuTest {
 
+    private static final Arena CORRIDOR = new Arena(
+            "corridor",
+            FakePlayer.WORLD,
+            new Base(new Position(0, 64, 0, 0, 0), 2),
+            new Base(new Position(30, 64, 0, 0, 0), 2));
+
     private final Commands commands = new Commands(TestMessages.create());
     private final FakeMenus menus = new FakeMenus();
     private final FakePlayer player = new FakePlayer("Alice");
-    private final FakePlayer challenger = new FakePlayer("Bob");
     private final List<String> ran = new ArrayList<>();
-    private final List<Player> playing = new ArrayList<>();
-    private Optional<Player> challenged = Optional.empty();
+    private final FakeMatches matches = new FakeMatches(new Events());
 
     @BeforeEach
     void start() {
-        for (String name : List.of("challenge", "accept", "leave", "stats", "top")) {
+        for (String name : List.of("leave", "stats", "top")) {
             commands.register(name, Permission.PLAY, (sender, args) -> ran.add(name));
         }
         for (String name : List.of("arena", "reload")) {
             commands.register(name, Permission.ADMIN, (sender, args) -> ran.add(name));
         }
-        var messages = TestMessages.create(Map.of(Message.MENU_MAIN_ACCEPT, "Accept {player}"));
-        new MainMenu(commands, menus, messages, TestConfigs.game().menu(), new Playing(), someone -> challenged)
-                .start();
+        new MainMenu(commands, menus, TestMessages.create(), TestConfigs.game().menu(), matches).start();
     }
 
     @Test
@@ -51,7 +54,7 @@ class MainMenuTest {
         assertEquals("MENU_MAIN_TITLE", menus.last().title());
         assertEquals(
                 List.of(
-                        "MENU_MAIN_CHALLENGE",
+                        "MENU_MAIN_HUB",
                         "MENU_MAIN_STATS",
                         "MENU_MAIN_LEADERBOARD",
                         "MENU_MAIN_ARENAS",
@@ -68,23 +71,13 @@ class MainMenuTest {
         commands.dispatch(player, List.of());
 
         assertEquals(
-                List.of("MENU_MAIN_CHALLENGE", "MENU_MAIN_STATS", "MENU_MAIN_LEADERBOARD", "MENU_MAIN_HELP"),
+                List.of("MENU_MAIN_HUB", "MENU_MAIN_STATS", "MENU_MAIN_LEADERBOARD", "MENU_MAIN_HELP"),
                 menus.labels());
     }
 
     @Test
-    void challengedPlayerCanAcceptByTheHeadOfTheChallenger() {
-        challenged = Optional.of(challenger);
-
-        commands.dispatch(player, List.of());
-
-        assertEquals("Accept Bob", menus.labels().get(1));
-        assertEquals(new Icon.Head(challenger.id()), menus.last().buttons().get(1).icon());
-    }
-
-    @Test
-    void playerInAMatchCanLeaveItButNotChallengeOrPrepareArenas() {
-        playing.add(player);
+    void playerInAMatchCanLeaveItButNotPrepareArenas() {
+        matches.play(CORRIDOR, player, new FakePlayer("Bob"));
 
         commands.dispatch(player, List.of());
 
@@ -109,6 +102,15 @@ class MainMenuTest {
     }
 
     @Test
+    void hubButtonLeavesTheLobby() {
+        commands.dispatch(player, List.of());
+
+        menus.press("MENU_MAIN_HUB");
+
+        assertEquals(List.of("leave"), ran);
+    }
+
+    @Test
     void creditsShowTheHeadOfTheAuthor() {
         commands.dispatch(player, List.of());
 
@@ -123,7 +125,7 @@ class MainMenuTest {
 
     @Test
     void leavingTheMatchIsConfirmedFirst() {
-        playing.add(player);
+        matches.play(CORRIDOR, player, new FakePlayer("Bob"));
         commands.dispatch(player, List.of());
 
         menus.press("MENU_MAIN_ABANDON");
@@ -131,18 +133,5 @@ class MainMenuTest {
         menus.press("MENU_ABANDON_CONFIRM");
 
         assertEquals(List.of("leave"), ran);
-    }
-
-    private final class Playing implements Matches {
-
-        @Override
-        public boolean play(Player first, Player second) {
-            return false;
-        }
-
-        @Override
-        public boolean isPlaying(Player someone) {
-            return playing.contains(someone);
-        }
     }
 }

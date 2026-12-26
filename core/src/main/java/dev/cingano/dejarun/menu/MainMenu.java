@@ -18,12 +18,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.function.Function;
 
 /**
  * The menu that {@code /dejarun} alone opens for a player: a button for each subcommand they can use at that
- * moment, which runs it. Outside a match they can challenge someone, or accept a challenge they received;
- * in a match they can only leave it, after confirming. Admins also find the credits of the plugin.
+ * moment, which runs it. From the lobby they can go back to the hub, and leaving a match has to be confirmed
+ * first. Admins also find the credits of the plugin.
  */
 public final class MainMenu implements Feature {
 
@@ -39,24 +38,13 @@ public final class MainMenu implements Feature {
     private final Messages messages;
     private final MenuSettings settings;
     private final Matches matches;
-    private final Function<Player, Optional<Player>> challengers;
 
-    /**
-     * {@code challengers} tells who challenged a player, if their challenge is still waiting.
-     */
-    public MainMenu(
-            Commands commands,
-            Menus menus,
-            Messages messages,
-            MenuSettings settings,
-            Matches matches,
-            Function<Player, Optional<Player>> challengers) {
+    public MainMenu(Commands commands, Menus menus, Messages messages, MenuSettings settings, Matches matches) {
         this.commands = commands;
         this.menus = menus;
         this.messages = messages;
         this.settings = settings;
         this.matches = matches;
-        this.challengers = challengers;
     }
 
     @Override
@@ -78,8 +66,7 @@ public final class MainMenu implements Feature {
         if (playing) {
             buttons.add(button(settings.icon(MenuIcon.ABANDON), Message.MENU_MAIN_ABANDON, () -> confirm(player)));
         } else {
-            add(buttons, player, MenuIcon.CHALLENGE, Message.MENU_MAIN_CHALLENGE, "challenge");
-            challengers.apply(player).ifPresent(challenger -> buttons.add(accept(player, challenger)));
+            add(buttons, player, MenuIcon.HUB, Message.MENU_MAIN_HUB, "leave");
         }
         add(buttons, player, MenuIcon.STATS, Message.MENU_MAIN_STATS, "stats");
         add(buttons, player, MenuIcon.LEADERBOARD, Message.MENU_MAIN_LEADERBOARD, "top");
@@ -101,11 +88,6 @@ public final class MainMenu implements Feature {
         if (commands.allows(player, name)) {
             buttons.add(button(settings.icon(icon), label, () -> run(player, name)));
         }
-    }
-
-    private Button accept(Player player, Player challenger) {
-        String label = messages.format(Message.MENU_MAIN_ACCEPT, Map.of("player", challenger.name()));
-        return new Button(new Icon.Head(challenger.id()), label, () -> run(player, "accept"));
     }
 
     private void confirm(Player player) {

@@ -16,6 +16,7 @@ import dev.cingano.dejarun.bukkit.scoreboard.ScoreboardRenderer;
 import dev.cingano.dejarun.bukkit.scoreboard.Scoreboards;
 import dev.cingano.dejarun.config.EffectsConfig.MenuLook;
 import dev.cingano.dejarun.config.GhostsConfig;
+import dev.cingano.dejarun.instance.Instance;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -32,10 +33,14 @@ public final class BukkitPlatform implements Platform {
     private final DataFiles dataFiles;
     private final Scoreboards scoreboards;
     private final ChatCapture chat;
+    private final Instance instance;
+    private final ProxyChannel proxy;
 
-    public BukkitPlatform(JavaPlugin plugin, ChatCapture chat) {
+    public BukkitPlatform(JavaPlugin plugin, ChatCapture chat, Instance instance) {
         this.plugin = plugin;
         this.chat = chat;
+        this.instance = instance;
+        this.proxy = new ProxyChannel(plugin);
         this.configs = new YamlConfigs(plugin);
         this.dataFiles = new YamlDataFiles(plugin.getDataFolder());
         this.scoreboards = new Scoreboards(plugin.getServer().getScoreboardManager());
@@ -86,6 +91,16 @@ public final class BukkitPlatform implements Platform {
     @Override
     public Optional<World> world(String name) {
         return Optional.ofNullable(plugin.getServer().getWorld(name)).map(BukkitWorld::new);
+    }
+
+    @Override
+    public Instance instance() {
+        return instance;
+    }
+
+    @Override
+    public void connect(Player player, String server) {
+        proxy.connect(BukkitPlayer.unwrap(player), server);
     }
 
     @Override

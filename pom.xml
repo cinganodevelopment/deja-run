@@ -44,6 +44,12 @@
                 <scope>provided</scope>
             </dependency>
             <dependency>
+                <groupId>it.eblcraft.eblinstance</groupId>
+                <artifactId>api</artifactId>
+                <version>0.1.1</version>
+                <scope>provided</scope>
+            </dependency>
+            <dependency>
                 <groupId>dev.cingano</groupId>
                 <artifactId>deja-run-api</artifactId>
                 <version>${project.version}</version>

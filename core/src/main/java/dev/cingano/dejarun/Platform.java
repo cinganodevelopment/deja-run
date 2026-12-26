@@ -3,10 +3,12 @@ package dev.cingano.dejarun;
 import dev.cingano.dejarun.api.flag.FlagRenderer;
 import dev.cingano.dejarun.api.ghost.GhostRenderer;
 import dev.cingano.dejarun.api.menu.MenuRenderer;
+import dev.cingano.dejarun.api.platform.Player;
 import dev.cingano.dejarun.api.platform.World;
 import dev.cingano.dejarun.api.sidebar.SidebarRenderer;
 import dev.cingano.dejarun.config.EffectsConfig.MenuLook;
 import dev.cingano.dejarun.config.GhostsConfig;
+import dev.cingano.dejarun.instance.Instance;
 import java.util.Map;
 import java.util.Optional;
 
@@ -47,6 +49,17 @@ public interface Platform extends Players {
      * The loaded world with this name.
      */
     Optional<World> world(String name);
+
+    /**
+     * This server as one of the instances of the network.
+     */
+    Instance instance();
+
+    /**
+     * Asks the proxy to move {@code player} to its server called {@code server}. The player leaves a moment
+     * later, or stays if the proxy cannot move them.
+     */
+    void connect(Player player, String server);
 
     /**
      * Ghosts shown as {@code Mannequin} entities, the look chosen with {@code implementation: mannequin}.

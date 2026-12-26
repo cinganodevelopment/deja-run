@@ -11,8 +11,8 @@ import java.util.Map;
 import java.util.function.Predicate;
 
 /**
- * The rules and times of a match, whether its players see a sidebar, how arenas are prepared and how menus
- * are laid out, from {@code config.yml}. Times are in ticks.
+ * The rules and times of a match, how players wait for it and where they go afterwards, whether they see a
+ * sidebar, how arenas are prepared and how menus are laid out, from {@code config.yml}. Times are in ticks.
  */
 public record GameConfig(
         int pointsToWin,
@@ -21,7 +21,7 @@ public record GameConfig(
         ContactBox contact,
         DyeColor firstFlag,
         DyeColor secondFlag,
-        int challengeTicks,
+        LobbySettings lobby,
         int leaderboardSize,
         boolean sidebar,
         EditorSettings editor,
@@ -48,7 +48,7 @@ public record GameConfig(
                 new ContactBox(section.number("contact.width", 0.1), section.number("contact.height", 0.1)),
                 section.constant("flags.first", DyeColor.values(), DYE_COLOR),
                 section.constant("flags.second", DyeColor.values(), DYE_COLOR),
-                section.wholeNumber("challenge-seconds", 1) * TICKS_PER_SECOND,
+                lobby(section),
                 section.wholeNumber("leaderboard-size", 1),
                 section.flag("sidebar"),
                 new EditorSettings(
@@ -68,6 +68,18 @@ public record GameConfig(
             case FIRST -> firstFlag;
             case SECOND -> secondFlag;
         };
+    }
+
+    private static LobbySettings lobby(ConfigSection section) {
+        String hub = section.text("lobby.hub.server");
+        if (hub.isBlank()) {
+            throw section.invalid("lobby.hub.server", "the name of a server of the proxy");
+        }
+        return new LobbySettings(
+                section.wholeNumber("lobby.countdown-seconds", 1) * TICKS_PER_SECOND,
+                hub,
+                section.wholeNumber("lobby.hub.delay-seconds", 0) * TICKS_PER_SECOND,
+                section.wholeNumber("lobby.hub.timeout-seconds", 1) * TICKS_PER_SECOND);
     }
 
     private static Map<EditorTool, ToolItem> tools(ConfigSection section, Predicate<String> isItem) {
@@ -110,6 +122,14 @@ public record GameConfig(
      * after a point or a draw is.
      */
     public record RoundTimes(int countdownTicks, int maxTicks, int pauseTicks) {
+    }
+
+    /**
+     * How long the countdown in the lobby lasts once two players are there, the server of the proxy they go to
+     * after the match, how long they stay before that, to read the result, and how long the proxy has to move
+     * them.
+     */
+    public record LobbySettings(int countdownTicks, String hub, int hubDelayTicks, int hubTimeoutTicks) {
     }
 
     /**

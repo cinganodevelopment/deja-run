@@ -5,13 +5,12 @@ import static dev.cingano.dejarun.clock.GameClock.TICKS_PER_SECOND;
 import dev.cingano.dejarun.api.ghost.GhostRenderer;
 import dev.cingano.dejarun.api.menu.Menus;
 import dev.cingano.dejarun.api.platform.CommandSender;
-import dev.cingano.dejarun.api.platform.Player;
+import dev.cingano.dejarun.api.sidebar.SidebarRenderer;
 import dev.cingano.dejarun.arena.ArenaCommands;
 import dev.cingano.dejarun.arena.ArenaMenus;
 import dev.cingano.dejarun.arena.ArenaRegistry;
 import dev.cingano.dejarun.arena.editor.ArenaEditor;
 import dev.cingano.dejarun.arena.editor.EditorSetup;
-import dev.cingano.dejarun.challenge.Challenges;
 import dev.cingano.dejarun.clock.GameClock;
 import dev.cingano.dejarun.command.Commands;
 import dev.cingano.dejarun.command.Permission;
@@ -29,6 +28,9 @@ import dev.cingano.dejarun.ghost.PlayerRecorder;
 import dev.cingano.dejarun.ghost.RenderedGhostSpawner;
 import dev.cingano.dejarun.ghost.trail.TrailRenderer;
 import dev.cingano.dejarun.hud.Hud;
+import dev.cingano.dejarun.lobby.Lobby;
+import dev.cingano.dejarun.lobby.LobbySetup;
+import dev.cingano.dejarun.lobby.LobbySpawn;
 import dev.cingano.dejarun.match.MatchRegistry;
 import dev.cingano.dejarun.match.MatchSetup;
 import dev.cingano.dejarun.menu.HologramMenus;
@@ -36,12 +38,12 @@ import dev.cingano.dejarun.menu.MainMenu;
 import dev.cingano.dejarun.menu.MenuSetup;
 import dev.cingano.dejarun.message.Messages;
 import dev.cingano.dejarun.sidebar.MatchSidebars;
+import dev.cingano.dejarun.sidebar.WaitingSidebars;
 import dev.cingano.dejarun.stats.Ledger;
 import dev.cingano.dejarun.stats.Statistics;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Predicate;
 
 /**
  * The whole game, built from the configuration files. The platform drives it from outside: it calls
@@ -112,7 +114,7 @@ public final class Game {
         var arenas = ArenaRegistry.load(platform.dataFiles(), config.baseRadius(), platform::world);
         var arenaMenus = new ArenaMenus(commands, menus, messages, arenas, config.menu());
         var setup = matchSetup(config, effects, events);
-        var matches = new MatchRegistry(clock, events, commands, messages, arenas, setup);
+        var matches = new MatchRegistry(clock, events, setup);
         var editing = editorSetup(config, effects, messages, setup);
         var editor = new ArenaEditor(clock, events, commands, arenas, matches, editing, arenaMenus);
         var features = new ArrayList<Feature>(List.of(
@@ -121,8 +123,10 @@ public final class Game {
                 editor,
                 matches,
                 new Hud(events, messages, effects.sounds())));
-        features.addAll(forPlayers(config, clock, events, commands, messages, menus, matches, editor::isPreparing));
         features.addAll(sidebars(config, events, messages));
+        var lobby = lobbySetup(config);
+        features.add(new Lobby(clock, events, commands, messages, arenas, matches, lobby, editor::isPreparing));
+        features.addAll(forPlayers(config, events, commands, messages, menus, matches));
         commands.register("reload", Permission.ADMIN, (sender, args) -> reload(sender, messages));
         return new Parts(clock, events, commands, matches, features);
     }
@@ -150,33 +154,30 @@ public final class Game {
                 platform.chatInput());
     }
 
+    private LobbySetup lobbySetup(GameConfig config) {
+        var spawn = LobbySpawn.load(platform.dataFiles(), platform::world);
+        String hub = config.lobby().hub();
+        return new LobbySetup(
+                platform,
+                platform.instance(),
+                spawn,
+                player -> platform.connect(player, hub),
+                config.lobby());
+    }
+
     /**
-     * The features that players use on their own, outside a match: challenges, the main menu and the
-     * statistics. {@code preparing} tells who is preparing an arena.
+     * The features that players use on their own, outside a match: the main menu and the statistics.
      */
     private List<Feature> forPlayers(
             GameConfig config,
-            GameClock clock,
             Events events,
             Commands commands,
             Messages messages,
             Menus menus,
-            MatchRegistry matches,
-            Predicate<Player> preparing) {
-        var challenges = new Challenges(
-                clock,
-                events,
-                commands,
-                messages,
-                matches,
-                platform,
-                menus,
-                preparing,
-                config.challengeTicks());
+            MatchRegistry matches) {
         var ledger = Ledger.load(platform.dataFiles());
         return List.of(
-                challenges,
-                new MainMenu(commands, menus, messages, config.menu(), matches, challenges::challenger),
+                new MainMenu(commands, menus, messages, config.menu(), matches),
                 new Statistics(events, commands, messages, ledger, config.leaderboardSize(), menus, config.menu()));
     }
 
@@ -185,7 +186,10 @@ public final class Game {
             return List.of();
         }
         int roundSeconds = config.round().maxTicks() / TICKS_PER_SECOND;
-        return List.of(new MatchSidebars(events, messages, platform.sidebars(), roundSeconds));
+        SidebarRenderer renderer = platform.sidebars();
+        return List.of(
+                new WaitingSidebars(events, messages, renderer, config.pointsToWin()),
+                new MatchSidebars(events, messages, renderer, roundSeconds));
     }
 
     private GhostRenderer renderer(EffectsConfig effects) {

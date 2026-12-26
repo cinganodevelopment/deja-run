@@ -7,6 +7,8 @@ import dev.cingano.dejarun.bukkit.ChatListener;
 import dev.cingano.dejarun.bukkit.PlayerListener;
 import dev.cingano.dejarun.bukkit.ToolListener;
 import dev.cingano.dejarun.bukkit.display.ButtonListener;
+import dev.cingano.dejarun.bukkit.instance.EblInstance;
+import it.eblcraft.instance.api.InstanceApi;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class DejaRun extends JavaPlugin {
@@ -16,7 +18,12 @@ public final class DejaRun extends JavaPlugin {
     @Override
     public void onEnable() {
         var chat = new ChatCapture();
-        game = Game.assemble(new BukkitPlatform(this, chat));
+        // Missing when EBLInstanceAPI stopped on a broken configuration.
+        InstanceApi instances = getServer().getServicesManager().load(InstanceApi.class);
+        if (instances == null) {
+            throw new IllegalStateException("EBLInstanceAPI is not running: check its config.yml");
+        }
+        game = Game.assemble(new BukkitPlatform(this, chat, EblInstance.open(instances, getLogger())));
         game.start();
         getServer().getScheduler().runTaskTimer(this, game::tick, 1, 1);
         var command = new BukkitCommand(game);

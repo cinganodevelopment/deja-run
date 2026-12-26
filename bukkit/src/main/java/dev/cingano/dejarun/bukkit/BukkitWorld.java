@@ -37,6 +37,13 @@ public final class BukkitWorld implements World {
     }
 
     @Override
+    public Position spawn() {
+        Location spawn = world.getSpawnLocation();
+        // The location is the corner of a block: players appear in the middle of it.
+        return new Position(spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5, spawn.getYaw(), spawn.getPitch());
+    }
+
+    @Override
     public OptionalDouble floorBelow(double x, double y, double z) {
         int blockX = Location.locToBlock(x);
         int blockZ = Location.locToBlock(z);

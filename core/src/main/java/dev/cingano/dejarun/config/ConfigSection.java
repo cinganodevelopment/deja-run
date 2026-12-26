@@ -1,5 +1,6 @@
 package dev.cingano.dejarun.config;
 
+import dev.cingano.dejarun.api.platform.Position;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
@@ -112,6 +113,30 @@ final class ConfigSection {
         String digits = text.substring(1);
         int color = Integer.parseUnsignedInt(digits, 16);
         return digits.length() == RGB_DIGITS ? color | OPAQUE : color;
+    }
+
+    /**
+     * A position written as the numbers {@code x}, {@code y}, {@code z}, {@code yaw} and {@code pitch} under
+     * {@code path}.
+     */
+    Position position(String path) {
+        return new Position(
+                number(path + ".x"),
+                number(path + ".y"),
+                number(path + ".z"),
+                (float) number(path + ".yaw"),
+                (float) number(path + ".pitch"));
+    }
+
+    /**
+     * Adds to {@code values} the numbers that {@link #position(String)} reads.
+     */
+    static void putPosition(Map<String, Object> values, String path, Position position) {
+        values.put(path + ".x", position.x());
+        values.put(path + ".y", position.y());
+        values.put(path + ".z", position.z());
+        values.put(path + ".yaw", (double) position.yaw());
+        values.put(path + ".pitch", (double) position.pitch());
     }
 
     InvalidConfigException invalid(String path, String expected) {

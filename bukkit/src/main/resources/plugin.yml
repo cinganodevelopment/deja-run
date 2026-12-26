@@ -2,13 +2,14 @@ name: DejaRun
 version: ${project.version}
 main: dev.cingano.dejarun.DejaRun
 api-version: '26.3'
+depend: [EBLInstanceAPI]
 commands:
   dejarun:
     description: Déjà Run
 permissions:
   dejarun.play:
-    description: Challenge other players, play and see the stats
+    description: Play, leave and see the stats
     default: true
   dejarun.admin:
-    description: Manage the arenas and reload the config files
+    description: Manage the lobby and the arenas and reload the config files
     default: op

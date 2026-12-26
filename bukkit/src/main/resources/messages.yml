@@ -21,9 +21,7 @@ help:
     - ""
     - "&6&lPlay"
     - " <click:/dejarun>&f/dejarun</click> &8- &7opens the menu"
-    - " <suggest:/dejarun challenge >&f/dejarun challenge &7<player></suggest> &8- &7challenges someone"
-    - " <click:/dejarun accept>&f/dejarun accept</click> &8- &7accepts a challenge"
-    - " <suggest:/dejarun leave>&f/dejarun leave</suggest> &8- &7leaves the match"
+    - " <suggest:/dejarun leave>&f/dejarun leave</suggest> &8- &7leaves the match, or the lobby for the hub"
     - " <suggest:/dejarun stats >&f/dejarun stats &7[player]</suggest> &8- &7match results"
     - " <click:/dejarun top>&f/dejarun top</click> &8- &7the best players"
   # Commands for players with the dejarun.admin permission.
@@ -31,6 +29,7 @@ help:
     - ""
     - "&b&lAdmin"
     - " <click:/dejarun arena>&f/dejarun arena</click> &8- &7sets up and manages the arenas"
+    - " <suggest:/dejarun lobby set>&f/dejarun lobby set</suggest> &8- &7makes players arrive where you are"
     - " <click:/dejarun reload>&f/dejarun reload</click> &8- &7reloads the files"
   footer:
     - ""
@@ -142,22 +141,24 @@ arena-editor:
     time-up: "&7Time's up: a round would have ended here."
     stopped: "&7Test run stopped."
 
-challenge:
-  usage: "&7Usage: <suggest:/dejarun challenge >&f/dejarun challenge <player></suggest>"
-  sent: "&7You challenged &f{player}&7. They have &f{seconds} &7seconds to accept."
-  received: "&f{player} &7challenges you to Déjà Run: you have &f{seconds} &7seconds to accept. <click:/dejarun accept>&a[Accept]</click>"
-  expired: "&7Your challenge to &f{player} &7has expired."
-  none: "&7You have no challenges to accept."
-  self: "&cYou can't challenge yourself."
-  offline: "&f{player} &cisn't online."
-  busy: "&f{player} &ccan't play right now: they're in a match or setting up an arena."
-  playing: "&cYou're already in a match."
-  preparing: "&cYou're setting up an arena: save it or leave it before playing."
-  no-arena: "&cThere's no free arena right now: try again in a moment."
+lobby:
+  # Above the hotbar, while waiting for an opponent, for a free arena, and during the countdown.
+  waiting: "&7Waiting for an opponent"
+  no-arena: "&7All the arenas are taken: you'll play as soon as one is free"
+  starting: "&7The match starts in &f{seconds} s"
+  opponent-found:
+    title: "&f{player}"
+    subtitle: "&7is your opponent, in the arena &f{arena}"
+  opponent-left: "&f{player} &7left: you're waiting for another opponent."
+  set: "&7Players will arrive here."
+  hub:
+    soon: "&7You'll be back in the hub in &f{seconds} &7seconds."
+    closing: "&7This server is about to close: you're going back to the hub."
+    unreachable: "&cThe hub can't be reached: you'll play another match in the meantime."
 
 match:
   started: "&7Match against &f{player} &7in the arena &f{arena}&7. First to &f{points} &7points wins."
-  not-playing: "&7You're not in a match."
+  playing: "&cYou're already in a match."
   opponent-left: "&f{player} &7left the match."
   countdown:
     title: "&f{seconds}"
@@ -189,20 +190,54 @@ match:
     title: "&c&lYou lost"
     subtitle: "&f{points} &7- &f{opponent-points} &7against &f{player}"
 
-# The box on the right of the screen during a match: each of the two players sees their own, updated as soon as
-# something changes. Each moment of the match has its own title and lines, 15 at most: countdown for the
-# countdown before a round, round while running, pause between the end of a round and the countdown of the next
-# one. Turn it off with sidebar: false in config.yml.
+# The box on the right of the screen: each player sees their own, updated as soon as something changes. Each moment
+# has its own title and lines, 15 at most: waiting while there's no opponent in the lobby, starting for the
+# countdown in the lobby, countdown for the countdown before a round, round while running, pause between the end of
+# a round and the countdown of the next one. Turn it off with sidebar: false in config.yml.
 #
-# Titles and lines can use:
+# waiting can use:
+#   {player}, who is looking; {matches}, how many matches are being played; {points-to-win}, points needed to win;
+#   {status}, what they are waiting for (waiting.status).
+#
+# starting can use:
+#   {player}, who is looking; {opponent}, their opponent; {arena}; {seconds}, seconds left before the match;
+#   {points-to-win}, points needed to win.
+#
+# countdown, round and pause can use:
 #   {arena}, {round}, {seconds} (seconds left in the round), {ghosts} (ghosts to avoid in the round),
 #   {points-to-win} (points needed to win);
 #   {player} and {points}, who is looking and their points; {opponent} and {opponent-points}, the opponent and
 #   their points;
-#   {first}, {first-points}, {second} and {second-points}, who sent the challenge and who accepted it;
+#   {first}, {first-points}, {second} and {second-points}, who starts from base 1 and who from base 2;
 #   {color} and {opponent-color}, the color of who is looking and the opponent's (colors);
 #   {flag}, where the flag of who is looking is (flag); {goal}, what they have to do (goal).
 sidebar:
+  waiting:
+    title: "&f&lDÉJÀ &6&lRUN"
+    lines:
+      - ""
+      - "{status}"
+      - ""
+      - "&7Matches in progress &f{matches}"
+      - "&7First to &f{points-to-win}"
+      - ""
+      - "&7Steal the flag,"
+      - "&7mind the &bghosts"
+    status:
+      opponent: "&eWaiting for an opponent"
+      arena: "&eWaiting for a free arena"
+  starting:
+    title: "&f&lDÉJÀ &6&lRUN"
+    lines:
+      - ""
+      - "&aStarting in &f{seconds} s"
+      - ""
+      - "&7Against &f{opponent}"
+      - "&7Arena &f{arena}"
+      - "&7First to &f{points-to-win}"
+      - ""
+      - "&7Steal the flag,"
+      - "&7mind the &bghosts"
   countdown:
     title: "&f&lDÉJÀ &6&lRUN"
     lines:
@@ -246,7 +281,7 @@ sidebar:
       - ""
       - "&7The runs of this round"
       - "&7become ghosts"
-  # Color of who sends the challenge and of who accepts it.
+  # Color of who starts from base 1 and of who starts from base 2.
   colors:
     first: "&b"
     second: "&6"
@@ -279,12 +314,8 @@ menu:
   # The /dejarun menu. Everyone sees only the buttons of the commands they can use at that moment.
   main:
     title: "&f&lDÉJÀ &6&lRUN"
-    challenge: "&fChallenge"
-    # Only for players with a challenge to accept: {player} is who sent it.
-    accept:
-      - "&aAccept"
-      - "&7{player}'s challenge"
-    # Only during a match, in place of Challenge and Arenas.
+    hub: "&cBack to the hub"
+    # Only during a match, in place of Back to the hub and Arenas.
     abandon: "&cLeave"
     stats: "&fStats"
     leaderboard: "&6Leaderboard"
@@ -301,16 +332,6 @@ menu:
   # The page of the Credits button. Only its title can be changed.
   credits:
     title: "&fCredits"
-  # /dejarun challenge without a name: the players online, {player} is one of them.
-  challenge:
-    title: "&fWho do you want to challenge?"
-    player: "&f{player}"
-    # Players in a match or setting up an arena.
-    busy:
-      - "&7{player}"
-      - "&8can't play"
-    # In the chat, when nobody is there.
-    nobody: "&7There's nobody else online to challenge."
   # /dejarun stats: {player} is the player, {played}, {won} and {points} their matches played and won and their
   # points.
   stats:
