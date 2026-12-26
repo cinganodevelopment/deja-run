@@ -26,6 +26,7 @@ public final class FakePlayer implements Player {
     public final List<Title> titles = new ArrayList<>();
     public final List<String> actionBars = new ArrayList<>();
     public final List<Sound> sounds = new ArrayList<>();
+    public final List<Sound> music = new ArrayList<>();
     public final List<Particles> particles = new ArrayList<>();
     public final List<Dust> dust = new ArrayList<>();
     public final List<ChatButton> buttons = new ArrayList<>();
@@ -36,6 +37,7 @@ public final class FakePlayer implements Player {
     public World world = WORLD;
     public boolean prepared;
     public boolean restored;
+    public boolean musicStopped;
     public List<Tool> tools = List.of();
     private final UUID id = UUID.randomUUID();
     private final String name;
@@ -123,6 +125,16 @@ public final class FakePlayer implements Player {
     @Override
     public void playSound(Sound sound) {
         sounds.add(sound);
+    }
+
+    @Override
+    public void playMusic(Sound sound) {
+        music.add(sound);
+    }
+
+    @Override
+    public void stopMusic() {
+        musicStopped = true;
     }
 
     @Override

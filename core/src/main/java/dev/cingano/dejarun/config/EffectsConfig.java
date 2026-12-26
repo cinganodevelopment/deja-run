@@ -4,16 +4,18 @@ import dev.cingano.dejarun.api.platform.Particles;
 import dev.cingano.dejarun.api.platform.Sound;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Predicate;
 
 /**
  * The look and sound of the game, from {@code effects.yml}: the trail of the ghosts, the preview shown while
- * preparing an arena, the menus, and a sound for every moment that has one.
+ * preparing an arena, the menus, the music of the lobby, and a sound for every moment that has one.
  */
 public record EffectsConfig(
         GhostTrail ghostTrail,
         ArenaPreview arenaPreview,
         MenuLook menu,
+        LobbyMusic lobbyMusic,
         Map<SoundCue, Sound> sounds) {
 
     public static final String FILE = "effects.yml";
@@ -31,17 +33,20 @@ public record EffectsConfig(
 
     /**
      * Reads {@code effects.yml}. {@code isSimpleParticle} tells which particle names the server has and
-     * can show without extra data, {@code isSound} which sound keys it has.
+     * can show without extra data, {@code isSound} which sound keys it has. {@code songs} are the ids of the
+     * songs there are.
      */
     public static EffectsConfig from(
             Map<String, Object> values,
             Predicate<String> isSimpleParticle,
-            Predicate<String> isSound) {
+            Predicate<String> isSound,
+            Set<String> songs) {
         var section = new ConfigSection(FILE, values);
         return new EffectsConfig(
                 ghostTrail(section, isSimpleParticle),
                 arenaPreview(section),
                 menu(section, isSimpleParticle),
+                lobbyMusic(section, songs),
                 sounds(section, isSound));
     }
 
@@ -89,6 +94,17 @@ public record EffectsConfig(
                         spread,
                         spread,
                         section.number("menu.hover-particles.speed", 0)));
+    }
+
+    private static LobbyMusic lobbyMusic(ConfigSection section, Set<String> songs) {
+        String song = section.text("lobby-music.song");
+        if (!songs.contains(song)) {
+            throw section.invalid("lobby-music.song", "one of the songs of the plugin: " + String.join(", ", songs));
+        }
+        return new LobbyMusic(
+                section.flag("lobby-music.enabled"),
+                song,
+                (float) section.number("lobby-music.volume", 0));
     }
 
     private static String particle(ConfigSection section, String path, Predicate<String> isSimpleParticle) {
@@ -170,5 +186,11 @@ public record EffectsConfig(
             int labelBackground,
             int hoverBackground,
             Particles hoverParticles) {
+    }
+
+    /**
+     * The song, by its id, that players hear while they wait in the lobby.
+     */
+    public record LobbyMusic(boolean enabled, String song, float volume) {
     }
 }

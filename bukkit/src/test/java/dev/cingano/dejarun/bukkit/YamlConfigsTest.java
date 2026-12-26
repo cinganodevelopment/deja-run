@@ -13,6 +13,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import java.util.Set;
 import org.bukkit.Material;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -62,7 +63,8 @@ class YamlConfigsTest {
         assertDoesNotThrow(() -> EffectsConfig.from(
                 values,
                 BukkitPlatform::simpleParticle,
-                key -> key.matches(SOUND_KEY)));
+                key -> key.matches(SOUND_KEY),
+                Set.of("laser-circuit")));
     }
 
     @Test

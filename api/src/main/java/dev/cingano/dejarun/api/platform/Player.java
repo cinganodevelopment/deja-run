@@ -66,6 +66,17 @@ public interface Player extends CommandSender {
     void playSound(Sound sound);
 
     /**
+     * Plays {@code sound} as a piece of music, for this player only. It follows them as they move, and is as loud
+     * as they set jukeboxes and note blocks in their options.
+     */
+    void playMusic(Sound sound);
+
+    /**
+     * Cuts off all the music the player is hearing.
+     */
+    void stopMusic();
+
+    /**
      * Gets the player ready for a match: saves their inventory, game mode, effects, hunger and position,
      * then empties the inventory, protects them from damage and hunger and puts them in adventure mode, so
      * that they cannot break blocks.

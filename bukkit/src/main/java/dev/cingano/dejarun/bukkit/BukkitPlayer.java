@@ -17,6 +17,7 @@ import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Particle;
+import org.bukkit.SoundCategory;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
@@ -115,6 +116,16 @@ public final class BukkitPlayer implements Player {
     @Override
     public void playSound(Sound sound) {
         player.playSound(player.getLocation(), sound.key(), sound.volume(), sound.pitch());
+    }
+
+    @Override
+    public void playMusic(Sound sound) {
+        player.playSound(player, sound.key(), SoundCategory.RECORDS, sound.volume(), sound.pitch());
+    }
+
+    @Override
+    public void stopMusic() {
+        player.stopSound(SoundCategory.RECORDS);
     }
 
     @Override

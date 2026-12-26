@@ -15,6 +15,7 @@ import dev.cingano.dejarun.clock.GameClock;
 import dev.cingano.dejarun.command.Commands;
 import dev.cingano.dejarun.command.Permission;
 import dev.cingano.dejarun.config.EffectsConfig;
+import dev.cingano.dejarun.config.EffectsConfig.LobbyMusic;
 import dev.cingano.dejarun.config.GameConfig;
 import dev.cingano.dejarun.config.GhostsConfig;
 import dev.cingano.dejarun.config.InvalidConfigException;
@@ -37,6 +38,9 @@ import dev.cingano.dejarun.menu.HologramMenus;
 import dev.cingano.dejarun.menu.MainMenu;
 import dev.cingano.dejarun.menu.MenuSetup;
 import dev.cingano.dejarun.message.Messages;
+import dev.cingano.dejarun.music.SongRegistry;
+import dev.cingano.dejarun.music.WaitingMusic;
+import dev.cingano.dejarun.music.song.LaserCircuit;
 import dev.cingano.dejarun.sidebar.MatchSidebars;
 import dev.cingano.dejarun.sidebar.WaitingSidebars;
 import dev.cingano.dejarun.stats.Ledger;
@@ -55,10 +59,12 @@ import java.util.random.RandomGenerator;
 public final class Game {
 
     private final Platform platform;
+    private final SongRegistry songs;
     private Parts parts;
 
     private Game(Platform platform) {
         this.platform = platform;
+        this.songs = SongRegistry.of(List.of(new LaserCircuit()), platform::isSound);
     }
 
     public static Game assemble(Platform platform) {
@@ -103,7 +109,8 @@ public final class Game {
         var effects = EffectsConfig.from(
                 platform.loadConfig(EffectsConfig.FILE),
                 platform::isSimpleParticle,
-                platform::isSound);
+                platform::isSound,
+                songs.ids());
         var messages = new Messages(MessagesConfig.from(platform.loadConfig(MessagesConfig.FILE)));
         return build(config, effects, messages);
     }
@@ -126,6 +133,7 @@ public final class Game {
                 matches,
                 new Hud(events, messages, effects.sounds())));
         features.addAll(sidebars(config, events, messages));
+        features.addAll(music(effects.lobbyMusic(), clock, events));
         var lobby = lobbySetup(config);
         features.add(new Lobby(clock, events, commands, messages, arenas, matches, lobby, editor::preparing));
         var ledger = platform.ledger(config.ledger());
@@ -206,6 +214,13 @@ public final class Game {
         return List.of(
                 new WaitingSidebars(events, messages, renderer, config.pointsToWin()),
                 new MatchSidebars(events, messages, renderer, roundSeconds));
+    }
+
+    private List<Feature> music(LobbyMusic music, GameClock clock, Events events) {
+        if (!music.enabled()) {
+            return List.of();
+        }
+        return List.of(new WaitingMusic(clock, events, songs.song(music.song()), music.volume()));
     }
 
     private GhostRenderer renderer(EffectsConfig effects) {

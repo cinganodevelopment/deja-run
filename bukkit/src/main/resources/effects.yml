@@ -69,6 +69,15 @@ menu:
     spread: 0.2
     speed: 0.0
 
+# Music each player hears while waiting in the lobby, from when they arrive until their match starts. It starts over
+# when it ends. Players can turn it down with the Jukebox/Note Blocks slider in their options.
+lobby-music:
+  enabled: true
+  # Id of one of the songs of the plugin: laser-circuit.
+  song: laser-circuit
+  # How loud the song is. 1 is as it was written, 0 is silence.
+  volume: 1.0
+
 # Sounds of the match, of the arena setup and of the menus, heard only by the player they concern. sound is the
 # name of a Minecraft sound, like those of the /playsound command. volume starts at 0, pitch goes from 0.5 to 2.
 sounds:

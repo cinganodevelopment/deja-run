@@ -8,6 +8,7 @@ import dev.cingano.dejarun.api.platform.Particles;
 import dev.cingano.dejarun.api.platform.Sound;
 import dev.cingano.dejarun.config.EffectsConfig.ArenaPreview;
 import dev.cingano.dejarun.config.EffectsConfig.GhostTrail;
+import dev.cingano.dejarun.config.EffectsConfig.LobbyMusic;
 import dev.cingano.dejarun.config.EffectsConfig.MenuLook;
 import java.util.HashMap;
 import java.util.Map;
@@ -19,24 +20,25 @@ class EffectsConfigTest {
 
     private static final Predicate<String> SIMPLE_PARTICLES = Set.of("SMOKE", "SOUL")::contains;
     private static final Predicate<String> SOUNDS = Set.of("block.note_block.hat", "entity.player.levelup")::contains;
+    private static final Set<String> SONGS = Set.of("waltz");
 
     @Test
     void readsTheTrail() {
-        var config = EffectsConfig.from(effects(true, "SOUL", 3, 0.2), SIMPLE_PARTICLES, SOUNDS);
+        var config = EffectsConfig.from(effects(true, "SOUL", 3, 0.2), SIMPLE_PARTICLES, SOUNDS, SONGS);
 
         assertEquals(new GhostTrail(true, "SOUL", 3, 1, 0.2, 0), config.ghostTrail());
     }
 
     @Test
     void wholeNumberSpreadIsAccepted() {
-        var config = EffectsConfig.from(effects(true, "SMOKE", 1, 1), SIMPLE_PARTICLES, SOUNDS);
+        var config = EffectsConfig.from(effects(true, "SMOKE", 1, 1), SIMPLE_PARTICLES, SOUNDS, SONGS);
 
         assertEquals(1.0, config.ghostTrail().spread());
     }
 
     @Test
     void disabledTrailIsRead() {
-        var config = EffectsConfig.from(effects(false, "SMOKE", 2, 0.2), SIMPLE_PARTICLES, SOUNDS);
+        var config = EffectsConfig.from(effects(false, "SMOKE", 2, 0.2), SIMPLE_PARTICLES, SOUNDS, SONGS);
 
         assertFalse(config.ghostTrail().enabled());
     }
@@ -45,21 +47,21 @@ class EffectsConfigTest {
     void particleTheServerCannotShowIsRejected() {
         Map<String, Object> values = effects(true, "DUST", 2, 0.2);
 
-        assertThrows(InvalidConfigException.class, () -> EffectsConfig.from(values, SIMPLE_PARTICLES, SOUNDS));
+        assertThrows(InvalidConfigException.class, () -> EffectsConfig.from(values, SIMPLE_PARTICLES, SOUNDS, SONGS));
     }
 
     @Test
     void countBelowOneIsRejected() {
         Map<String, Object> values = effects(true, "SMOKE", 0, 0.2);
 
-        assertThrows(InvalidConfigException.class, () -> EffectsConfig.from(values, SIMPLE_PARTICLES, SOUNDS));
+        assertThrows(InvalidConfigException.class, () -> EffectsConfig.from(values, SIMPLE_PARTICLES, SOUNDS, SONGS));
     }
 
     @Test
     void negativeSpreadIsRejected() {
         Map<String, Object> values = effects(true, "SMOKE", 2, -1);
 
-        assertThrows(InvalidConfigException.class, () -> EffectsConfig.from(values, SIMPLE_PARTICLES, SOUNDS));
+        assertThrows(InvalidConfigException.class, () -> EffectsConfig.from(values, SIMPLE_PARTICLES, SOUNDS, SONGS));
     }
 
     @Test
@@ -73,7 +75,7 @@ class EffectsConfigTest {
 
     @Test
     void readsTheArenaPreview() {
-        var config = EffectsConfig.from(effects(true, "SMOKE", 2, 0.2), SIMPLE_PARTICLES, SOUNDS);
+        var config = EffectsConfig.from(effects(true, "SMOKE", 2, 0.2), SIMPLE_PARTICLES, SOUNDS, SONGS);
 
         assertEquals(new ArenaPreview(1.5f, 24, 1, 4, 20, 2.5), config.arenaPreview());
     }
@@ -83,12 +85,12 @@ class EffectsConfigTest {
         var values = effects(true, "SMOKE", 2, 0.2);
         values.put("arena-preview.dust-size", 5);
 
-        assertThrows(InvalidConfigException.class, () -> EffectsConfig.from(values, SIMPLE_PARTICLES, SOUNDS));
+        assertThrows(InvalidConfigException.class, () -> EffectsConfig.from(values, SIMPLE_PARTICLES, SOUNDS, SONGS));
     }
 
     @Test
     void readsTheMenuWithColorsAsNumbers() {
-        var config = EffectsConfig.from(effects(true, "SMOKE", 2, 0.2), SIMPLE_PARTICLES, SOUNDS);
+        var config = EffectsConfig.from(effects(true, "SMOKE", 2, 0.2), SIMPLE_PARTICLES, SOUNDS, SONGS);
 
         var expected = new MenuLook(
                 3.5,
@@ -116,7 +118,7 @@ class EffectsConfigTest {
 
         var error = assertThrows(
                 InvalidConfigException.class,
-                () -> EffectsConfig.from(values, SIMPLE_PARTICLES, SOUNDS));
+                () -> EffectsConfig.from(values, SIMPLE_PARTICLES, SOUNDS, SONGS));
 
         assertEquals(
                 "effects.yml: menu.glow-color must be a color such as #36B9F4, or #8036B9F4 with its opacity first, "
@@ -129,12 +131,33 @@ class EffectsConfigTest {
         var values = effects(true, "SMOKE", 2, 0.2);
         values.put("menu.hover-particles.count", 0);
 
-        assertEquals(0, EffectsConfig.from(values, SIMPLE_PARTICLES, SOUNDS).menu().hoverParticles().count());
+        assertEquals(0, EffectsConfig.from(values, SIMPLE_PARTICLES, SOUNDS, SONGS).menu().hoverParticles().count());
+    }
+
+    @Test
+    void readsTheMusicOfTheLobby() {
+        var config = EffectsConfig.from(effects(true, "SMOKE", 2, 0.2), SIMPLE_PARTICLES, SOUNDS, SONGS);
+
+        assertEquals(new LobbyMusic(true, "waltz", 0.5f), config.lobbyMusic());
+    }
+
+    @Test
+    void songThePluginDoesNotHaveIsRejected() {
+        var values = effects(true, "SMOKE", 2, 0.2);
+        values.put("lobby-music.song", "tango");
+
+        var error = assertThrows(
+                InvalidConfigException.class,
+                () -> EffectsConfig.from(values, SIMPLE_PARTICLES, SOUNDS, SONGS));
+
+        assertEquals(
+                "effects.yml: lobby-music.song must be one of the songs of the plugin: waltz, found tango",
+                error.getMessage());
     }
 
     @Test
     void readsEverySound() {
-        var config = EffectsConfig.from(effects(true, "SMOKE", 2, 0.2), SIMPLE_PARTICLES, SOUNDS);
+        var config = EffectsConfig.from(effects(true, "SMOKE", 2, 0.2), SIMPLE_PARTICLES, SOUNDS, SONGS);
 
         assertEquals(new Sound("entity.player.levelup", 1, 1.5f), config.sounds().get(SoundCue.MATCH_WON));
         assertEquals(SoundCue.values().length, config.sounds().size());
@@ -147,7 +170,7 @@ class EffectsConfigTest {
 
         var error = assertThrows(
                 InvalidConfigException.class,
-                () -> EffectsConfig.from(values, SIMPLE_PARTICLES, SOUNDS));
+                () -> EffectsConfig.from(values, SIMPLE_PARTICLES, SOUNDS, SONGS));
 
         assertEquals(
                 "effects.yml: sounds.countdown.sound must be a Minecraft sound such as "
@@ -171,6 +194,7 @@ class EffectsConfigTest {
                 "arena-preview.rise-ticks", 20,
                 "arena-preview.rise-height", 2.5));
         values.putAll(menu());
+        values.putAll(Map.of("lobby-music.enabled", true, "lobby-music.song", "waltz", "lobby-music.volume", 0.5));
         for (SoundCue cue : SoundCue.values()) {
             values.put(cue.path() + ".sound", "block.note_block.hat");
             values.put(cue.path() + ".volume", 1);
