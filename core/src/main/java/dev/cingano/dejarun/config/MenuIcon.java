@@ -23,6 +23,7 @@ public enum MenuIcon {
     NEW_ARENA("new-arena"),
     EDIT("edit"),
     VISIT("visit"),
+    RENAME("rename"),
     DELETE("delete"),
     PLAYED("played"),
     WON("won"),

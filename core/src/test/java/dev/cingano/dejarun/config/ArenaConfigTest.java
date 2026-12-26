@@ -20,7 +20,7 @@ class ArenaConfigTest {
     void arenaWithBothBasesIsComplete() {
         var arena = ArenaConfig.empty("world").withBase(Side.FIRST, FIRST).withBase(Side.SECOND, SECOND);
 
-        assertEquals(new ArenaConfig("world", Optional.of(FIRST), Optional.of(SECOND)), arena);
+        assertEquals(new ArenaConfig("world", Optional.empty(), Optional.of(FIRST), Optional.of(SECOND)), arena);
         assertTrue(arena.isComplete());
     }
 
@@ -34,6 +34,21 @@ class ArenaConfigTest {
         var arena = ArenaConfig.empty("world").withBase(Side.FIRST, FIRST).withBase(Side.SECOND, SECOND);
 
         assertEquals(arena, ArenaConfig.from("corridor.yml", arena.values()));
+    }
+
+    @Test
+    void displayNameIsSavedAsItWasWritten() {
+        var arena = ArenaConfig.empty("world").withDisplayName("&cCanyon").withBase(Side.FIRST, FIRST);
+
+        assertEquals("&cCanyon", arena.values().get("display-name"));
+        assertEquals(arena, ArenaConfig.from("corridor.yml", arena.values()));
+    }
+
+    @Test
+    void blankDisplayNameIsRejected() {
+        var values = ArenaConfig.empty("world").withDisplayName(" ").withBase(Side.FIRST, FIRST).values();
+
+        assertThrows(InvalidConfigException.class, () -> ArenaConfig.from("corridor.yml", values));
     }
 
     @Test

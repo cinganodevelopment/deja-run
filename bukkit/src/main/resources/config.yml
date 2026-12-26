@@ -126,6 +126,7 @@ menu:
     new-arena: WRITABLE_BOOK
     edit: BRUSH
     visit: ENDER_PEARL
+    rename: ANVIL
     delete: TNT
     # Stats of a player.
     played: LEATHER_BOOTS

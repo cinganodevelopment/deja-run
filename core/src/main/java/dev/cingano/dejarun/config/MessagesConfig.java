@@ -2,10 +2,8 @@ package dev.cingano.dejarun.config;
 
 import java.util.EnumMap;
 import java.util.EnumSet;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.regex.Pattern;
 
 /**
  * The texts of {@code messages.yml}, with their {@code &} color codes already turned into chat colors, and
@@ -16,7 +14,6 @@ public record MessagesConfig(Map<Message, String> texts, TitleTimes titleTimes) 
 
     public static final String FILE = "messages.yml";
 
-    private static final Pattern COLOR_CODE = Pattern.compile("&([0-9a-fk-orx])", Pattern.CASE_INSENSITIVE);
     // Minecraft shows no more lines than this in the sidebar.
     private static final int SIDEBAR_LINES = 15;
     private static final Set<Message> SIDEBARS = EnumSet.of(
@@ -34,7 +31,7 @@ public record MessagesConfig(Map<Message, String> texts, TitleTimes titleTimes) 
         var section = new ConfigSection(FILE, values);
         var texts = new EnumMap<Message, String>(Message.class);
         for (Message message : Message.values()) {
-            texts.put(message, colored(section.lines(message.path())));
+            texts.put(message, ColorCodes.colored(section.lines(message.path())));
         }
         for (Message sidebar : SIDEBARS) {
             if (texts.get(sidebar).split("\n", -1).length > SIDEBAR_LINES) {
@@ -46,10 +43,6 @@ public record MessagesConfig(Map<Message, String> texts, TitleTimes titleTimes) 
                 section.wholeNumber("title.stay", 1),
                 section.wholeNumber("title.fade-out", 0));
         return new MessagesConfig(texts, titleTimes);
-    }
-
-    private static String colored(String text) {
-        return COLOR_CODE.matcher(text).replaceAll(code -> "§" + code.group(1).toLowerCase(Locale.ROOT));
     }
 
     public record TitleTimes(int fadeIn, int stay, int fadeOut) {

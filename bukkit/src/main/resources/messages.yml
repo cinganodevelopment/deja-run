@@ -49,12 +49,15 @@ reload:
   busy: "&cThere are matches in progress, or results still to be saved: try again when they're done."
   failed: "&cFiles not reloaded, the game stays as it was. Error: &f{error}"
 
+# Commands on the arenas. {arena} is the name to write in the commands. The one players see is {display-name}: only
+# the lobby, the matches, the sidebar and the menus show it, as {arena}.
 arena:
   usage:
     - ""
     - "&b&lArena commands"
     - " <suggest:/dejarun arena create >&f/dejarun arena create &7<name></suggest> &8- &7sets up a new arena"
     - " <suggest:/dejarun arena edit >&f/dejarun arena edit &7<name></suggest> &8- &7moves the bases"
+    - " <suggest:/dejarun arena rename >&f/dejarun arena rename &7<name> <display name></suggest> &8- &7changes the name players see"
     - " <suggest:/dejarun arena tp >&f/dejarun arena tp &7<name></suggest> &8- &7takes you to base 1"
     - " <suggest:/dejarun arena delete >&f/dejarun arena delete &7<name></suggest> &8- &7deletes an arena"
     - " <click:/dejarun arena list>&f/dejarun arena list</click> &8- &7lists the arenas"
@@ -67,6 +70,8 @@ arena:
   delete-confirm: "&7Delete the arena &f{arena}&7? This can't be undone. <click:/dejarun arena delete {arena} confirm>&c[Delete]</click>"
   deleted: "&7Arena &f{arena} &7deleted."
   visited: "&7You're in the arena &f{arena}&7."
+  display-name: "&7Players see the arena &f{arena} &7as &f{display-name}&7. <suggest:/dejarun arena rename {arena} >&e[Change]</suggest>"
+  renamed: "&7Players now see the arena &f{arena} &7as &f{display-name}&7."
   list:
     header:
       - ""
@@ -361,7 +366,7 @@ menu:
     entry:
       - "&e{rank}. &f{player}"
       - "&7{won} won"
-  # /dejarun arena and its commands without the name of the arena. {arena} is the name of an arena.
+  # /dejarun arena and its commands without the name of the arena. {arena} is the name players see.
   arenas:
     title: "&bArenas"
     arena: "&f{arena}"
@@ -376,11 +381,13 @@ menu:
     pick:
       edit: "&fWhich arena do you want to edit?"
       visit: "&fWhich arena do you want to go to?"
+      rename: "&fWhich arena do you want to rename?"
       delete: "&fWhich arena do you want to delete?"
     actions:
       title: "&fArena {arena}"
       edit: "&eEdit"
       visit: "&bTeleport"
+      rename: "&fRename"
       delete: "&cDelete"
     delete:
       title:

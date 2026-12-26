@@ -26,6 +26,7 @@ class MainMenuTest {
 
     private static final Arena CORRIDOR = new Arena(
             "corridor",
+            "corridor",
             FakePlayer.WORLD,
             new Base(new Position(0, 64, 0, 0, 0), 2),
             new Base(new Position(30, 64, 0, 0, 0), 2));

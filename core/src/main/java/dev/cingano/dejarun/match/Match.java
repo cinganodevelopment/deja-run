@@ -48,7 +48,7 @@ public final class Match {
                 Runner.enter(rivals.second(), arena.world(), arena.second(), secondFlag, firstFlag),
                 setup,
                 onEnd);
-        setup.events().publish(new MatchStarted(rivals, arena.name(), config.pointsToWin()));
+        setup.events().publish(new MatchStarted(rivals, arena.displayName(), config.pointsToWin()));
         match.nextRound(config.round().countdownTicks());
         return match;
     }

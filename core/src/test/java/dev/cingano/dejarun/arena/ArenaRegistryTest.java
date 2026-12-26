@@ -31,8 +31,18 @@ class ArenaRegistryTest {
 
         Optional<Arena> arena = load().reserve();
 
-        var expected = new Arena("corridor", FakePlayer.WORLD, new Base(FIRST, 2), new Base(SECOND, 2));
+        var expected = new Arena("corridor", "corridor", FakePlayer.WORLD, new Base(FIRST, 2), new Base(SECOND, 2));
         assertEquals(Optional.of(expected), arena);
+    }
+
+    @Test
+    void playersSeeTheDisplayNameWithItsColors() {
+        save("corridor", COMPLETE.withDisplayName("&cRed &lCanyon"));
+
+        Arena arena = load().reserve().orElseThrow();
+
+        assertEquals("corridor", arena.name());
+        assertEquals("§cRed §lCanyon", arena.displayName());
     }
 
     @Test

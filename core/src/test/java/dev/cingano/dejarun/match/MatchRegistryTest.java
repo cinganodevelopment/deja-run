@@ -129,6 +129,7 @@ class MatchRegistryTest {
     private static Arena corridor(String name, double z) {
         return new Arena(
                 name,
+                name,
                 FakePlayer.WORLD,
                 new Base(new Position(0, 64, z, 0, 0), 2),
                 new Base(new Position(30, 64, z, 0, 0), 2));

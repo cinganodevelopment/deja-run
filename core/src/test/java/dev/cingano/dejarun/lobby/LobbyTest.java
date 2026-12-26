@@ -114,6 +114,19 @@ class LobbyTest {
     }
 
     @Test
+    void playersSeeTheDisplayNameOfTheArenaAndTheInstanceItsName() {
+        arenas.save("north", arenas.find("north").orElseThrow().withDisplayName("&cCanyon"));
+        join(alice);
+        join(bob);
+
+        tick(2);
+
+        assertEquals("§cCanyon", found.getLast().arena());
+        assertEquals("§cCanyon", starting.getLast().arena());
+        assertEquals(Set.of("north", "south"), instance.arenas.keySet());
+    }
+
+    @Test
     void matchStartsWhenTheCountdownIsOver() {
         join(alice);
         join(bob);

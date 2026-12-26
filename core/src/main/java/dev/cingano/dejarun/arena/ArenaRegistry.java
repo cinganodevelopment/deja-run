@@ -6,6 +6,7 @@ import dev.cingano.dejarun.api.arena.Arenas;
 import dev.cingano.dejarun.api.arena.Base;
 import dev.cingano.dejarun.api.platform.World;
 import dev.cingano.dejarun.config.ArenaConfig;
+import dev.cingano.dejarun.config.ColorCodes;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -113,6 +114,13 @@ public final class ArenaRegistry implements Arenas {
         return Optional.ofNullable(arenas.get(name));
     }
 
+    /**
+     * What players see in place of {@code name}, with its colors: {@code name} itself until the arena has another.
+     */
+    public String displayName(String name) {
+        return find(name).flatMap(ArenaConfig::displayName).map(ColorCodes::colored).orElse(name);
+    }
+
     public boolean isBusy(String name) {
         return busy.contains(name);
     }
@@ -144,6 +152,7 @@ public final class ArenaRegistry implements Arenas {
         }
         return worlds.apply(arena.world()).map(world -> new Arena(
                 name,
+                displayName(name),
                 world,
                 new Base(arena.first().orElseThrow(), baseRadius),
                 new Base(arena.second().orElseThrow(), baseRadius)));

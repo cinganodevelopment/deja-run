@@ -38,6 +38,8 @@ class ArenaCommandsTest {
         var messages = TestMessages.create(Map.of(
                 Message.ARENA_LIST_ENTRY, "{arena}{state} <click:/dejarun arena tp {arena}>[Teleport]</click>",
                 Message.ARENA_INCOMPLETE, " (incomplete)",
+                Message.ARENA_DISPLAY_NAME, "{arena} is {display-name}",
+                Message.ARENA_RENAMED, "{arena} is now {display-name}",
                 Message.MENU_ARENA, "{arena}",
                 Message.MENU_ARENA_INCOMPLETE, "{arena} incomplete",
                 Message.MENU_ARENA_BUSY, "{arena} in use"));
@@ -95,7 +97,9 @@ class ArenaCommandsTest {
 
         menus.press("corridor");
 
-        assertEquals(List.of("MENU_ARENA_EDIT", "MENU_ARENA_VISIT", "MENU_ARENA_DELETE"), menus.labels());
+        assertEquals(
+                List.of("MENU_ARENA_EDIT", "MENU_ARENA_VISIT", "MENU_ARENA_RENAME", "MENU_ARENA_DELETE"),
+                menus.labels());
     }
 
     @Test
@@ -107,6 +111,52 @@ class ArenaCommandsTest {
         menus.press("MENU_ARENA_VISIT");
 
         assertEquals(List.of(FIRST), admin.teleports);
+    }
+
+    @Test
+    void renamedArenaKeepsItsNameInTheCommandsAndChangesItInTheMenus() {
+        saveBoth("corridor");
+
+        commands.dispatch(admin, List.of("arena", "rename", "Corridor", "&cRed", "Canyon"));
+        commands.dispatch(admin, List.of("arena"));
+
+        assertEquals(List.of("corridor is now §cRed Canyon"), admin.received);
+        assertEquals("§cRed Canyon", menus.labels().getFirst());
+        assertEquals(List.of("corridor"), arenas.names());
+    }
+
+    @Test
+    void renameButtonTellsTheNamePlayersSee() {
+        saveBoth("corridor");
+        commands.dispatch(admin, List.of("arena"));
+        menus.press("corridor");
+
+        menus.press("MENU_ARENA_RENAME");
+
+        assertEquals(List.of("corridor is corridor"), admin.received);
+    }
+
+    @Test
+    void arenaToRenameIsPickedInAMenuWhenLeftOut() {
+        saveBoth("corridor");
+
+        commands.dispatch(admin, List.of("arena", "rename"));
+        commands.dispatch(console, List.of("arena", "rename"));
+
+        assertEquals("MENU_ARENA_PICK_RENAME", menus.last().title());
+        assertEquals(List.of("ARENA_USAGE"), console.received);
+    }
+
+    @Test
+    void arenaInUseOrUnknownCannotBeRenamed() {
+        saveBoth("corridor");
+        arenas.claim("corridor");
+
+        commands.dispatch(admin, List.of("arena", "rename", "corridor", "Canyon"));
+        commands.dispatch(admin, List.of("arena", "rename", "tunnel", "Canyon"));
+
+        assertEquals(List.of("ARENA_BUSY", "ARENA_UNKNOWN"), admin.received);
+        assertEquals("corridor", arenas.displayName("corridor"));
     }
 
     @Test

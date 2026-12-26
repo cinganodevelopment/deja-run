@@ -182,6 +182,17 @@ class ArenaEditorTest {
     }
 
     @Test
+    void movingTheBasesKeepsTheDisplayName() {
+        arenas.save("corridor", ArenaConfig.empty("world").withBase(Side.FIRST, FIRST).withDisplayName("Canyon"));
+        commands.dispatch(admin, List.of("arena", "edit", "corridor"));
+
+        placeBases();
+        use("save");
+
+        assertEquals("Canyon", arenas.displayName("corridor"));
+    }
+
+    @Test
     void unknownArenaCannotBeEdited() {
         commands.dispatch(admin, List.of("arena", "edit", "corridor"));
 

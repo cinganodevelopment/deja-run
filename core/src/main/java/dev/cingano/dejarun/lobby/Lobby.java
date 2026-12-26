@@ -207,7 +207,7 @@ public final class Lobby implements Feature {
         }
         if (booking.ticksLeft() % TICKS_PER_SECOND == 0) {
             int seconds = booking.ticksLeft() / TICKS_PER_SECOND;
-            events.publish(new StartTicked(booking.rivals(), booking.arena().name(), seconds));
+            events.publish(new StartTicked(booking.rivals(), booking.arena().displayName(), seconds));
         }
         booking.tick();
     }
@@ -231,7 +231,7 @@ public final class Lobby implements Feature {
                 return;
             }
             rivals.both().forEach(line::remove);
-            events.publish(new OpponentFound(rivals, booking.get().arena().name()));
+            events.publish(new OpponentFound(rivals, booking.get().arena().displayName()));
         }
     }
 

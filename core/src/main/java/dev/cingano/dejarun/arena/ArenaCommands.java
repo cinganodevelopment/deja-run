@@ -19,9 +19,9 @@ import java.util.Optional;
 import java.util.function.Function;
 
 /**
- * The commands that look after the arenas already prepared: list them, go to one, delete one. Players see the
- * arenas in a menu, the console in the chat, and a player who leaves out the name of the arena picks it in a
- * menu.
+ * The commands that look after the arenas already prepared: list them, go to one, change the name players see,
+ * delete one. Players see the arenas in a menu, the console in the chat, and a player who leaves out the name of
+ * the arena picks it in a menu.
  */
 public final class ArenaCommands implements Feature {
 
@@ -54,6 +54,7 @@ public final class ArenaCommands implements Feature {
         commands.register("arena", Permission.ADMIN, (sender, args) -> overview(sender));
         commands.register("arena list", Permission.ADMIN, (sender, args) -> list(sender));
         commands.register("arena delete", Permission.ADMIN, this::delete, firstArgument(arenas::names));
+        commands.register("arena rename", Permission.ADMIN, this::rename, firstArgument(arenas::names));
         commands.registerForPlayers("arena tp", Permission.ADMIN, this::visit, firstArgument(arenas::names));
     }
 
@@ -110,6 +111,36 @@ public final class ArenaCommands implements Feature {
             arenas.delete(name);
             messages.send(sender, Message.ARENA_DELETED, Map.of("arena", name));
         }
+    }
+
+    /**
+     * Without the new name it tells the one players see now, with a button to write another.
+     */
+    private void rename(CommandSender sender, List<String> args) {
+        if (args.isEmpty() && sender instanceof Player admin) {
+            menus.pick(admin, Message.MENU_ARENA_PICK_RENAME, "rename");
+            return;
+        }
+        if (args.isEmpty()) {
+            messages.send(sender, Message.ARENA_USAGE);
+            return;
+        }
+        String name = args.getFirst().toLowerCase(Locale.ROOT);
+        Optional<ArenaConfig> arena = arenas.find(name);
+        if (arena.isEmpty()) {
+            messages.send(sender, Message.ARENA_UNKNOWN, Map.of("arena", name));
+        } else if (args.size() == 1) {
+            messages.send(sender, Message.ARENA_DISPLAY_NAME, displayName(name));
+        } else if (arenas.isBusy(name)) {
+            messages.send(sender, Message.ARENA_BUSY, Map.of("arena", name));
+        } else {
+            arenas.save(name, arena.get().withDisplayName(String.join(" ", args.subList(1, args.size()))));
+            messages.send(sender, Message.ARENA_RENAMED, displayName(name));
+        }
+    }
+
+    private Map<String, String> displayName(String arena) {
+        return Map.of("arena", arena, "display-name", arenas.displayName(arena));
     }
 
     private void visit(Player player, List<String> args) {

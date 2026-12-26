@@ -102,7 +102,9 @@ EBLInstanceAPI 0.2.0 and EBLStatsAPI 1.0.0 installed on it.
 5. Build as many corridors as the matches you want to run at once, about 9 by 30 blocks each. Stand in one, run
    `/dejarun arena create <name>`, use the hotbar tools to place base 1 at one end and base 2 at the other, try a test
    run if you like, and save.
-6. Set `max-players` in `server.properties` to two players per arena. With fewer some arenas stay empty, with more
+6. Players see an arena by the name you gave it, until you choose another with `/dejarun arena rename <name> <display
+   name>`. It can have spaces and colors, like `&cRed Canyon`.
+7. Set `max-players` in `server.properties` to two players per arena. With fewer some arenas stay empty, with more
    somebody waits for an arena to be free.
 
 Parties come from Instance Manager, together with the reservation of each player. Where there isn't one everyone
@@ -146,6 +148,7 @@ Admins get paired like everyone else.
 | `/dejarun arena` | The arenas and their state, and a button to make a new one | `dejarun.admin` |
 | `/dejarun arena create [name]` | Sets up a new arena. Without a name it asks for one in chat | `dejarun.admin` |
 | `/dejarun arena edit [name]` | Moves the bases of an arena | `dejarun.admin` |
+| `/dejarun arena rename [name] [display name]` | Changes the name players see. Without the new one it shows the current one | `dejarun.admin` |
 | `/dejarun arena tp [name]` | Takes you to base 1 of an arena | `dejarun.admin` |
 | `/dejarun arena delete [name]` | Deletes an arena, after asking you to confirm | `dejarun.admin` |
 | `/dejarun reload` | Reloads the config files, as long as no match is running and all the results are saved | `dejarun.admin` |
@@ -166,7 +169,7 @@ Everything is in `plugins/DejaRun/`, and each setting has a comment that explain
 | `ghosts.yml` | Outline color of each player's ghosts, glow, names hidden during a match, armor and its color |
 | `effects.yml` | Ghost trail, arena preview, look of the holographic menus, sounds |
 | `lobby.yml` | Where players arrive. Written by the plugin |
-| `arenas/` | One file per arena, with its world and both bases. Written by the plugin |
+| `arenas/` | One file per arena, with its world, both bases and `display-name`, the name players see. Written by the plugin |
 
 This is how `config.yml` starts:
 
@@ -181,6 +184,14 @@ round:
   max-seconds: 30
   # Pause after a point or a draw, before the countdown of the next round.
   pause-seconds: 2
+```
+
+You can also write `display-name` in the file of an arena by hand, between quotes if it starts with a color, and then
+run `/dejarun reload`:
+
+```yaml
+world: world
+display-name: "&cRed Canyon"
 ```
 
 The files are checked when they load, and a bad value gives an error with the file, the key and what was found. If
