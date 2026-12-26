@@ -52,8 +52,11 @@ class HudTest {
         events.publish(new WaitingTicked(alice, Need.PARTY, 0));
         events.publish(new WaitingTicked(alice, Need.OPPONENT, 0));
         events.publish(new WaitingTicked(alice, Need.ARENA, 2));
+        events.publish(new WaitingTicked(alice, Need.SETUP, 2));
 
-        assertEquals(List.of("LOBBY_WAITING_FOR_PARTY", "LOBBY_WAITING", "LOBBY_NO_ARENA"), alice.actionBars);
+        assertEquals(
+                List.of("LOBBY_WAITING_FOR_PARTY", "LOBBY_WAITING", "LOBBY_NO_ARENA", "LOBBY_ARENA_SETUP"),
+                alice.actionBars);
     }
 
     @Test

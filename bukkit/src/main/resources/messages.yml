@@ -142,21 +142,24 @@ arena-editor:
     stopped: "&7Test run stopped."
 
 lobby:
-  # Above the hotbar, while waiting for an opponent, for the rest of the party, for a free arena, and during the
-  # countdown.
+  # Above the hotbar, while waiting for an opponent, for the rest of the party, for a free arena, for someone to
+  # finish setting up an arena, and during the countdown.
   waiting: "&7Waiting for an opponent"
   waiting-for-party: "&7Waiting for the rest of your party"
   no-arena: "&7All the arenas are taken: you'll play as soon as one is free"
+  arena-setup: "&7Someone is setting up an arena: matches start again when they're done"
   starting: "&7The match starts in &f{seconds} s"
   opponent-found:
     title: "&f{player}"
     subtitle: "&7is your opponent, in the arena &f{arena}"
   opponent-left: "&f{player} &7left: you're waiting for another opponent."
   set: "&7Players will arrive here."
+  # For whoever joins a workspace, where no match ever starts.
+  workspace: "&7This server is a workspace: matches don't start here, and you can set up the arenas. <click:/dejarun arena>&b[Arenas]</click>"
   hub:
     soon: "&7You'll be back in the hub in &f{seconds} &7seconds."
     closing: "&7This server is about to close: you're going back to the hub."
-    unreachable: "&cThe hub can't be reached: you'll play another match in the meantime."
+    unreachable: "&cThe hub can't be reached: you're staying here for now."
 
 match:
   started: "&7Match against &f{player} &7in the arena &f{arena}&7. First to &f{points} &7points wins."
@@ -229,6 +232,7 @@ sidebar:
       opponent: "&eWaiting for an opponent"
       party: "&eWaiting for your party"
       arena: "&eWaiting for a free arena"
+      setup: "&eAn arena is being set up"
   starting:
     title: "&f&lDÉJÀ &6&lRUN"
     lines:

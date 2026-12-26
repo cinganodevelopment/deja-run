@@ -29,12 +29,15 @@ import dev.cingano.dejarun.stats.ResultsSaved;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.function.Predicate;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Supplier;
 
 /**
  * Where players arrive and wait. Whoever comes in plays against someone of their party, or else against the first
  * who was already waiting, in a free arena, after a countdown, and once the match is over both go back to the hub.
- * When the instance is draining nobody finds an opponent any more, and those waiting go to the hub.
+ * No match starts while someone is preparing an arena. When the instance is draining nobody finds an opponent any
+ * more, and those waiting go to the hub. In a workspace nobody plays, and whoever comes in is left as they are.
  */
 public final class Lobby implements Feature {
 
@@ -46,7 +49,7 @@ public final class Lobby implements Feature {
     private final Players players;
     private final Instance instance;
     private final LobbySpawn spawn;
-    private final Predicate<Player> preparing;
+    private final Supplier<Set<UUID>> preparing;
     private final LobbySettings settings;
     private final Departures departures;
     private final Bookings bookings;
@@ -55,7 +58,7 @@ public final class Lobby implements Feature {
     private int now;
 
     /**
-     * {@code preparing} tells who is preparing an arena: they don't play until they are done.
+     * {@code preparing} gives the accounts of who is preparing an arena.
      */
     public Lobby(
             GameClock clock,
@@ -65,7 +68,7 @@ public final class Lobby implements Feature {
             Arenas arenas,
             Matches matches,
             LobbySetup setup,
-            Predicate<Player> preparing) {
+            Supplier<Set<UUID>> preparing) {
         this.clock = clock;
         this.events = events;
         this.commands = commands;
@@ -104,12 +107,19 @@ public final class Lobby implements Feature {
     }
 
     private void receive(Player player) {
+        if (instance.isWorkspace()) {
+            messages.send(player, Message.LOBBY_WORKSPACE);
+            return;
+        }
         player.prepareForMatch();
         spawn.receive(player);
         enqueue(player);
     }
 
     private void enqueue(Player player) {
+        if (instance.isWorkspace()) {
+            return;
+        }
         line.addLast(player);
         announceWaiting(player);
     }
@@ -147,6 +157,10 @@ public final class Lobby implements Feature {
     }
 
     private void tick() {
+        boolean paused = isPaused();
+        if (paused) {
+            stopCountdowns();
+        }
         for (Booking booking : bookings.starting()) {
             countDown(booking);
         }
@@ -158,7 +172,7 @@ public final class Lobby implements Feature {
         bookings.releaseOver();
         if (instance.isDraining()) {
             evacuate();
-        } else {
+        } else if (!paused) {
             pair();
         }
         line.tick();
@@ -166,26 +180,34 @@ public final class Lobby implements Feature {
         if (now % TICKS_PER_SECOND == 0) {
             line.players().forEach(this::announceWaiting);
         }
-        int waiting = Math.toIntExact(line.players().stream().filter(preparing.negate()).count());
-        instance.report(bookings.statuses(waiting, instance.isDraining()));
+        instance.report(bookings.statuses(line.players().size(), paused || instance.isDraining()));
+    }
+
+    private boolean isPaused() {
+        return !preparing.get().isEmpty();
+    }
+
+    /**
+     * Sends the players of every countdown back to the front of the line, in the order they came.
+     */
+    private void stopCountdowns() {
+        for (Booking booking : bookings.starting().reversed()) {
+            bookings.cancel(booking.rivals().first());
+            for (Player player : booking.rivals().both().reversed()) {
+                line.addFirst(player);
+                announceWaiting(player);
+            }
+        }
     }
 
     private void countDown(Booking booking) {
-        Rivals rivals = booking.rivals();
-        for (Player player : rivals.both()) {
-            if (preparing.test(player)) {
-                withdraw(player);
-                enqueue(player);
-                return;
-            }
-        }
         if (booking.ticksLeft() == 0) {
             play(booking);
             return;
         }
         if (booking.ticksLeft() % TICKS_PER_SECOND == 0) {
             int seconds = booking.ticksLeft() / TICKS_PER_SECOND;
-            events.publish(new StartTicked(rivals, booking.arena().name(), seconds));
+            events.publish(new StartTicked(booking.rivals(), booking.arena().name(), seconds));
         }
         booking.tick();
     }
@@ -203,7 +225,7 @@ public final class Lobby implements Feature {
      * Gives an arena to every two players ready to play against each other, as long as there are free ones.
      */
     private void pair() {
-        for (Rivals rivals : line.matches(preparing.negate())) {
+        for (Rivals rivals : line.matches()) {
             Optional<Booking> booking = bookings.book(rivals);
             if (booking.isEmpty()) {
                 return;
@@ -238,7 +260,7 @@ public final class Lobby implements Feature {
     }
 
     private void announceWaiting(Player player) {
-        if (preparing.test(player)) {
+        if (preparing.get().contains(player.id())) {
             events.publish(new WaitingOver(player));
         } else {
             events.publish(new WaitingTicked(player, need(player), bookings.playing()));
@@ -246,6 +268,9 @@ public final class Lobby implements Feature {
     }
 
     private Need need(Player player) {
+        if (isPaused()) {
+            return Need.SETUP;
+        }
         if (!bookings.hasRoom()) {
             return Need.ARENA;
         }

@@ -54,6 +54,16 @@ class EblInstanceTest {
     }
 
     @Test
+    void workspaceIsToldApartFromTheServersToPlayOn() {
+        var instance = EblInstance.open(api, LOGGER);
+        assertFalse(instance.isWorkspace());
+
+        api.becomeWorkspace();
+
+        assertTrue(instance.isWorkspace());
+    }
+
+    @Test
     void waitingArenaAcceptsPlayers() {
         var instance = EblInstance.open(api, LOGGER);
 

@@ -58,6 +58,11 @@ public final class EblInstance implements Instance {
     }
 
     @Override
+    public boolean isWorkspace() {
+        return api.instance().identity().kind() == Kind.WORKSPACE;
+    }
+
+    @Override
     public boolean isDraining() {
         return api.instance().draining();
     }
@@ -180,7 +185,7 @@ public final class EblInstance implements Instance {
 
     private void logFailure(UUID match, Throwable failure) {
         // A workspace has no journal, so there it always fails.
-        if (failure != null && api.instance().identity().kind() != Kind.WORKSPACE) {
+        if (failure != null && !isWorkspace()) {
             logger.log(Level.WARNING, "The end of the match " + match + " is not in the journal", failure);
         }
     }

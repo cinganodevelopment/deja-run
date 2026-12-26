@@ -5,6 +5,7 @@ import it.eblcraft.instance.api.GamePhase;
 import it.eblcraft.instance.api.GameStatus;
 import it.eblcraft.instance.api.InstanceApi;
 import it.eblcraft.instance.api.InstanceIdentity;
+import it.eblcraft.instance.api.InstanceIdentity.Kind;
 import it.eblcraft.instance.api.PlayerAdmission;
 import java.util.HashMap;
 import java.util.List;
@@ -21,6 +22,7 @@ import java.util.concurrent.CompletionStage;
  */
 final class FakeInstanceApi implements InstanceApi, InstanceApi.Game, InstanceApi.Instance, InstanceApi.Arenas {
 
+    private static final UUID ID = UUID.fromString("01a2b2fe-93bc-7468-adb7-3beee649cf90");
     private static final Map<GamePhase, Set<GamePhase>> NEXT = Map.of(
             GamePhase.WAITING, Set.of(GamePhase.WAITING, GamePhase.STARTING, GamePhase.INGAME),
             GamePhase.STARTING, Set.of(GamePhase.STARTING, GamePhase.WAITING, GamePhase.INGAME),
@@ -32,6 +34,7 @@ final class FakeInstanceApi implements InstanceApi, InstanceApi.Game, InstanceAp
     private final boolean multiArena;
     private final Map<String, ArenaSnapshot> matches = new TreeMap<>();
     private final Map<UUID, PlayerAdmission> admissions = new HashMap<>();
+    private Kind kind = Kind.GAME;
     private UUID session;
     private int opened;
     private boolean draining;
@@ -40,6 +43,10 @@ final class FakeInstanceApi implements InstanceApi, InstanceApi.Game, InstanceAp
     FakeInstanceApi(int maxPlayers, boolean multiArena) {
         this.maxPlayers = maxPlayers;
         this.multiArena = multiArena;
+    }
+
+    void becomeWorkspace() {
+        kind = Kind.WORKSPACE;
     }
 
     void admit(PlayerAdmission admission) {
@@ -163,7 +170,7 @@ final class FakeInstanceApi implements InstanceApi, InstanceApi.Game, InstanceAp
 
     @Override
     public InstanceIdentity identity() {
-        throw new UnsupportedOperationException();
+        return new InstanceIdentity(ID, "deja-run-1", "deja-run", "1", kind);
     }
 
     @Override

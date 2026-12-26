@@ -63,6 +63,7 @@ public final class Hud implements Feature {
             case OPPONENT -> Message.LOBBY_WAITING;
             case PARTY -> Message.LOBBY_WAITING_FOR_PARTY;
             case ARENA -> Message.LOBBY_NO_ARENA;
+            case SETUP -> Message.LOBBY_ARENA_SETUP;
         };
         messages.actionBar(event.player(), waiting, Map.of());
     }

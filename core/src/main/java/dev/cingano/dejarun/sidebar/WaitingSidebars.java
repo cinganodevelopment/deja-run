@@ -54,6 +54,7 @@ public final class WaitingSidebars implements Feature {
             case OPPONENT -> Message.SIDEBAR_WAITING_FOR_OPPONENT;
             case PARTY -> Message.SIDEBAR_WAITING_FOR_PARTY;
             case ARENA -> Message.SIDEBAR_WAITING_FOR_ARENA;
+            case SETUP -> Message.SIDEBAR_WAITING_FOR_SETUP;
         };
         var values = Map.of(
                 "player", event.player().name(),

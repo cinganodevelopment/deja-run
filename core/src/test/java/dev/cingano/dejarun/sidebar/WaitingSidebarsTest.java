@@ -51,6 +51,9 @@ class WaitingSidebarsTest {
 
         events.publish(new WaitingTicked(alice, Need.ARENA, 4));
         assertEquals("SIDEBAR_WAITING_FOR_ARENA", shown.get(alice).lines.get(1));
+
+        events.publish(new WaitingTicked(alice, Need.SETUP, 4));
+        assertEquals("SIDEBAR_WAITING_FOR_SETUP", shown.get(alice).lines.get(1));
     }
 
     @Test

@@ -102,12 +102,12 @@ final class Bookings {
 
     /**
      * What every open arena is being used for, by name. Whoever is still {@code waiting} has no opponent yet, so
-     * each of them counts for a free arena, starting from the first. When the instance is {@code draining} the
-     * free ones are closed.
+     * each of them counts for a free arena, starting from the first. When no match can start the free ones are
+     * {@code closed}.
      */
-    Map<String, ArenaStatus> statuses(int waiting, boolean draining) {
+    Map<String, ArenaStatus> statuses(int waiting, boolean closed) {
         var statuses = new TreeMap<String, ArenaStatus>();
-        List<String> free = draining ? List.of() : arenas.free();
+        List<String> free = closed ? List.of() : arenas.free();
         for (String arena : free) {
             statuses.put(arena, new ArenaStatus(Stage.WAITING, statuses.size() < waiting ? 1 : 0));
         }

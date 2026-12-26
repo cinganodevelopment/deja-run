@@ -126,7 +126,7 @@ public final class Game {
                 new Hud(events, messages, effects.sounds())));
         features.addAll(sidebars(config, events, messages));
         var lobby = lobbySetup(config);
-        features.add(new Lobby(clock, events, commands, messages, arenas, matches, lobby, editor::isPreparing));
+        features.add(new Lobby(clock, events, commands, messages, arenas, matches, lobby, editor::preparing));
         var ledger = platform.ledger(config.ledger());
         var saver = new ResultSaver(clock, events, ledger);
         features.add(saver);

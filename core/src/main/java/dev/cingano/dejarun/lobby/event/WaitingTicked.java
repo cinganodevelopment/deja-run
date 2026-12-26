@@ -10,11 +10,13 @@ import dev.cingano.dejarun.event.GameEvent;
 public record WaitingTicked(Player player, Need needs, int matches) implements GameEvent {
 
     /**
-     * An {@code OPPONENT}, the rest of the {@code PARTY} the player came with, or a free {@code ARENA}.
+     * An {@code OPPONENT}, the rest of the {@code PARTY} the player came with, a free {@code ARENA}, or the end of
+     * the {@code SETUP} of an arena.
      */
     public enum Need {
         OPPONENT,
         PARTY,
-        ARENA
+        ARENA,
+        SETUP
     }
 }

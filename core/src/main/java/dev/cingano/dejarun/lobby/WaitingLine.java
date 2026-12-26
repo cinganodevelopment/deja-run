@@ -12,7 +12,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.SequencedMap;
 import java.util.UUID;
-import java.util.function.Predicate;
 
 /**
  * The players without an opponent, in the order they get one. Those of the same party play against each other. As
@@ -77,11 +76,11 @@ final class WaitingLine {
     }
 
     /**
-     * The matches that can be made with the players who are {@code ready}. They stay in the line until they are
-     * removed. In each one, and among them, whoever came first is first.
+     * The matches that can be made with the players in the line. They stay there until they are removed. In each
+     * match, and among them, whoever came first is first.
      */
-    List<Rivals> matches(Predicate<Player> ready) {
-        List<Player> players = line.values().stream().filter(ready).toList();
+    List<Rivals> matches() {
+        List<Player> players = players();
         var matches = new ArrayList<Rivals>();
         var others = new ArrayList<Player>();
         for (Player player : players) {

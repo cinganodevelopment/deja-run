@@ -105,14 +105,20 @@ EBLInstanceAPI 0.2.0 and EBLStatsAPI 1.0.0 installed on it.
 6. Set `max-players` in `server.properties` to two players per arena. With fewer some arenas stay empty, with more
    somebody waits for an arena to be free.
 
-Parties come from Instance Manager, together with the reservation of each player. Where there isn't one, like in a
-workspace, everyone counts as having come alone.
+Parties come from Instance Manager, together with the reservation of each player. Where there isn't one everyone
+counts as having come alone.
 
-Every instance needs the same worlds and the same `plugins/DejaRun/`.
+Every instance needs the same worlds and the same `plugins/DejaRun/`. Prepare them in a workspace, a server with
+`kind: WORKSPACE` in the `config.yml` of EBLInstanceAPI: matches never start there, and whoever joins keeps their
+inventory and game mode and stays where they are. To play a match before going live use a staging instance or, on a
+server of your own that nobody else can reach, `kind: GAME` with `local-development-only: true`.
+
+On any other server no match starts while someone is setting up an arena. Countdowns stop and players wait for the
+setup to end, while the matches already started go on.
 
 Stats need nothing else on the instances opened by Instance Manager, which configures EBLStatsAPI by itself. They're
-only saved where EBLStatsAPI has the role `MINIGAME`: on a staging server or a workspace you can play, but the results
-don't count, and the console says so when the server starts.
+only saved where EBLStatsAPI has the role `MINIGAME`: on a staging server you can play, but the results don't count,
+and the console says so when the server starts.
 
 The game has three stats: `games_played`, `wins` and `points`. Wherever EBLStatsAPI and PlaceholderAPI are installed
 you can show them with a placeholder, like `%eblstats_<game>_wins_top_1_name%` for the first of the leaderboard.
@@ -122,8 +128,8 @@ When a match ends its arena stays closed until the database has the results, so 
 still to save. If the database doesn't answer the plugin keeps trying, and writes in the console which match it's
 waiting for.
 
-Joining the server empties the inventory and puts players in adventure mode, admins included. Admins get paired like
-everyone else, except while they're setting up an arena.
+Outside a workspace, joining the server empties the inventory and puts players in adventure mode, admins included.
+Admins get paired like everyone else.
 
 <p align="center">
   <img src="docs/images/commands.png" alt="Commands and permissions" width="100%">

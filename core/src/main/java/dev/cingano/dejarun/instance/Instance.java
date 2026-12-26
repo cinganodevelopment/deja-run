@@ -11,6 +11,11 @@ import java.util.UUID;
 public interface Instance {
 
     /**
+     * Whether the instance is where the worlds and the arenas are made, to be copied to those where people play.
+     */
+    boolean isWorkspace();
+
+    /**
      * Whether the manager is emptying the instance to close it: nobody else comes in and no new match starts,
      * while those already started go on to their end.
      */

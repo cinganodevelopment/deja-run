@@ -33,7 +33,7 @@ class WaitingLineTest {
         arrive(alice, bob, carol);
         line.addFirst(dave);
 
-        assertEquals(List.of(new Rivals(dave, alice), new Rivals(bob, carol)), matches());
+        assertEquals(List.of(new Rivals(dave, alice), new Rivals(bob, carol)), line.matches());
     }
 
     @Test
@@ -41,7 +41,7 @@ class WaitingLineTest {
         party(bob, dave);
         arrive(alice, bob, carol, dave);
 
-        assertEquals(List.of(new Rivals(alice, carol), new Rivals(bob, dave)), matches());
+        assertEquals(List.of(new Rivals(alice, carol), new Rivals(bob, dave)), line.matches());
     }
 
     @Test
@@ -49,7 +49,7 @@ class WaitingLineTest {
         party(alice, bob, carol, dave);
         arrive(alice, bob, carol, dave);
 
-        assertEquals(List.of(new Rivals(alice, bob), new Rivals(carol, dave)), matches());
+        assertEquals(List.of(new Rivals(alice, bob), new Rivals(carol, dave)), line.matches());
     }
 
     @Test
@@ -57,7 +57,7 @@ class WaitingLineTest {
         party(alice, bob, carol);
         arrive(alice, bob, carol, dave);
 
-        assertEquals(List.of(new Rivals(alice, bob), new Rivals(carol, dave)), matches());
+        assertEquals(List.of(new Rivals(alice, bob), new Rivals(carol, dave)), line.matches());
     }
 
     @Test
@@ -65,13 +65,13 @@ class WaitingLineTest {
         var erin = new FakePlayer("Erin");
         party(alice, bob, carol, erin);
         arrive(alice, bob, carol, dave);
-        assertEquals(List.of(new Rivals(alice, bob)), matches());
+        assertEquals(List.of(new Rivals(alice, bob)), line.matches());
         line.remove(alice);
         line.remove(bob);
 
         arrive(erin);
 
-        assertEquals(List.of(new Rivals(carol, erin)), matches());
+        assertEquals(List.of(new Rivals(carol, erin)), line.matches());
     }
 
     @Test
@@ -97,15 +97,17 @@ class WaitingLineTest {
         line.forget(bob);
 
         assertTrue(line.isWaitingForParty(alice));
-        assertEquals(List.of(), matches());
+        assertEquals(List.of(), line.matches());
     }
 
     @Test
-    void nobodyWaitsForAFriendWhoIsHereButNotReady() {
+    void nobodyWaitsForAFriendWhoIsHereButPlaying() {
         party(alice, bob);
         arrive(alice, bob, carol);
 
-        assertEquals(List.of(new Rivals(alice, carol)), line.matches(player -> !player.equals(bob)));
+        line.remove(bob);
+
+        assertEquals(List.of(new Rivals(alice, carol)), line.matches());
     }
 
     @Test
@@ -114,7 +116,7 @@ class WaitingLineTest {
         parties.put(bob.id(), Set.of(bob.id()));
         arrive(alice, carol, bob);
 
-        assertEquals(List.of(new Rivals(alice, carol)), matches());
+        assertEquals(List.of(new Rivals(alice, carol)), line.matches());
     }
 
     private void arrive(FakePlayer... players) {
@@ -134,11 +136,12 @@ class WaitingLineTest {
         }
     }
 
-    private List<Rivals> matches() {
-        return line.matches(player -> true);
-    }
-
     private final class PartiesOnly implements Instance {
+
+        @Override
+        public boolean isWorkspace() {
+            return false;
+        }
 
         @Override
         public Set<UUID> party(UUID player) {

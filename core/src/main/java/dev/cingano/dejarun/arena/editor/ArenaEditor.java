@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -89,8 +90,11 @@ public final class ArenaEditor implements Feature {
         }
     }
 
-    public boolean isPreparing(Player player) {
-        return sessions.containsKey(player.id());
+    /**
+     * The accounts of who is preparing an arena at the moment.
+     */
+    public Set<UUID> preparing() {
+        return Set.copyOf(sessions.keySet());
     }
 
     private void create(Player admin, List<String> args) {

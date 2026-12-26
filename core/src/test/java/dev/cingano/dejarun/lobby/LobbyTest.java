@@ -1,6 +1,7 @@
 package dev.cingano.dejarun.lobby;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.cingano.dejarun.api.arena.Side;
@@ -55,7 +56,7 @@ class LobbyTest {
     private final FakeInstance instance = new FakeInstance();
     private final FakeDataFiles files = new FakeDataFiles();
     private final FakePlayers players = new FakePlayers();
-    private final List<Player> preparing = new ArrayList<>();
+    private final Set<UUID> preparing = new HashSet<>();
     private final List<Player> sentToHub = new ArrayList<>();
     private final List<WaitingTicked> waiting = new ArrayList<>();
     private final List<StartTicked> starting = new ArrayList<>();
@@ -216,13 +217,16 @@ class LobbyTest {
     }
 
     @Test
-    void whoPreparesAnArenaDoesNotPlay() {
-        preparing.add(alice);
+    void nobodyPlaysWhileSomeoneIsPreparingAnArena() {
+        preparing.add(alice.id());
         join(alice);
         join(bob);
+        join(carol);
 
         tick(COUNTDOWN + 2);
         assertEquals(List.of(), found);
+        assertEquals(List.of(alice), doneWaiting.stream().distinct().toList());
+        assertEquals(new WaitingTicked(carol, Need.SETUP, 0), waiting.getLast());
         preparing.clear();
         tick(1);
 
@@ -230,16 +234,72 @@ class LobbyTest {
     }
 
     @Test
-    void preparingAnArenaDuringTheCountdownStopsIt() {
+    void preparingAnArenaStopsEveryCountdownAndKeepsTheOrder() {
         join(alice);
         join(bob);
+        join(carol);
+        join(dave);
         tick(5);
 
-        preparing.add(alice);
+        preparing.add(dave.id());
         tick(COUNTDOWN);
-
         assertEquals(Map.of(), matches.playing);
         assertEquals(List.of("north", "south"), arenas.free());
+        found.clear();
+        preparing.clear();
+        tick(1);
+
+        assertEquals(
+                List.of(new Rivals(alice, bob), new Rivals(carol, dave)),
+                found.stream().map(OpponentFound::rivals).toList());
+    }
+
+    @Test
+    void preparingAnArenaLeavesTheMatchesAlreadyStartedAlone() {
+        startMatch(alice, bob);
+        join(carol);
+
+        preparing.add(carol.id());
+        tick(1);
+
+        assertEquals(Map.of("north", new Rivals(alice, bob)), matches.playing);
+        assertEquals(Map.of("north", new ArenaStatus(Stage.PLAYING, 2)), instance.arenas);
+    }
+
+    @Test
+    void nobodyPlaysInAWorkspace() {
+        instance.workspace = true;
+        join(alice);
+        join(bob);
+
+        tick(COUNTDOWN + 2);
+
+        assertEquals(List.of(), found);
+        assertEquals(List.of(), waiting);
+        assertEquals(List.of("LOBBY_WORKSPACE"), alice.received);
+    }
+
+    @Test
+    void whoJoinsAWorkspaceIsLeftAsTheyAre() {
+        instance.workspace = true;
+
+        join(alice);
+
+        assertFalse(alice.prepared);
+        assertEquals(List.of(), alice.teleports);
+    }
+
+    @Test
+    void whoCannotLeaveAWorkspaceDoesNotWaitForAMatch() {
+        instance.workspace = true;
+        join(alice);
+
+        commands.dispatch(alice, List.of("leave"));
+        tick(HUB_TIMEOUT + 2);
+
+        assertEquals(List.of(alice), sentToHub);
+        assertEquals("HUB_UNREACHABLE", alice.received.getLast());
+        assertEquals(List.of(), waiting);
     }
 
     @Test
@@ -417,7 +477,7 @@ class LobbyTest {
                 LobbySpawn.load(files, name -> Optional.of(FakePlayer.WORLD)),
                 sentToHub::add,
                 new LobbySettings(COUNTDOWN, PARTY_WAIT, "hub", HUB_DELAY, HUB_TIMEOUT));
-        new Lobby(clock, events, commands, TestMessages.create(), arenas, matches, setup, preparing::contains).start();
+        new Lobby(clock, events, commands, TestMessages.create(), arenas, matches, setup, () -> preparing).start();
     }
 
     private void join(FakePlayer player) {
@@ -447,8 +507,14 @@ class LobbyTest {
     private static final class FakeInstance implements Instance {
 
         private final Set<UUID> party = new HashSet<>();
+        private boolean workspace;
         private boolean draining;
         private Map<String, ArenaStatus> arenas = Map.of();
+
+        @Override
+        public boolean isWorkspace() {
+            return workspace;
+        }
 
         @Override
         public boolean isDraining() {

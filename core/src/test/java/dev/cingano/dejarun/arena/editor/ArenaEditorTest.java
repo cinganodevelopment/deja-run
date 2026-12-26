@@ -26,6 +26,7 @@ import dev.cingano.dejarun.match.event.Rivals;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -78,7 +79,7 @@ class ArenaEditorTest {
         menus.press("corridor");
 
         assertEquals("MENU_ARENA_PICK_EDIT", menus.last().title());
-        assertTrue(editor.isPreparing(admin));
+        assertEquals(Set.of(admin.id()), editor.preparing());
     }
 
     @Test
@@ -95,7 +96,7 @@ class ArenaEditorTest {
 
         events.publish(new ChatTyped(admin, " Corridor "));
 
-        assertTrue(editor.isPreparing(admin));
+        assertEquals(Set.of(admin.id()), editor.preparing());
         assertTrue(arenas.isBusy("corridor"));
         assertFalse(fixture.chat.captured.contains(admin.id()));
     }
@@ -106,7 +107,7 @@ class ArenaEditorTest {
 
         events.publish(new ChatTyped(admin, "Cancel"));
 
-        assertFalse(editor.isPreparing(admin));
+        assertEquals(Set.of(), editor.preparing());
         assertEquals("EDITOR_NAME_CANCELLED", admin.received.getLast());
         assertFalse(fixture.chat.captured.contains(admin.id()));
     }
@@ -120,7 +121,7 @@ class ArenaEditorTest {
         }
         events.publish(new ChatTyped(admin, "corridor"));
 
-        assertFalse(editor.isPreparing(admin));
+        assertEquals(Set.of(), editor.preparing());
         assertEquals("EDITOR_NAME_EXPIRED", admin.received.getLast());
         assertFalse(fixture.chat.captured.contains(admin.id()));
     }
@@ -129,7 +130,7 @@ class ArenaEditorTest {
     void chatOfAnAdministratorNotAskedIsLeftAlone() {
         events.publish(new ChatTyped(admin, "corridor"));
 
-        assertFalse(editor.isPreparing(admin));
+        assertEquals(Set.of(), editor.preparing());
         assertTrue(admin.received.isEmpty());
     }
 
@@ -145,12 +146,12 @@ class ArenaEditorTest {
     @Test
     void administratorIsPreparingUntilTheArenaIsSaved() {
         commands.dispatch(admin, List.of("arena", "create", "corridor"));
-        assertTrue(editor.isPreparing(admin));
+        assertEquals(Set.of(admin.id()), editor.preparing());
         placeBases();
 
         use("save");
 
-        assertFalse(editor.isPreparing(admin));
+        assertEquals(Set.of(), editor.preparing());
     }
 
     @Test
