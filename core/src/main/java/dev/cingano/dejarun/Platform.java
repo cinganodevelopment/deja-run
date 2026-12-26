@@ -7,8 +7,10 @@ import dev.cingano.dejarun.api.platform.Player;
 import dev.cingano.dejarun.api.platform.World;
 import dev.cingano.dejarun.api.sidebar.SidebarRenderer;
 import dev.cingano.dejarun.config.EffectsConfig.MenuLook;
+import dev.cingano.dejarun.config.GameConfig.LedgerSettings;
 import dev.cingano.dejarun.config.GhostsConfig;
 import dev.cingano.dejarun.instance.Instance;
+import dev.cingano.dejarun.stats.Ledger;
 import java.util.Map;
 import java.util.Optional;
 
@@ -54,6 +56,11 @@ public interface Platform extends Players {
      * This server as one of the instances of the network.
      */
     Instance instance();
+
+    /**
+     * The results of the players, kept as {@code settings} says.
+     */
+    Ledger ledger(LedgerSettings settings);
 
     /**
      * Asks the proxy to move {@code player} to its server called {@code server}. The player leaves a moment

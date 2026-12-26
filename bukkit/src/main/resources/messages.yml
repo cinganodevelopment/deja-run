@@ -46,7 +46,7 @@ button:
 
 reload:
   done: "&7Config files reloaded."
-  busy: "&cThere are matches in progress: try again when they're over."
+  busy: "&cThere are matches in progress, or results still to be saved: try again when they're done."
   failed: "&cFiles not reloaded, the game stays as it was. Error: &f{error}"
 
 arena:
@@ -296,9 +296,10 @@ stats:
   usage: "&7Usage: <suggest:/dejarun stats >&f/dejarun stats <player></suggest>"
   player: "&f{player}&7: played &f{played}&7, won &f{won}&7, points &f{points}"
   none: "&f{player} &7hasn't played yet."
+  offline: "&f{player} &cisn't here: only the stats of players on this server can be seen."
   leaderboard:
     header: "&6Déjà Run leaderboard"
-    line: "&7{rank}. &f{player} &7won &f{won} &7of &f{played}&7, points &f{points}"
+    line: "&7{rank}. &f{player} &7won &f{won}"
     empty: "&7No matches played yet."
 
 # Holographic menus, which appear in front of whoever opens them. Each button has a label under its item: a label
@@ -346,13 +347,13 @@ menu:
     points:
       - "&7Points"
       - "&6{points}"
-  # /dejarun top, with the same words as stats and {rank} for the position. A head opens the stats of its
-  # player.
+  # /dejarun top: {rank} is the position, {player} the player and {won} their matches won. The head of a player
+  # on this server opens their stats.
   leaderboard:
     title: "&6Leaderboard"
     entry:
       - "&e{rank}. &f{player}"
-      - "&7{won} won, {points} points"
+      - "&7{won} won"
   # /dejarun arena and its commands without the name of the arena. {arena} is the name of an arena.
   arenas:
     title: "&bArenas"

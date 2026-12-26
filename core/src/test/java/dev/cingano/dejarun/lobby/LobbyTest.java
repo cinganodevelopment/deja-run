@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import dev.cingano.dejarun.Players;
 import dev.cingano.dejarun.api.arena.Side;
 import dev.cingano.dejarun.api.platform.Player;
 import dev.cingano.dejarun.api.platform.Position;
@@ -20,6 +19,7 @@ import dev.cingano.dejarun.event.PlayerLeft;
 import dev.cingano.dejarun.fake.FakeDataFiles;
 import dev.cingano.dejarun.fake.FakeMatches;
 import dev.cingano.dejarun.fake.FakePlayer;
+import dev.cingano.dejarun.fake.FakePlayers;
 import dev.cingano.dejarun.fake.TestMessages;
 import dev.cingano.dejarun.instance.ArenaStatus;
 import dev.cingano.dejarun.instance.ArenaStatus.Stage;
@@ -29,6 +29,7 @@ import dev.cingano.dejarun.lobby.event.StartTicked;
 import dev.cingano.dejarun.lobby.event.WaitingOver;
 import dev.cingano.dejarun.lobby.event.WaitingTicked;
 import dev.cingano.dejarun.match.event.Rivals;
+import dev.cingano.dejarun.stats.ResultsSaved;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -49,7 +50,7 @@ class LobbyTest {
     private final FakeMatches matches = new FakeMatches(events);
     private final FakeInstance instance = new FakeInstance();
     private final FakeDataFiles files = new FakeDataFiles();
-    private final List<Player> online = new ArrayList<>();
+    private final FakePlayers players = new FakePlayers();
     private final List<Player> preparing = new ArrayList<>();
     private final List<Player> sentToHub = new ArrayList<>();
     private final List<WaitingTicked> waiting = new ArrayList<>();
@@ -148,6 +149,7 @@ class LobbyTest {
         assertEquals(2, matches.playing.size());
 
         matches.win(alice, bob);
+        events.publish(new ResultsSaved("north"));
         quit(alice);
         quit(bob);
         tick(COUNTDOWN + 2);
@@ -214,12 +216,30 @@ class LobbyTest {
     void arenaIsFreeAgainWhenBothPlayersHaveLeft() {
         startMatch(alice, bob);
         matches.win(alice, bob);
+        events.publish(new ResultsSaved("north"));
         tick(HUB_DELAY + 1);
 
         quit(alice);
         tick(1);
         assertEquals(List.of("south"), arenas.free());
         quit(bob);
+        tick(1);
+
+        assertEquals(List.of("north", "south"), arenas.free());
+    }
+
+    @Test
+    void arenaStaysTakenUntilTheResultsAreSaved() {
+        startMatch(alice, bob);
+        matches.win(alice, bob);
+        quit(alice);
+        quit(bob);
+
+        events.publish(new ResultsSaved("south"));
+        tick(1);
+        assertEquals(List.of("south"), arenas.free());
+        assertEquals(new ArenaStatus(Stage.ENDING, 0), instance.arenas.get("north"));
+        events.publish(new ResultsSaved("north"));
         tick(1);
 
         assertEquals(List.of("north", "south"), arenas.free());
@@ -336,8 +356,8 @@ class LobbyTest {
 
     @Test
     void whoIsAlreadyOnlineWhenTheLobbyOpensWaitsWhereTheyAre() {
-        online.add(alice);
-        online.add(bob);
+        players.online.add(alice);
+        players.online.add(bob);
 
         start();
         tick(1);
@@ -349,7 +369,7 @@ class LobbyTest {
     private void start() {
         arenas = ArenaRegistry.load(files, 2, name -> Optional.of(FakePlayer.WORLD));
         var setup = new LobbySetup(
-                new Online(),
+                players,
                 instance,
                 LobbySpawn.load(files, name -> Optional.of(FakePlayer.WORLD)),
                 sentToHub::add,
@@ -394,19 +414,6 @@ class LobbyTest {
         @Override
         public void report(Map<String, ArenaStatus> reported) {
             arenas = reported;
-        }
-    }
-
-    private final class Online implements Players {
-
-        @Override
-        public Optional<Player> player(String name) {
-            return online.stream().filter(player -> player.name().equals(name)).findFirst();
-        }
-
-        @Override
-        public List<String> playerNames() {
-            return online.stream().map(Player::name).toList();
         }
     }
 }

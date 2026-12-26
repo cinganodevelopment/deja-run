@@ -24,6 +24,7 @@ import dev.cingano.dejarun.lobby.event.WaitingTicked;
 import dev.cingano.dejarun.match.event.MatchEnded;
 import dev.cingano.dejarun.match.event.Rivals;
 import dev.cingano.dejarun.message.Messages;
+import dev.cingano.dejarun.stats.ResultsSaved;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -88,6 +89,7 @@ public final class Lobby implements Feature {
         events.subscribe(PlayerJoined.class, event -> receive(event.player()));
         events.subscribe(PlayerLeft.class, event -> forget(event.player()));
         events.subscribe(MatchEnded.class, this::matchEnded);
+        events.subscribe(ResultsSaved.class, event -> bookings.resultsSaved(event.arena()));
         ticking = clock.onTick(this::tick);
         for (String name : players.playerNames()) {
             players.player(name).ifPresent(this::enqueue);
@@ -153,7 +155,7 @@ public final class Lobby implements Feature {
             messages.send(player, Message.HUB_UNREACHABLE);
             enqueue(player);
         }
-        bookings.releaseEmpty();
+        bookings.releaseOver();
         if (instance.isDraining()) {
             evacuate();
         } else {

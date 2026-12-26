@@ -101,7 +101,7 @@ class MatchSidebarsTest {
 
     @Test
     void sidebarsGoAwayWhenTheMatchEnds() {
-        events.publish(new MatchEnded(bob, alice, 5, 3, false));
+        events.publish(new MatchEnded("tunnel", bob, alice, 5, 3, false));
 
         assertTrue(shown.get(alice).removed);
         assertTrue(shown.get(bob).removed);

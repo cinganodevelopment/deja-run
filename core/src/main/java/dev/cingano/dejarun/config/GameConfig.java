@@ -11,8 +11,9 @@ import java.util.Map;
 import java.util.function.Predicate;
 
 /**
- * The rules and times of a match, how players wait for it and where they go afterwards, whether they see a
- * sidebar, how arenas are prepared and how menus are laid out, from {@code config.yml}. Times are in ticks.
+ * The rules and times of a match, how players wait for it and where they go afterwards, how its results are
+ * kept, whether players see a sidebar, how arenas are prepared and how menus are laid out, from
+ * {@code config.yml}. Times are in ticks.
  */
 public record GameConfig(
         int pointsToWin,
@@ -23,6 +24,7 @@ public record GameConfig(
         DyeColor secondFlag,
         LobbySettings lobby,
         int leaderboardSize,
+        LedgerSettings ledger,
         boolean sidebar,
         EditorSettings editor,
         MenuSettings menu) {
@@ -50,6 +52,7 @@ public record GameConfig(
                 section.constant("flags.second", DyeColor.values(), DYE_COLOR),
                 lobby(section),
                 section.wholeNumber("leaderboard-size", 1),
+                ledger(section, isItem),
                 section.flag("sidebar"),
                 new EditorSettings(
                         tools(section, isItem),
@@ -80,6 +83,17 @@ public record GameConfig(
                 hub,
                 section.wholeNumber("lobby.hub.delay-seconds", 0) * TICKS_PER_SECOND,
                 section.wholeNumber("lobby.hub.timeout-seconds", 1) * TICKS_PER_SECOND);
+    }
+
+    private static LedgerSettings ledger(ConfigSection section, Predicate<String> isItem) {
+        return new LedgerSettings(
+                section.text("stats.name"),
+                section.text("stats.description"),
+                item(section, "stats.icon", isItem),
+                section.text("stats.played"),
+                section.text("stats.won"),
+                section.text("stats.points"),
+                section.wholeNumber("stats.retry-seconds", 1) * TICKS_PER_SECOND);
     }
 
     private static Map<EditorTool, ToolItem> tools(ConfigSection section, Predicate<String> isItem) {
@@ -130,6 +144,20 @@ public record GameConfig(
      * them.
      */
     public record LobbySettings(int countdownTicks, String hub, int hubDelayTicks, int hubTimeoutTicks) {
+    }
+
+    /**
+     * What the game and its statistics are called where the results are kept, the item shown for the game, and how
+     * often to try again when the results cannot be saved.
+     */
+    public record LedgerSettings(
+            String name,
+            String description,
+            String icon,
+            String played,
+            String won,
+            String points,
+            int retryTicks) {
     }
 
     /**

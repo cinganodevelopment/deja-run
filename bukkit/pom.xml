@@ -26,6 +26,10 @@
             <groupId>it.eblcraft.eblinstance</groupId>
             <artifactId>api</artifactId>
         </dependency>
+        <dependency>
+            <groupId>it.eblcraft</groupId>
+            <artifactId>EBLStatsAPI</artifactId>
+        </dependency>
     </dependencies>
 
     <build>

@@ -39,8 +39,22 @@ lobby:
     # How long the proxy has to move a player. After that they wait for another match.
     timeout-seconds: 10
 
-# How many players /dejarun top shows.
+# How many players /dejarun top shows. EBLStatsAPI has only as many as cache.top-limit in its config.yml.
 leaderboard-size: 10
+
+# Results of the matches, which EBLStatsAPI keeps for the whole network.
+stats:
+  # How the game appears in /eblstats. The icon is a Minecraft item.
+  name: Déjà Run
+  description: Steal the flag and mind the ghosts of every run your opponent has made.
+  icon: LIGHT_BLUE_BANNER
+  # Names of the stats. In the placeholders of EBLStatsAPI they are games_played, wins and points.
+  played: Matches played
+  won: Matches won
+  points: Points scored
+  # How long to wait before trying again when the results of a match can't be saved. Until they are, nobody else
+  # plays in its arena.
+  retry-seconds: 10
 
 # Box on the right of the screen, in the lobby and during the match, which each player sees for themselves. The
 # texts are in messages.yml, under sidebar. With false it doesn't show.

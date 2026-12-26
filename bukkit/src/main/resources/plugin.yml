@@ -2,7 +2,7 @@ name: DejaRun
 version: ${project.version}
 main: dev.cingano.dejarun.DejaRun
 api-version: '26.3'
-depend: [EBLInstanceAPI]
+depend: [EBLInstanceAPI, EBLStatsAPI]
 commands:
   dejarun:
     description: Déjà Run

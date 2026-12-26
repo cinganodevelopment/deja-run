@@ -12,6 +12,7 @@ import it.eblcraft.instance.api.GamePhase;
 import it.eblcraft.instance.api.GameStatus;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.logging.Logger;
 import org.junit.jupiter.api.Test;
@@ -78,6 +79,19 @@ class EblInstanceTest {
         instance.report(Map.of("north", FREE));
         assertEquals(GamePhase.WAITING, status("north").phase());
         assertNotEquals(match, arena("north").matchId());
+    }
+
+    @Test
+    void matchHasAnIdOnlyWhileItIsPlayed() {
+        var instance = EblInstance.open(api, LOGGER);
+        instance.report(Map.of("north", COUNTDOWN, "south", FREE));
+        assertEquals(Optional.empty(), instance.match("north"));
+
+        reportUntilStill(instance, Map.of("north", MATCH, "south", FREE));
+
+        assertEquals(Optional.of(arena("north").matchId()), instance.match("north"));
+        assertEquals(Optional.empty(), instance.match("south"));
+        assertEquals(Optional.empty(), instance.match("west"));
     }
 
     @Test

@@ -8,6 +8,7 @@ import dev.cingano.dejarun.api.menu.Icon;
 import dev.cingano.dejarun.api.platform.DyeColor;
 import dev.cingano.dejarun.config.GameConfig.ContactBox;
 import dev.cingano.dejarun.config.GameConfig.EditorSettings;
+import dev.cingano.dejarun.config.GameConfig.LedgerSettings;
 import dev.cingano.dejarun.config.GameConfig.LobbySettings;
 import dev.cingano.dejarun.config.GameConfig.MenuSettings;
 import dev.cingano.dejarun.config.GameConfig.Range;
@@ -38,6 +39,7 @@ class GameConfigTest {
                 DyeColor.ORANGE,
                 new LobbySettings(200, "hub", 100, 60),
                 10,
+                new LedgerSettings("Déjà Run", "Steal the flag", "CLOCK", "Played", "Won", "Points", 200),
                 true,
                 new EditorSettings(
                         Map.of(
@@ -62,6 +64,18 @@ class GameConfigTest {
 
         assertEquals(
                 "config.yml: lobby.hub.server must be the name of a server of the proxy, found  ",
+                error.getMessage());
+    }
+
+    @Test
+    void iconOfTheGameMustBeAnItem() {
+        var values = game();
+        values.put("stats.icon", "FLAG");
+
+        var error = assertThrows(InvalidConfigException.class, () -> GameConfig.from(values, ITEMS));
+
+        assertEquals(
+                "config.yml: stats.icon must be a Minecraft item such as CLOCK, found FLAG",
                 error.getMessage());
     }
 
@@ -181,6 +195,7 @@ class GameConfigTest {
     private static Map<String, Object> game() {
         var values = new HashMap<>(rules());
         values.putAll(lobby());
+        values.putAll(stats());
         values.putAll(menu());
         return values;
     }
@@ -221,6 +236,17 @@ class GameConfigTest {
                 "lobby.hub.server", "hub",
                 "lobby.hub.delay-seconds", 5,
                 "lobby.hub.timeout-seconds", 3);
+    }
+
+    private static Map<String, Object> stats() {
+        return Map.of(
+                "stats.name", "Déjà Run",
+                "stats.description", "Steal the flag",
+                "stats.icon", "CLOCK",
+                "stats.played", "Played",
+                "stats.won", "Won",
+                "stats.points", "Points",
+                "stats.retry-seconds", 10);
     }
 
     private static Map<String, Object> menu() {

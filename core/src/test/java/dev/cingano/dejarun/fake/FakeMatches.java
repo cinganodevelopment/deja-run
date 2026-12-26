@@ -8,6 +8,7 @@ import dev.cingano.dejarun.match.event.MatchEnded;
 import dev.cingano.dejarun.match.event.Rivals;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Matches that never move on by themselves: they end when a test says who won, or when a player leaves.
@@ -28,7 +29,7 @@ public final class FakeMatches implements Matches {
 
     @Override
     public boolean isPlaying(Player player) {
-        return playing.values().stream().anyMatch(rivals -> rivals.both().contains(player));
+        return arena(player).isPresent();
     }
 
     @Override
@@ -46,7 +47,12 @@ public final class FakeMatches implements Matches {
     }
 
     private void end(Player winner, Player loser, boolean forfeit) {
-        playing.values().removeIf(rivals -> rivals.both().contains(winner));
-        events.publish(new MatchEnded(winner, loser, 2, 0, forfeit));
+        String arena = arena(winner).orElseThrow();
+        playing.remove(arena);
+        events.publish(new MatchEnded(arena, winner, loser, 2, 0, forfeit));
+    }
+
+    private Optional<String> arena(Player player) {
+        return playing.keySet().stream().filter(arena -> playing.get(arena).both().contains(player)).findFirst();
     }
 }

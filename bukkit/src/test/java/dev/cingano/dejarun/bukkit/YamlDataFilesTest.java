@@ -34,17 +34,17 @@ class YamlDataFilesTest {
     void missingFileHasNoValues() {
         var files = new YamlDataFiles(folder.toFile());
 
-        assertEquals(Map.of(), files.load("stats.yml"));
+        assertEquals(Map.of(), files.load("lobby.yml"));
     }
 
     @Test
     void brokenFileNamesItself() throws IOException {
-        Files.writeString(folder.resolve("stats.yml"), "players: [");
+        Files.writeString(folder.resolve("lobby.yml"), "spawn: [");
         var files = new YamlDataFiles(folder.toFile());
 
-        var error = assertThrows(InvalidConfigException.class, () -> files.load("stats.yml"));
+        var error = assertThrows(InvalidConfigException.class, () -> files.load("lobby.yml"));
 
-        assertTrue(error.getMessage().startsWith("stats.yml"));
+        assertTrue(error.getMessage().startsWith("lobby.yml"));
     }
 
     @Test

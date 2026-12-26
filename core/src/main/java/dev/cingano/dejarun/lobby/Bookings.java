@@ -13,7 +13,8 @@ import java.util.TreeMap;
 
 /**
  * The arenas taken by the players of the lobby. An arena stays taken after its match until both players have
- * left, so that whoever manages the instance never finds two matches in the same arena.
+ * left and its results are saved, so that whoever manages the instance never finds two matches in the same arena
+ * and never closes one whose results could still be lost.
  */
 final class Bookings {
 
@@ -66,9 +67,17 @@ final class Bookings {
         }
     }
 
-    void releaseEmpty() {
+    void resultsSaved(String arena) {
+        for (Booking booking : bookings) {
+            if (booking.arena().name().equals(arena)) {
+                booking.resultsSaved();
+            }
+        }
+    }
+
+    void releaseOver() {
         for (Booking booking : List.copyOf(bookings)) {
-            if (booking.isEmpty()) {
+            if (booking.isOver()) {
                 bookings.remove(booking);
                 arenas.release(booking.arena());
             }

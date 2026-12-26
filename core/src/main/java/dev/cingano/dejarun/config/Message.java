@@ -129,6 +129,7 @@ public enum Message {
     STATS_USAGE("stats.usage"),
     STATS_PLAYER("stats.player"),
     STATS_NONE("stats.none"),
+    STATS_OFFLINE("stats.offline"),
     LEADERBOARD_HEADER("stats.leaderboard.header"),
     LEADERBOARD_LINE("stats.leaderboard.line"),
     LEADERBOARD_EMPTY("stats.leaderboard.empty"),

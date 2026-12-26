@@ -10,7 +10,8 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * An arena taken by two players, from the countdown in the lobby until both have left after the match.
+ * An arena taken by two players, from the countdown in the lobby until both have left after the match and its
+ * results are saved.
  */
 final class Booking {
 
@@ -19,6 +20,7 @@ final class Booking {
     private final Set<UUID> present = new HashSet<>();
     private Stage stage = Stage.STARTING;
     private int ticksLeft;
+    private boolean saved;
 
     Booking(Arena arena, Rivals rivals, int countdownTicks) {
         this.arena = arena;
@@ -61,6 +63,10 @@ final class Booking {
         stage = Stage.ENDING;
     }
 
+    void resultsSaved() {
+        saved = true;
+    }
+
     boolean has(Player player) {
         return present.contains(player.id());
     }
@@ -69,8 +75,8 @@ final class Booking {
         present.remove(player.id());
     }
 
-    boolean isEmpty() {
-        return present.isEmpty();
+    boolean isOver() {
+        return present.isEmpty() && saved;
     }
 
     Player opponent(Player player) {

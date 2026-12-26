@@ -90,7 +90,7 @@ class HudTest {
 
     @Test
     void winnerOfAForfeitIsToldTheOpponentLeft() {
-        events.publish(new MatchEnded(alice, bob, 2, 3, true));
+        events.publish(new MatchEnded("tunnel", alice, bob, 2, 3, true));
 
         assertEquals(List.of("MATCH_OPPONENT_LEFT"), alice.received);
         assertEquals("MATCH_WON_TITLE", alice.titles.getFirst().title());

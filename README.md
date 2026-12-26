@@ -77,17 +77,18 @@ What's in the plugin:
   waiting for and then counts down to the match.
 - Every match is reported to EBLInstanceAPI, so the network knows which servers have room. When a server is about to
   be closed, the matches already started are played to the end and whoever is still waiting goes back to the hub.
-- Matches played, matches won and points scored are saved for every player, and there's a leaderboard.
+- Matches played, matches won and points scored go to the database of the network through EBLStatsAPI, so every
+  instance shows the same stats and the same leaderboard.
 - Rules, timings, texts, colors, sounds, particles and menus are all in YAML files, and `/dejarun reload` picks up
   the changes. Every text the players see is in `messages.yml`, so the game can be translated.
-- It runs on Paper, together with EBLInstanceAPI.
+- It runs on Paper, together with EBLInstanceAPI and EBLStatsAPI.
 
 <p align="center">
   <img src="docs/images/installation.png" alt="Installation" width="100%">
 </p>
 
 You'll need a Paper server on Minecraft 26.3 or later with Java 25, behind a Velocity or BungeeCord proxy, and
-EBLInstanceAPI 0.1.1 installed on it.
+EBLInstanceAPI 0.1.1 and EBLStatsAPI 1.0.0 installed on it.
 
 1. The `config.yml` of EBLInstanceAPI needs `multi-arena: true`. Without it the plugin doesn't start.
 2. Put `DejaRun-EBLCraft-<version>.jar` in the `plugins` folder and restart the server. On first start the plugin
@@ -101,8 +102,19 @@ EBLInstanceAPI 0.1.1 installed on it.
 6. Set `max-players` in `server.properties` to two players per arena. With fewer some arenas stay empty, with more
    somebody waits for an arena to be free.
 
-Every instance needs the same worlds and the same `plugins/DejaRun/`. The statistics are in there too, so each instance
-has its own and they're lost when it's deleted.
+Every instance needs the same worlds and the same `plugins/DejaRun/`.
+
+Stats need nothing else on the instances opened by Instance Manager, which configures EBLStatsAPI by itself. They're
+only saved where EBLStatsAPI has the role `MINIGAME`: on a staging server or a workspace you can play, but the results
+don't count, and the console says so when the server starts.
+
+The game has three stats: `games_played`, `wins` and `points`. Wherever EBLStatsAPI and PlaceholderAPI are installed
+you can show them with a placeholder, like `%eblstats_<game>_wins_top_1_name%` for the first of the leaderboard.
+`<game>` is the `mode` of EBLInstanceAPI.
+
+When a match ends its arena stays closed until the database has the results, so an instance is never closed with some
+still to save. If the database doesn't answer the plugin keeps trying, and writes in the console which match it's
+waiting for.
 
 Joining the server empties the inventory and puts players in adventure mode, admins included. Admins get paired like
 everyone else, except while they're setting up an arena.
@@ -116,15 +128,15 @@ everyone else, except while they're setting up an arena.
 | `/dejarun` | Opens the main menu. From the console it shows the help | everyone |
 | `/dejarun help` | Lists the commands you can use, clickable in chat | `dejarun.play` |
 | `/dejarun leave` | Goes back to the hub from the lobby. During a match, gives the win to your opponent first | `dejarun.play` |
-| `/dejarun stats [player]` | Matches played, won and points, yours or someone else's | `dejarun.play` |
-| `/dejarun top` | Top players by wins, then by points | `dejarun.play` |
+| `/dejarun stats [player]` | Matches played, won and points, yours or those of someone on the same server | `dejarun.play` |
+| `/dejarun top` | Top players by wins | `dejarun.play` |
 | `/dejarun lobby set` | Makes players arrive where you're standing | `dejarun.admin` |
 | `/dejarun arena` | The arenas and their state, and a button to make a new one | `dejarun.admin` |
 | `/dejarun arena create [name]` | Sets up a new arena. Without a name it asks for one in chat | `dejarun.admin` |
 | `/dejarun arena edit [name]` | Moves the bases of an arena | `dejarun.admin` |
 | `/dejarun arena tp [name]` | Takes you to base 1 of an arena | `dejarun.admin` |
 | `/dejarun arena delete [name]` | Deletes an arena, after asking you to confirm | `dejarun.admin` |
-| `/dejarun reload` | Reloads the config files, as long as no match is running | `dejarun.admin` |
+| `/dejarun reload` | Reloads the config files, as long as no match is running and all the results are saved | `dejarun.admin` |
 
 Everyone has `dejarun.play` by default, operators have `dejarun.admin`. All commands tab-complete, and if you leave
 out an argument, like a player or an arena, a menu opens to pick it.
@@ -137,13 +149,12 @@ Everything is in `plugins/DejaRun/`, and each setting has a comment that explain
 
 | File | What's in it |
 |---|---|
-| `config.yml` | Points to win, countdown, round length, pause between rounds, base radius, contact hitbox, flag colors, countdown in the lobby, hub, leaderboard size, sidebar, menus and arena setup tools |
+| `config.yml` | Points to win, countdown, round length, pause between rounds, base radius, contact hitbox, flag colors, countdown in the lobby, hub, leaderboard size, names of the stats, sidebar, menus and arena setup tools |
 | `messages.yml` | All the texts, with their colors, clickable chat buttons and sidebar lines |
 | `ghosts.yml` | Outline color of each player's ghosts, glow, names hidden during a match, armor and its color |
 | `effects.yml` | Ghost trail, arena preview, look of the holographic menus, sounds |
 | `lobby.yml` | Where players arrive. Written by the plugin |
 | `arenas/` | One file per arena, with its world and both bases. Written by the plugin |
-| `stats.yml` | Player statistics. Written by the plugin |
 
 This is how `config.yml` starts:
 
@@ -168,11 +179,17 @@ keys missing from your files are taken from the defaults in the jar.
   <img src="docs/images/development.png" alt="Development" width="100%">
 </p>
 
-You need JDK 25 and Maven to build it, and the API of EBLInstanceAPI in your local Maven repository. To put it there,
-run this in a clone of EBLInstanceAPI:
+You need JDK 25 and Maven to build it, with the API of EBLInstanceAPI and EBLStatsAPI in your local Maven repository. To
+put them there, run this in a clone of EBLInstanceAPI:
 
 ```sh
 mvn -pl api -am clean install
+```
+
+and this in a clone of EBLStatsAPI:
+
+```sh
+mvn clean install
 ```
 
 Then, here:
@@ -190,7 +207,7 @@ The project has three Maven modules:
 |---|---|
 | `api` | Public interfaces for ghosts, contact, flags, arenas, matches, sidebar, menus and the platform. No Bukkit types |
 | `core` | The game itself: rules, commands, configuration and texts. It doesn't depend on Spigot, so it's tested without a server |
-| `bukkit` | The Spigot and Paper side: players and worlds, ghosts as `Mannequin` entities, flags, scoreboards and menus made of display entities, and the link with EBLInstanceAPI and with the proxy. It builds the jar |
+| `bukkit` | The Spigot and Paper side: players and worlds, ghosts as `Mannequin` entities, flags, scoreboards and menus made of display entities, and the link with EBLInstanceAPI, EBLStatsAPI and the proxy. It builds the jar |
 
 The game never talks to Bukkit directly. It goes through its own platform interfaces, which the `bukkit` module
 implements, and features talk to each other through internal events. A single game clock, ticked by the adapter on

@@ -40,6 +40,7 @@ import dev.cingano.dejarun.message.Messages;
 import dev.cingano.dejarun.sidebar.MatchSidebars;
 import dev.cingano.dejarun.sidebar.WaitingSidebars;
 import dev.cingano.dejarun.stats.Ledger;
+import dev.cingano.dejarun.stats.ResultSaver;
 import dev.cingano.dejarun.stats.Statistics;
 import java.util.ArrayList;
 import java.util.List;
@@ -126,9 +127,12 @@ public final class Game {
         features.addAll(sidebars(config, events, messages));
         var lobby = lobbySetup(config);
         features.add(new Lobby(clock, events, commands, messages, arenas, matches, lobby, editor::isPreparing));
-        features.addAll(forPlayers(config, events, commands, messages, menus, matches));
+        var ledger = platform.ledger(config.ledger());
+        var saver = new ResultSaver(clock, events, ledger);
+        features.add(saver);
+        features.addAll(forPlayers(config, commands, messages, menus, matches, ledger));
         commands.register("reload", Permission.ADMIN, (sender, args) -> reload(sender, messages));
-        return new Parts(clock, events, commands, matches, features);
+        return new Parts(clock, events, commands, matches, saver, features);
     }
 
     private MenuSetup menuSetup(GameConfig config, EffectsConfig effects, Messages messages) {
@@ -170,15 +174,21 @@ public final class Game {
      */
     private List<Feature> forPlayers(
             GameConfig config,
-            Events events,
             Commands commands,
             Messages messages,
             Menus menus,
-            MatchRegistry matches) {
-        var ledger = Ledger.load(platform.dataFiles());
+            MatchRegistry matches,
+            Ledger ledger) {
         return List.of(
                 new MainMenu(commands, menus, messages, config.menu(), matches),
-                new Statistics(events, commands, messages, ledger, config.leaderboardSize(), menus, config.menu()));
+                new Statistics(
+                        commands,
+                        messages,
+                        ledger,
+                        platform,
+                        config.leaderboardSize(),
+                        menus,
+                        config.menu()));
     }
 
     private List<Feature> sidebars(GameConfig config, Events events, Messages messages) {
@@ -204,11 +214,11 @@ public final class Game {
     }
 
     /**
-     * Builds the game again from the files. Only between matches, so that a match never changes its rules
-     * halfway, and a broken file leaves the game as it was.
+     * Builds the game again from the files. Only between matches and with their results saved, so that a match
+     * never changes its rules halfway, and a broken file leaves the game as it was.
      */
     private void reload(CommandSender sender, Messages messages) {
-        if (!parts.matches().isEmpty()) {
+        if (!parts.matches().isEmpty() || parts.saver().isSaving()) {
             messages.send(sender, Message.RELOAD_BUSY);
             return;
         }
@@ -230,6 +240,7 @@ public final class Game {
             Events events,
             Commands commands,
             MatchRegistry matches,
+            ResultSaver saver,
             List<Feature> features) {
     }
 }

@@ -258,7 +258,7 @@ class MatchTest {
 
         aliceScores();
 
-        assertEquals(List.of(new MatchEnded(alice, bob, 2, 0, false)), of(MatchEnded.class));
+        assertEquals(List.of(new MatchEnded("corridor", alice, bob, 2, 0, false)), of(MatchEnded.class));
         assertEquals(List.of(match), ended);
         assertTrue(alice.restored);
         assertTrue(bob.restored);
@@ -272,7 +272,7 @@ class MatchTest {
 
         match.forfeit(alice);
 
-        assertEquals(List.of(new MatchEnded(bob, alice, 0, 1, true)), of(MatchEnded.class));
+        assertEquals(List.of(new MatchEnded("corridor", bob, alice, 0, 1, true)), of(MatchEnded.class));
         assertTrue(alice.restored);
         assertTrue(bob.restored);
     }

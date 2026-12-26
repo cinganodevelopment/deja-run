@@ -91,7 +91,7 @@ class MatchRegistryTest {
 
         events.publish(new PlayerLeft(bob));
 
-        assertEquals(List.of(new MatchEnded(alice, bob, 0, 0, true)), ended);
+        assertEquals(List.of(new MatchEnded("corridor", alice, bob, 0, 0, true)), ended);
         assertFalse(matches.isPlaying(alice));
     }
 
@@ -101,7 +101,7 @@ class MatchRegistryTest {
 
         matches.leave(alice);
 
-        assertEquals(List.of(new MatchEnded(bob, alice, 0, 0, true)), ended);
+        assertEquals(List.of(new MatchEnded("corridor", bob, alice, 0, 0, true)), ended);
     }
 
     @Test

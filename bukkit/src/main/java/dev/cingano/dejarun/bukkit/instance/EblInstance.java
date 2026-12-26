@@ -13,6 +13,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
@@ -78,6 +79,16 @@ public final class EblInstance implements Instance {
         if (isDraining() && arenas.isEmpty()) {
             closeSession();
         }
+    }
+
+    /**
+     * The id EBLInstanceAPI knows the match being played in {@code arena} by, if it knows of it.
+     */
+    public Optional<UUID> match(String arena) {
+        return api.arenas().snapshots().stream()
+                .filter(match -> match.arenaId().equals(arena) && match.status().phase() == GamePhase.INGAME)
+                .map(ArenaSnapshot::matchId)
+                .findFirst();
     }
 
     private List<Change> changes(Map<String, ArenaStatus> arenas) {

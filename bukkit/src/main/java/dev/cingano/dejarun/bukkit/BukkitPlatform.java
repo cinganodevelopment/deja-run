@@ -11,12 +11,17 @@ import dev.cingano.dejarun.api.platform.World;
 import dev.cingano.dejarun.api.sidebar.SidebarRenderer;
 import dev.cingano.dejarun.bukkit.banner.BannerRenderer;
 import dev.cingano.dejarun.bukkit.display.DisplayRenderer;
+import dev.cingano.dejarun.bukkit.instance.EblInstance;
 import dev.cingano.dejarun.bukkit.mannequin.MannequinRenderer;
 import dev.cingano.dejarun.bukkit.scoreboard.ScoreboardRenderer;
 import dev.cingano.dejarun.bukkit.scoreboard.Scoreboards;
+import dev.cingano.dejarun.bukkit.stats.EblLedger;
 import dev.cingano.dejarun.config.EffectsConfig.MenuLook;
+import dev.cingano.dejarun.config.GameConfig.LedgerSettings;
 import dev.cingano.dejarun.config.GhostsConfig;
 import dev.cingano.dejarun.instance.Instance;
+import dev.cingano.dejarun.stats.Ledger;
+import it.eblcraft.stats.api.EBLStatsAPI;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -33,10 +38,10 @@ public final class BukkitPlatform implements Platform {
     private final DataFiles dataFiles;
     private final Scoreboards scoreboards;
     private final ChatCapture chat;
-    private final Instance instance;
+    private final EblInstance instance;
     private final ProxyChannel proxy;
 
-    public BukkitPlatform(JavaPlugin plugin, ChatCapture chat, Instance instance) {
+    public BukkitPlatform(JavaPlugin plugin, ChatCapture chat, EblInstance instance) {
         this.plugin = plugin;
         this.chat = chat;
         this.instance = instance;
@@ -96,6 +101,16 @@ public final class BukkitPlatform implements Platform {
     @Override
     public Instance instance() {
         return instance;
+    }
+
+    @Override
+    public Ledger ledger(LedgerSettings settings) {
+        return EblLedger.open(
+                EBLStatsAPI::get,
+                settings,
+                instance::match,
+                task -> plugin.getServer().getScheduler().runTaskLater(plugin, task, settings.retryTicks()),
+                plugin.getLogger());
     }
 
     @Override
