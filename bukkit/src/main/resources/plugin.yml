@@ -13,3 +13,6 @@ permissions:
   dejarun.admin:
     description: Manage the lobby and the arenas and reload the config files
     default: op
+  dejarun.build:
+    description: Break and place blocks
+    default: op

@@ -133,6 +133,9 @@ waiting for.
 Outside a workspace, joining the server empties the inventory and puts players in adventure mode, admins included.
 Admins get paired like everyone else.
 
+Only players with the permission `dejarun.build` can break and place blocks, whatever their game mode, and this goes for
+workspaces too. Give it to your builders if they aren't operators.
+
 <p align="center">
   <img src="docs/images/commands.png" alt="Commands and permissions" width="100%">
 </p>
@@ -153,8 +156,8 @@ Admins get paired like everyone else.
 | `/dejarun arena delete [name]` | Deletes an arena, after asking you to confirm | `dejarun.admin` |
 | `/dejarun reload` | Reloads the config files, as long as no match is running and all the results are saved | `dejarun.admin` |
 
-Everyone has `dejarun.play` by default, operators have `dejarun.admin`. All commands tab-complete, and if you leave
-out an argument, like a player or an arena, a menu opens to pick it.
+Everyone has `dejarun.play` by default, operators have `dejarun.admin` and `dejarun.build`. All commands tab-complete,
+and if you leave out an argument, like a player or an arena, a menu opens to pick it.
 
 <p align="center">
   <img src="docs/images/configuration.png" alt="Configuration" width="100%">
