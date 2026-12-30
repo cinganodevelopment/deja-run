@@ -80,6 +80,9 @@ What's in the plugin:
 - Every match is reported to EBLInstanceAPI, so the network knows which servers have room. When a server is about to
   be closed, the matches already started are played to the end and whoever is still waiting goes back to the hub. An
   instance that gets close to the 10,000 matches EBLInstanceAPI allows asks to be replaced on its own.
+- When a match is over and both players have left, EBLInstanceAPI gets its result: who won, the score, the arena and
+  how long it lasted. VelocityChatManager can then announce it in the lobbies. Whoever wins because the opponent left
+  counts as the winner there too.
 - Matches played, matches won and points scored go to the database of the network through EBLStatsAPI, so every
   instance shows the same stats and the same leaderboard.
 - Rules, timings, texts, colors, sounds, particles and menus are all in YAML files, and `/dejarun reload` picks up
@@ -91,9 +94,9 @@ What's in the plugin:
 </p>
 
 You'll need a Paper server on Minecraft 26.3 or later with Java 25, behind a Velocity or BungeeCord proxy, and
-EBLInstanceAPI 0.2.0 and EBLStatsAPI 1.0.0 installed on it.
+EBLInstanceAPI 0.3.0 and EBLStatsAPI 1.0.0 installed on it.
 
-1. The `config.yml` of EBLInstanceAPI needs `multi-arena: true`. Without it the plugin doesn't start.
+1. In the `config.yml` of EBLInstanceAPI leave `multi-arena: auto`. If the file has `true`, that works too.
 2. Put `DejaRun-EBLCraft-<version>.jar` in the `plugins` folder and restart the server. On first start the plugin
    creates `plugins/DejaRun/` with its config files.
 3. In `plugins/DejaRun/config.yml`, write under `lobby.hub.server` the name the hub has in the configuration of the

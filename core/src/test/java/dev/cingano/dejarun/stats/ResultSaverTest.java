@@ -8,6 +8,7 @@ import dev.cingano.dejarun.clock.GameClock;
 import dev.cingano.dejarun.event.Events;
 import dev.cingano.dejarun.fake.FakeLedger;
 import dev.cingano.dejarun.fake.FakePlayer;
+import dev.cingano.dejarun.fake.TestArenas;
 import dev.cingano.dejarun.match.event.MatchEnded;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,8 +25,8 @@ class ResultSaverTest {
     private final List<ResultsSaved> saved = new ArrayList<>();
     private final FakePlayer alice = new FakePlayer("Alice");
     private final FakePlayer bob = new FakePlayer("Bob");
-    private final MatchEnded north = new MatchEnded("north", alice, bob, 5, 2, false);
-    private final MatchEnded south = new MatchEnded("south", bob, alice, 5, 0, true);
+    private final MatchEnded north = new MatchEnded(TestArenas.corridor("north"), alice, bob, 5, 2, 60, false);
+    private final MatchEnded south = new MatchEnded(TestArenas.corridor("south"), bob, alice, 5, 0, 60, true);
 
     @BeforeEach
     void start() {

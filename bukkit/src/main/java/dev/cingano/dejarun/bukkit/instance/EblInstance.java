@@ -2,11 +2,13 @@ package dev.cingano.dejarun.bukkit.instance;
 
 import dev.cingano.dejarun.instance.ArenaStatus;
 import dev.cingano.dejarun.instance.Instance;
+import dev.cingano.dejarun.match.event.MatchEnded;
 import it.eblcraft.instance.api.ArenaSnapshot;
 import it.eblcraft.instance.api.GamePhase;
 import it.eblcraft.instance.api.GameStatus;
 import it.eblcraft.instance.api.InstanceApi;
 import it.eblcraft.instance.api.InstanceIdentity.Kind;
+import it.eblcraft.instance.api.MatchOutcome;
 import it.eblcraft.instance.api.PlayerAdmission;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -20,6 +22,7 @@ import java.util.TreeSet;
 import java.util.UUID;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import org.bukkit.ChatColor;
 
 /**
  * The instance as EBLInstanceAPI manages it, in its multi-arena mode. There every match goes through the same
@@ -29,6 +32,7 @@ import java.util.logging.Logger;
 public final class EblInstance implements Instance {
 
     private static final int PLAYERS_PER_MATCH = 2;
+    private static final String MATCH_TYPE = "1v1";
     // The manual of EBLInstanceAPI suggests this margin.
     private static final int MATCHES_PER_SESSION = InstanceApi.Arenas.MAX_SESSION_MATCHES - 500;
     private static final GameStatus CLOSED = status(GamePhase.FINISHED, 0);
@@ -37,6 +41,7 @@ public final class EblInstance implements Instance {
     private final InstanceApi api;
     private final Logger logger;
     private final Set<String> refused = new HashSet<>();
+    private final Map<String, MatchOutcome> outcomes = new HashMap<>();
 
     private EblInstance(InstanceApi api, Logger logger) {
         this.api = api;
@@ -47,9 +52,6 @@ public final class EblInstance implements Instance {
      * Opens the session of this server, which lasts until the manager drains the instance.
      */
     public static EblInstance open(InstanceApi api, Logger logger) {
-        if (!api.arenas().enabled()) {
-            throw new IllegalStateException("DejaRun needs multi-arena: true in the config.yml of EBLInstanceAPI");
-        }
         var instance = new EblInstance(api, logger);
         if (api.game().matchId().isEmpty()) {
             instance.unlessDraining(() -> api.arenas().beginSession(UUID.randomUUID()));
@@ -98,6 +100,11 @@ public final class EblInstance implements Instance {
         }
     }
 
+    @Override
+    public void matchEnded(MatchEnded match) {
+        outcomes.put(match.arena().name(), outcome(match));
+    }
+
     /**
      * The id EBLInstanceAPI knows the match being played in {@code arena} by, if it knows of it.
      */
@@ -143,7 +150,9 @@ public final class EblInstance implements Instance {
 
     private void advance(Change change) {
         if (change.to().phase() == GamePhase.FINISHED) {
-            api.arenas().resultsCommitted(change.arena(), change.match())
+            MatchOutcome outcome = Optional.ofNullable(outcomes.remove(change.arena()))
+                    .orElseGet(MatchOutcome::unreported);
+            api.arenas().resultsCommitted(change.arena(), change.match(), outcome)
                     .whenComplete((done, failure) -> logFailure(change.match(), failure));
         }
         api.arenas().status(change.arena(), change.match(), change.to());
@@ -188,6 +197,20 @@ public final class EblInstance implements Instance {
         if (failure != null && !isWorkspace()) {
             logger.log(Level.WARNING, "The end of the match " + match + " is not in the journal", failure);
         }
+    }
+
+    private static MatchOutcome outcome(MatchEnded match) {
+        String arena = ChatColor.stripColor(match.arena().displayName());
+        // EBLInstanceAPI refuses longer names and matches.
+        return MatchOutcome.versus1v1(
+                MATCH_TYPE,
+                arena.substring(0, Math.min(arena.length(), MatchOutcome.MAX_MAP_LEN)),
+                Math.min(match.seconds(), MatchOutcome.MAX_DURATION_SECONDS),
+                match.winner().id(),
+                match.winner().name(),
+                match.loser().id(),
+                match.loser().name(),
+                match.winnerPoints() + " - " + match.loserPoints());
     }
 
     /**

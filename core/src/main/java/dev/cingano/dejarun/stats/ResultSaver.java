@@ -30,7 +30,7 @@ public final class ResultSaver implements Feature {
 
     @Override
     public void start() {
-        events.subscribe(MatchEnded.class, match -> saving.put(match.arena(), ledger.record(match)));
+        events.subscribe(MatchEnded.class, match -> saving.put(match.arena().name(), ledger.record(match)));
         ticking = clock.onTick(this::tick);
     }
 

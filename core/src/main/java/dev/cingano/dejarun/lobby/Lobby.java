@@ -149,6 +149,7 @@ public final class Lobby implements Feature {
 
     private void matchEnded(MatchEnded event) {
         bookings.matchEnded(event.winner());
+        instance.matchEnded(event);
         int seconds = settings.hubDelayTicks() / TICKS_PER_SECOND;
         for (Player player : List.of(event.winner(), event.loser())) {
             departures.add(player, settings.hubDelayTicks());

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.cingano.dejarun.api.arena.Arena;
 import dev.cingano.dejarun.api.platform.Player;
 import dev.cingano.dejarun.bukkit.stats.FakeStats.Database;
 import dev.cingano.dejarun.config.GameConfig.LedgerSettings;
@@ -30,8 +31,14 @@ class EblLedgerTest {
     private static final UUID ALICE = UUID.randomUUID();
     private static final UUID BOB = UUID.randomUUID();
     private static final UUID MATCH = UUID.randomUUID();
-    private static final MatchEnded ALICE_WINS =
-            new MatchEnded("north", player(ALICE, "Alice"), player(BOB, "Bob"), 5, 3, false);
+    private static final MatchEnded ALICE_WINS = new MatchEnded(
+            new Arena("north", "north", null, null, null),
+            player(ALICE, "Alice"),
+            player(BOB, "Bob"),
+            5,
+            3,
+            98,
+            false);
 
     static {
         LOGGER.setUseParentHandlers(false);

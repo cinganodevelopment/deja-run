@@ -6,7 +6,9 @@ import it.eblcraft.instance.api.GameStatus;
 import it.eblcraft.instance.api.InstanceApi;
 import it.eblcraft.instance.api.InstanceIdentity;
 import it.eblcraft.instance.api.InstanceIdentity.Kind;
+import it.eblcraft.instance.api.MatchOutcome;
 import it.eblcraft.instance.api.PlayerAdmission;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,8 +32,8 @@ final class FakeInstanceApi implements InstanceApi, InstanceApi.Game, InstanceAp
             GamePhase.ENDING, Set.of(GamePhase.ENDING, GamePhase.FINISHED),
             GamePhase.FINISHED, Set.of(GamePhase.FINISHED));
 
+    final List<MatchOutcome> outcomes = new ArrayList<>();
     private final int maxPlayers;
-    private final boolean multiArena;
     private final Map<String, ArenaSnapshot> matches = new TreeMap<>();
     private final Map<UUID, PlayerAdmission> admissions = new HashMap<>();
     private Kind kind = Kind.GAME;
@@ -40,9 +42,8 @@ final class FakeInstanceApi implements InstanceApi, InstanceApi.Game, InstanceAp
     private boolean draining;
     private boolean finished;
 
-    FakeInstanceApi(int maxPlayers, boolean multiArena) {
+    FakeInstanceApi(int maxPlayers) {
         this.maxPlayers = maxPlayers;
-        this.multiArena = multiArena;
     }
 
     void becomeWorkspace() {
@@ -74,7 +75,7 @@ final class FakeInstanceApi implements InstanceApi, InstanceApi.Game, InstanceAp
 
     @Override
     public boolean enabled() {
-        return multiArena;
+        return session != null;
     }
 
     @Override
@@ -94,6 +95,7 @@ final class FakeInstanceApi implements InstanceApi, InstanceApi.Game, InstanceAp
 
     @Override
     public int sessionMatchCount() {
+        requireSession();
         return opened;
     }
 
@@ -134,16 +136,28 @@ final class FakeInstanceApi implements InstanceApi, InstanceApi.Game, InstanceAp
     }
 
     @Override
+    public void resultsCommitted(UUID matchId, MatchOutcome outcome) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
     public CompletionStage<Void> resultsCommitted(String arenaId, UUID matchId) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public CompletionStage<Void> resultsCommitted(String arenaId, UUID matchId, MatchOutcome outcome) {
         ArenaSnapshot match = matches.get(arenaId);
         require(match.matchId().equals(matchId), "Unknown arena match");
         require(match.status().phase() == GamePhase.ENDING, "Arena not ending");
         matches.put(arenaId, new ArenaSnapshot(arenaId, matchId, match.status(), true));
+        outcomes.add(outcome);
         return CompletableFuture.completedFuture(null);
     }
 
     @Override
     public List<ArenaSnapshot> snapshots() {
+        requireSession();
         return List.copyOf(matches.values());
     }
 
@@ -211,6 +225,30 @@ final class FakeInstanceApi implements InstanceApi, InstanceApi.Game, InstanceAp
     @Override
     public CompletionStage<Void> resultsCommittedDurably(UUID matchId) {
         throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public CompletionStage<Void> resultsCommittedDurably(UUID matchId, MatchOutcome outcome) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public void playerArena(UUID playerId, String arenaId) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public void playerSubLobby(UUID playerId) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public void clearPlayerScope(UUID playerId) {
+        throw new UnsupportedOperationException();
+    }
+
+    private void requireSession() {
+        require(session != null, "Multi-arena not enabled");
     }
 
     private int players() {

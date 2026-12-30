@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import dev.cingano.dejarun.fake.FakePlayer;
 import dev.cingano.dejarun.instance.ArenaStatus;
 import dev.cingano.dejarun.instance.Instance;
+import dev.cingano.dejarun.match.event.MatchEnded;
 import dev.cingano.dejarun.match.event.Rivals;
 import java.util.HashMap;
 import java.util.List;
@@ -155,6 +156,10 @@ class WaitingLineTest {
 
         @Override
         public void report(Map<String, ArenaStatus> arenas) {
+        }
+
+        @Override
+        public void matchEnded(MatchEnded match) {
         }
     }
 }

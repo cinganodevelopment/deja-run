@@ -7,6 +7,7 @@ import dev.cingano.dejarun.api.platform.Title;
 import dev.cingano.dejarun.config.SoundCue;
 import dev.cingano.dejarun.event.Events;
 import dev.cingano.dejarun.fake.FakePlayer;
+import dev.cingano.dejarun.fake.TestArenas;
 import dev.cingano.dejarun.fake.TestMessages;
 import dev.cingano.dejarun.lobby.event.OpponentFound;
 import dev.cingano.dejarun.lobby.event.WaitingTicked;
@@ -95,7 +96,7 @@ class HudTest {
 
     @Test
     void winnerOfAForfeitIsToldTheOpponentLeft() {
-        events.publish(new MatchEnded("tunnel", alice, bob, 2, 3, true));
+        events.publish(new MatchEnded(TestArenas.corridor("tunnel"), alice, bob, 2, 3, 60, true));
 
         assertEquals(List.of("MATCH_OPPONENT_LEFT"), alice.received);
         assertEquals("MATCH_WON_TITLE", alice.titles.getFirst().title());

@@ -3,16 +3,15 @@ package dev.cingano.dejarun.menu;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import dev.cingano.dejarun.api.arena.Arena;
-import dev.cingano.dejarun.api.arena.Base;
 import dev.cingano.dejarun.api.menu.Button;
 import dev.cingano.dejarun.api.menu.Icon;
-import dev.cingano.dejarun.api.platform.Position;
 import dev.cingano.dejarun.command.Commands;
 import dev.cingano.dejarun.command.Permission;
 import dev.cingano.dejarun.event.Events;
 import dev.cingano.dejarun.fake.FakeMatches;
 import dev.cingano.dejarun.fake.FakeMenus;
 import dev.cingano.dejarun.fake.FakePlayer;
+import dev.cingano.dejarun.fake.TestArenas;
 import dev.cingano.dejarun.fake.TestConfigs;
 import dev.cingano.dejarun.fake.TestMessages;
 import java.util.ArrayList;
@@ -24,12 +23,7 @@ import org.junit.jupiter.api.Test;
 
 class MainMenuTest {
 
-    private static final Arena CORRIDOR = new Arena(
-            "corridor",
-            "corridor",
-            FakePlayer.WORLD,
-            new Base(new Position(0, 64, 0, 0, 0), 2),
-            new Base(new Position(30, 64, 0, 0, 0), 2));
+    private static final Arena CORRIDOR = TestArenas.corridor("corridor");
 
     private final Commands commands = new Commands(TestMessages.create());
     private final FakeMenus menus = new FakeMenus();

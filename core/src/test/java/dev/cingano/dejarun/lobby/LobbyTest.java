@@ -29,6 +29,7 @@ import dev.cingano.dejarun.lobby.event.StartTicked;
 import dev.cingano.dejarun.lobby.event.WaitingOver;
 import dev.cingano.dejarun.lobby.event.WaitingTicked;
 import dev.cingano.dejarun.lobby.event.WaitingTicked.Need;
+import dev.cingano.dejarun.match.event.MatchEnded;
 import dev.cingano.dejarun.match.event.Rivals;
 import dev.cingano.dejarun.stats.ResultsSaved;
 import java.util.ArrayList;
@@ -450,6 +451,17 @@ class LobbyTest {
     }
 
     @Test
+    void instanceIsToldWhoWonEveryMatch() {
+        startMatch(alice, bob);
+        startMatch(carol, dave);
+
+        matches.win(bob, alice);
+        matches.leave(carol);
+
+        assertEquals(List.of(bob, dave), instance.ended.stream().map(MatchEnded::winner).toList());
+    }
+
+    @Test
     void drainingInstanceHasNoFreeArenas() {
         startMatch(alice, bob);
 
@@ -523,6 +535,7 @@ class LobbyTest {
         private boolean workspace;
         private boolean draining;
         private Map<String, ArenaStatus> arenas = Map.of();
+        private final List<MatchEnded> ended = new ArrayList<>();
 
         @Override
         public boolean isWorkspace() {
@@ -542,6 +555,11 @@ class LobbyTest {
         @Override
         public void report(Map<String, ArenaStatus> reported) {
             arenas = reported;
+        }
+
+        @Override
+        public void matchEnded(MatchEnded match) {
+            ended.add(match);
         }
     }
 }

@@ -8,6 +8,7 @@ import dev.cingano.dejarun.api.sidebar.Sidebar;
 import dev.cingano.dejarun.config.Message;
 import dev.cingano.dejarun.event.Events;
 import dev.cingano.dejarun.fake.FakePlayer;
+import dev.cingano.dejarun.fake.TestArenas;
 import dev.cingano.dejarun.fake.TestMessages;
 import dev.cingano.dejarun.match.event.CountdownTicked;
 import dev.cingano.dejarun.match.event.FlagTaken;
@@ -101,7 +102,7 @@ class MatchSidebarsTest {
 
     @Test
     void sidebarsGoAwayWhenTheMatchEnds() {
-        events.publish(new MatchEnded("tunnel", bob, alice, 5, 3, false));
+        events.publish(new MatchEnded(TestArenas.corridor("tunnel"), bob, alice, 5, 3, 60, false));
 
         assertTrue(shown.get(alice).removed);
         assertTrue(shown.get(bob).removed);

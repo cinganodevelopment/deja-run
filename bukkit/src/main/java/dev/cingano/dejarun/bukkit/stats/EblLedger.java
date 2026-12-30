@@ -75,7 +75,7 @@ public final class EblLedger implements Ledger {
     @Override
     public Future<?> record(MatchEnded match) {
         var saved = new CompletableFuture<Void>();
-        save(match, matches.apply(match.arena()).orElse(null), saved);
+        save(match, matches.apply(match.arena().name()).orElse(null), saved);
         return saved;
     }
 
@@ -165,7 +165,7 @@ public final class EblLedger implements Ledger {
     }
 
     private static String notSaved(MatchEnded match) {
-        return "Results not saved yet, " + match.arena() + " stays closed until they are: " + results(match);
+        return "Results not saved yet, " + match.arena().name() + " stays closed until they are: " + results(match);
     }
 
     private static String results(MatchEnded match) {

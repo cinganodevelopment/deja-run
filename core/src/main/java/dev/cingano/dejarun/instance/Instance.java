@@ -1,5 +1,6 @@
 package dev.cingano.dejarun.instance;
 
+import dev.cingano.dejarun.match.event.MatchEnded;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -32,4 +33,10 @@ public interface Instance {
      * closed. Called on every tick, whether something changed or not.
      */
     void report(Map<String, ArenaStatus> arenas);
+
+    /**
+     * Gives the manager the result of {@code match}, for the rest of the network to know. A match that ends
+     * without a winner has none.
+     */
+    void matchEnded(MatchEnded match);
 }

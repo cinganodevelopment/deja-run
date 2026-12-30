@@ -6,6 +6,7 @@ import dev.cingano.dejarun.api.platform.Player;
 import dev.cingano.dejarun.event.Events;
 import dev.cingano.dejarun.match.event.MatchEnded;
 import dev.cingano.dejarun.match.event.Rivals;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -16,6 +17,7 @@ import java.util.Optional;
 public final class FakeMatches implements Matches {
 
     public final Map<String, Rivals> playing = new LinkedHashMap<>();
+    private final Map<String, Arena> arenas = new HashMap<>();
     private final Events events;
 
     public FakeMatches(Events events) {
@@ -24,6 +26,7 @@ public final class FakeMatches implements Matches {
 
     @Override
     public void play(Arena arena, Player first, Player second) {
+        arenas.put(arena.name(), arena);
         playing.put(arena.name(), new Rivals(first, second));
     }
 
@@ -49,7 +52,7 @@ public final class FakeMatches implements Matches {
     private void end(Player winner, Player loser, boolean forfeit) {
         String arena = arena(winner).orElseThrow();
         playing.remove(arena);
-        events.publish(new MatchEnded(arena, winner, loser, 2, 0, forfeit));
+        events.publish(new MatchEnded(arenas.get(arena), winner, loser, 2, 0, 60, forfeit));
     }
 
     private Optional<String> arena(Player player) {

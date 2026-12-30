@@ -3,15 +3,19 @@ package dev.cingano.dejarun.bukkit.instance;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.cingano.dejarun.api.arena.Arena;
+import dev.cingano.dejarun.api.platform.Player;
 import dev.cingano.dejarun.instance.ArenaStatus;
 import dev.cingano.dejarun.instance.ArenaStatus.Stage;
+import dev.cingano.dejarun.match.event.MatchEnded;
 import it.eblcraft.instance.api.ArenaSnapshot;
 import it.eblcraft.instance.api.GamePhase;
 import it.eblcraft.instance.api.GameStatus;
+import it.eblcraft.instance.api.MatchOutcome;
 import it.eblcraft.instance.api.PlayerAdmission;
+import java.lang.reflect.Proxy;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -23,6 +27,8 @@ import org.junit.jupiter.api.Test;
 class EblInstanceTest {
 
     private static final Logger LOGGER = Logger.getAnonymousLogger();
+    private static final UUID ALICE = UUID.randomUUID();
+    private static final UUID BOB = UUID.randomUUID();
     private static final ArenaStatus FREE = new ArenaStatus(Stage.WAITING, 0);
     private static final ArenaStatus ONE_WAITING = new ArenaStatus(Stage.WAITING, 1);
     private static final ArenaStatus COUNTDOWN = new ArenaStatus(Stage.STARTING, 2);
@@ -34,14 +40,7 @@ class EblInstanceTest {
         LOGGER.setUseParentHandlers(false);
     }
 
-    private final FakeInstanceApi api = new FakeInstanceApi(4, true);
-
-    @Test
-    void multiArenaModeIsRequired() {
-        var singleArena = new FakeInstanceApi(4, false);
-
-        assertThrows(IllegalStateException.class, () -> EblInstance.open(singleArena, LOGGER));
-    }
+    private final FakeInstanceApi api = new FakeInstanceApi(4);
 
     @Test
     void openingAgainKeepsTheSession() {
@@ -96,6 +95,47 @@ class EblInstanceTest {
     }
 
     @Test
+    void lobbiesHearWhoWonOnceTheMatchIsClosed() {
+        var instance = EblInstance.open(api, LOGGER);
+        reportUntilStill(instance, Map.of("north", MATCH));
+
+        instance.matchEnded(aliceWins("§c§lCanyon", 98));
+        reportUntilStill(instance, Map.of("north", LEAVING));
+        assertEquals(List.of(), api.outcomes);
+        reportUntilStill(instance, Map.of("north", FREE));
+
+        assertEquals(
+                List.of(MatchOutcome.versus1v1("1v1", "Canyon", 98, ALICE, "Alice", BOB, "Bob", "5 - 3")),
+                api.outcomes);
+    }
+
+    @Test
+    void matchWithoutAWinnerIsNotAnnounced() {
+        var instance = EblInstance.open(api, LOGGER);
+        reportUntilStill(instance, Map.of("north", MATCH));
+        instance.matchEnded(aliceWins("Canyon", 98));
+        reportUntilStill(instance, Map.of("north", FREE));
+        api.outcomes.clear();
+
+        reportUntilStill(instance, Map.of("north", MATCH));
+        reportUntilStill(instance, Map.of("north", FREE));
+
+        assertEquals(List.of(MatchOutcome.unreported()), api.outcomes);
+    }
+
+    @Test
+    void longNamesAndMatchesFitTheLimitsOfTheApi() {
+        var instance = EblInstance.open(api, LOGGER);
+        reportUntilStill(instance, Map.of("north", MATCH));
+
+        instance.matchEnded(aliceWins("A".repeat(100), 100_000));
+        reportUntilStill(instance, Map.of("north", FREE));
+
+        assertEquals("A".repeat(80), api.outcomes.getFirst().mapName());
+        assertEquals(86_400, api.outcomes.getFirst().durationSeconds());
+    }
+
+    @Test
     void matchHasAnIdOnlyWhileItIsPlayed() {
         var instance = EblInstance.open(api, LOGGER);
         instance.report(Map.of("north", COUNTDOWN, "south", FREE));
@@ -138,7 +178,7 @@ class EblInstanceTest {
 
     @Test
     void arenaWithMoreRoomThanTheServerIsLeftOut() {
-        var tinyServer = new FakeInstanceApi(1, true);
+        var tinyServer = new FakeInstanceApi(1);
         var instance = EblInstance.open(tinyServer, LOGGER);
 
         instance.report(Map.of("north", FREE));
@@ -247,6 +287,25 @@ class EblInstanceTest {
         for (var count = 0; count < GamePhase.values().length; count++) {
             instance.report(arenas);
         }
+    }
+
+    private static MatchEnded aliceWins(String displayName, int seconds) {
+        return new MatchEnded(
+                new Arena("north", displayName, null, null, null),
+                player(ALICE, "Alice"),
+                player(BOB, "Bob"),
+                5,
+                3,
+                seconds,
+                false);
+    }
+
+    private static Player player(UUID id, String name) {
+        Map<String, Object> answers = Map.of("id", id, "name", name);
+        return (Player) Proxy.newProxyInstance(
+                Player.class.getClassLoader(),
+                new Class<?>[] {Player.class},
+                (proxy, method, args) -> answers.get(method.getName()));
     }
 
     private GameStatus status(String arena) {

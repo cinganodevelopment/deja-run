@@ -1,5 +1,7 @@
 package dev.cingano.dejarun.match;
 
+import static dev.cingano.dejarun.clock.GameClock.TICKS_PER_SECOND;
+
 import dev.cingano.dejarun.api.arena.Arena;
 import dev.cingano.dejarun.api.flag.Flag;
 import dev.cingano.dejarun.api.platform.Player;
@@ -23,6 +25,7 @@ public final class Match {
     private final Consumer<Match> onEnd;
     private Round round;
     private int rounds;
+    private int ticks;
 
     private Match(Arena arena, Rivals rivals, Runner first, Runner second, MatchSetup setup, Consumer<Match> onEnd) {
         this.arena = arena;
@@ -58,6 +61,7 @@ public final class Match {
     }
 
     public void tick() {
+        ticks++;
         round.tick().ifPresent(this::roundOver);
     }
 
@@ -107,11 +111,12 @@ public final class Match {
         Runner loser = winner == first ? second : first;
         close();
         setup.events().publish(new MatchEnded(
-                arena.name(),
+                arena,
                 winner.player(),
                 loser.player(),
                 winner.points(),
                 loser.points(),
+                ticks / TICKS_PER_SECOND,
                 forfeit));
         onEnd.accept(this);
     }
