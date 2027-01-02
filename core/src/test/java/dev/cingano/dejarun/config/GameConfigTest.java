@@ -8,6 +8,7 @@ import dev.cingano.dejarun.api.menu.Icon;
 import dev.cingano.dejarun.api.platform.DyeColor;
 import dev.cingano.dejarun.config.GameConfig.ContactBox;
 import dev.cingano.dejarun.config.GameConfig.EditorSettings;
+import dev.cingano.dejarun.config.GameConfig.InstanceSettings;
 import dev.cingano.dejarun.config.GameConfig.LedgerSettings;
 import dev.cingano.dejarun.config.GameConfig.LobbySettings;
 import dev.cingano.dejarun.config.GameConfig.MenuSettings;
@@ -40,6 +41,7 @@ class GameConfigTest {
                 new LobbySettings(200, 300, "hub", 100, 60),
                 10,
                 new LedgerSettings("Déjà Run", "Steal the flag", "CLOCK", "Played", "Won", "Points", 200),
+                new InstanceSettings("secret", 300),
                 true,
                 false,
                 new EditorSettings(
@@ -197,6 +199,7 @@ class GameConfigTest {
         var values = new HashMap<>(rules());
         values.putAll(lobby());
         values.putAll(stats());
+        values.putAll(Map.of("instance-manager.token", "secret", "instance-manager.retry-seconds", 15));
         values.putAll(menu());
         return values;
     }

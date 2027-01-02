@@ -12,6 +12,7 @@ import dev.cingano.dejarun.config.EffectsConfig.Music;
 import dev.cingano.dejarun.config.GameConfig;
 import dev.cingano.dejarun.config.GameConfig.ContactBox;
 import dev.cingano.dejarun.config.GameConfig.EditorSettings;
+import dev.cingano.dejarun.config.GameConfig.InstanceSettings;
 import dev.cingano.dejarun.config.GameConfig.LedgerSettings;
 import dev.cingano.dejarun.config.GameConfig.LobbySettings;
 import dev.cingano.dejarun.config.GameConfig.MenuSettings;
@@ -31,8 +32,9 @@ public final class TestConfigs {
     /**
      * Points to win: 2. Countdown 1 second, rounds of at most 5 seconds, pause 1 second. Bases of radius 2,
      * a countdown of 3 seconds in the lobby, 5 to wait for a party, 1 before going to the hub and 2 to get there.
-     * Results are tried again after 5 seconds. Players see a sidebar and the console a log. Arenas are expected to
-     * be 25 to 35 blocks long, with rounds of 2 to 4 seconds, and the name of a new arena is awaited 3 seconds.
+     * Results are tried again after 5 seconds, and so is the manager of the instances, without a token. Players see a
+     * sidebar and the console a log. Arenas are expected to be 25 to 35 blocks long, with rounds of 2 to 4 seconds,
+     * and the name of a new arena is awaited 3 seconds.
      * Menus have pages of 2 rows of 3 buttons and close 4 blocks away, and every icon is the name of its button.
      */
     public static GameConfig game() {
@@ -46,6 +48,7 @@ public final class TestConfigs {
                 new LobbySettings(60, 100, "hub", 20, 40),
                 10,
                 new LedgerSettings("Capture", "Take the flag", "BANNER", "Played", "Won", "Points", 100),
+                new InstanceSettings("", 100),
                 true,
                 true,
                 new EditorSettings(tools(), new Range(25, 35), new Range(40, 80), 60),

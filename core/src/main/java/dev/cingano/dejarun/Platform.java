@@ -8,6 +8,7 @@ import dev.cingano.dejarun.api.platform.Player;
 import dev.cingano.dejarun.api.platform.World;
 import dev.cingano.dejarun.api.sidebar.SidebarRenderer;
 import dev.cingano.dejarun.config.EffectsConfig.MenuLook;
+import dev.cingano.dejarun.config.GameConfig.InstanceSettings;
 import dev.cingano.dejarun.config.GameConfig.LedgerSettings;
 import dev.cingano.dejarun.config.GhostsConfig;
 import dev.cingano.dejarun.instance.Instance;
@@ -59,9 +60,10 @@ public interface Platform extends Players {
     Optional<World> world(String name);
 
     /**
-     * This server as one of the instances of the network.
+     * This server as one of the instances of the network, which tells its manager that the results are saved as
+     * {@code settings} says.
      */
-    Instance instance();
+    Instance instance(InstanceSettings settings);
 
     /**
      * The results of the players, kept as {@code settings} says.

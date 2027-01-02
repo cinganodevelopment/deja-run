@@ -11,9 +11,9 @@ import java.util.Map;
 import java.util.function.Predicate;
 
 /**
- * The rules and times of a match, how players wait for it and where they go afterwards, how its results are kept,
- * whether players see a sidebar and the console a log of the matches, how arenas are prepared and how menus are laid
- * out, from {@code config.yml}. Times are in ticks.
+ * The rules and times of a match, how players wait for it and where they go afterwards, how its results are kept and
+ * the manager of the instances told of it, whether players see a sidebar and the console a log of the matches, how
+ * arenas are prepared and how menus are laid out, from {@code config.yml}. Times are in ticks.
  */
 public record GameConfig(
         int pointsToWin,
@@ -25,6 +25,7 @@ public record GameConfig(
         LobbySettings lobby,
         int leaderboardSize,
         LedgerSettings ledger,
+        InstanceSettings instance,
         boolean sidebar,
         boolean matchLog,
         EditorSettings editor,
@@ -54,6 +55,7 @@ public record GameConfig(
                 lobby(section),
                 section.wholeNumber("leaderboard-size", 1),
                 ledger(section, isItem),
+                instance(section),
                 section.flag("sidebar"),
                 section.flag("match-log"),
                 new EditorSettings(
@@ -97,6 +99,12 @@ public record GameConfig(
                 section.text("stats.won"),
                 section.text("stats.points"),
                 section.wholeNumber("stats.retry-seconds", 1) * TICKS_PER_SECOND);
+    }
+
+    private static InstanceSettings instance(ConfigSection section) {
+        return new InstanceSettings(
+                section.text("instance-manager.token"),
+                section.wholeNumber("instance-manager.retry-seconds", 1) * TICKS_PER_SECOND);
     }
 
     private static Map<EditorTool, ToolItem> tools(ConfigSection section, Predicate<String> isItem) {
@@ -166,6 +174,13 @@ public record GameConfig(
             String won,
             String points,
             int retryTicks) {
+    }
+
+    /**
+     * The password the manager of the instances wants from who tells it that the results are saved, and how often to
+     * try again until it listens.
+     */
+    public record InstanceSettings(String token, int retryTicks) {
     }
 
     /**

@@ -13,9 +13,11 @@ import dev.cingano.dejarun.match.event.MatchEnded;
 import it.eblcraft.instance.api.ArenaSnapshot;
 import it.eblcraft.instance.api.GamePhase;
 import it.eblcraft.instance.api.GameStatus;
+import it.eblcraft.instance.api.InstanceIdentity.Kind;
 import it.eblcraft.instance.api.MatchOutcome;
 import it.eblcraft.instance.api.PlayerAdmission;
 import java.lang.reflect.Proxy;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -41,6 +43,7 @@ class EblInstanceTest {
     }
 
     private final FakeInstanceApi api = new FakeInstanceApi(4);
+    private final List<UUID> confirmed = new ArrayList<>();
 
     @Test
     void openingAgainKeepsTheSession() {
@@ -57,7 +60,7 @@ class EblInstanceTest {
         var instance = EblInstance.open(api, LOGGER);
         assertFalse(instance.isWorkspace());
 
-        api.becomeWorkspace();
+        api.become(Kind.WORKSPACE);
 
         assertTrue(instance.isWorkspace());
     }
@@ -225,6 +228,46 @@ class EblInstanceTest {
 
         reportUntilStill(instance, Map.of());
         assertEquals(GamePhase.FINISHED, api.snapshot().phase());
+    }
+
+    @Test
+    void closedSessionIsConfirmedOnce() {
+        var instance = EblInstance.open(api, LOGGER);
+        instance.confirmWith(confirmed::add);
+        reportUntilStill(instance, Map.of("north", MATCH));
+
+        api.requestDrain();
+        reportUntilStill(instance, Map.of("north", LEAVING));
+        assertEquals(List.of(), confirmed);
+        reportUntilStill(instance, Map.of());
+
+        assertEquals(List.of(api.matchId().orElseThrow()), confirmed);
+    }
+
+    @Test
+    void sessionWithResultsThatMayBeLostIsNotConfirmed() {
+        var instance = EblInstance.open(api, LOGGER);
+        instance.confirmWith(confirmed::add);
+
+        instance.unsaved();
+        api.requestDrain();
+        instance.report(Map.of());
+
+        assertEquals(GamePhase.FINISHED, api.snapshot().phase());
+        assertEquals(List.of(), confirmed);
+    }
+
+    @Test
+    void stagingInstanceHasNothingToConfirm() {
+        api.become(Kind.STAGING);
+        var instance = EblInstance.open(api, LOGGER);
+        instance.confirmWith(confirmed::add);
+
+        api.requestDrain();
+        instance.report(Map.of());
+
+        assertEquals(GamePhase.FINISHED, api.snapshot().phase());
+        assertEquals(List.of(), confirmed);
     }
 
     @Test

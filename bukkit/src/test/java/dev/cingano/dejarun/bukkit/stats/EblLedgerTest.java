@@ -22,6 +22,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.logging.Logger;
 import org.junit.jupiter.api.Test;
 
@@ -45,6 +46,7 @@ class EblLedgerTest {
     }
 
     private final List<Runnable> later = new ArrayList<>();
+    private final AtomicInteger unsaved = new AtomicInteger();
     private FakeStats stats = new FakeStats(ServerRole.MINIGAME, "deja-run");
 
     @Test
@@ -91,6 +93,7 @@ class EblLedgerTest {
         assertTrue(saved.isDone());
         assertEquals(List.of(MATCH), stats.matches);
         assertEquals(1.0, stats.saved.get(FakeStats.key(ALICE, "wins")));
+        assertEquals(0, unsaved.get());
     }
 
     @Test
@@ -129,6 +132,7 @@ class EblLedgerTest {
 
         assertTrue(saved.isDone());
         assertEquals(List.of(), stats.matches);
+        assertEquals(1, unsaved.get());
     }
 
     @Test
@@ -156,6 +160,7 @@ class EblLedgerTest {
         assertTrue(saved.isDone());
         assertNull(stats.registered);
         assertEquals(List.of(), stats.matches);
+        assertEquals(1, unsaved.get());
     }
 
     @Test
@@ -192,7 +197,13 @@ class EblLedgerTest {
 
     private EblLedger open() {
         var settings = new LedgerSettings("Déjà Run", "Steal the flag", "CLOCK", "Played", "Won", "Points", 200);
-        return EblLedger.open(() -> stats, settings, arena -> Optional.of(MATCH), later::add, LOGGER);
+        return EblLedger.open(
+                () -> stats,
+                settings,
+                arena -> Optional.of(MATCH),
+                unsaved::incrementAndGet,
+                later::add,
+                LOGGER);
     }
 
     private void retry() {

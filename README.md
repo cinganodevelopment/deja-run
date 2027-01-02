@@ -137,6 +137,16 @@ When a match ends its arena stays closed until the database has the results, so 
 still to save. If the database doesn't answer the plugin keeps trying, and writes in the console which match it's
 waiting for.
 
+Instance Manager keeps an instance where somebody played until it's told that the results are saved. The plugin tells
+it once the last match is over, if you give it a credential:
+
+1. In the panel open Instance Manager, then Credentials, and issue one with the scope "Result exporter". It asks for the
+   UUID of the mode, which is the `mode_id` you find when you inspect one of its instances.
+2. Write the token under `instance-manager.token` in the `plugins/DejaRun/config.yml` of the template and publish it.
+
+The token works like a password, but all it can do is confirm results of that mode. Without it, or if some results may
+not have been saved, the instance stays in draining until someone confirms them from the panel. The console says so.
+
 Outside a workspace, joining the server empties the inventory and puts players in adventure mode, admins included.
 Admins get paired like everyone else.
 
@@ -174,7 +184,7 @@ Everything is in `plugins/DejaRun/`, and each setting has a comment that explain
 
 | File | What's in it |
 |---|---|
-| `config.yml` | Points to win, countdown, round length, pause between rounds, base radius, contact hitbox, flag colors, countdown in the lobby, wait for the party, hub, leaderboard size, names of the stats, sidebar, match log in the console, menus and arena setup tools |
+| `config.yml` | Points to win, countdown, round length, pause between rounds, base radius, contact hitbox, flag colors, countdown in the lobby, wait for the party, hub, leaderboard size, names of the stats, credential for Instance Manager, sidebar, match log in the console, menus and arena setup tools |
 | `messages.yml` | All the texts, with their colors, clickable chat buttons, sidebar lines and what the console says of the matches |
 | `ghosts.yml` | Outline color of each player's ghosts, glow, names hidden during a match, armor and its color |
 | `effects.yml` | Ghost trail, arena preview, look of the holographic menus, music of the lobby and of the matches, sounds |

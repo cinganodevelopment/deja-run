@@ -59,6 +59,14 @@ stats:
   # plays in its arena.
   retry-seconds: 10
 
+# Instance Manager closes an instance where somebody played only once it's told that the results are saved.
+instance-manager:
+  # What lets the game tell it: a credential with the scope "Result exporter" for the mode of this server, issued in
+  # the panel. It works like a password. If it's empty the staff has to confirm the results of every instance by hand.
+  token: ''
+  # How long to wait before telling it that the results are saved, and before trying again if it doesn't accept.
+  retry-seconds: 10
+
 # Box on the right of the screen, in the lobby and during the match, which each player sees for themselves. The
 # texts are in messages.yml, under sidebar. With false it doesn't show.
 sidebar: true

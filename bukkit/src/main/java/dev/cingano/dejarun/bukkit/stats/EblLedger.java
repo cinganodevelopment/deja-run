@@ -34,6 +34,7 @@ public final class EblLedger implements Ledger {
     private final Supplier<StatsManager> api;
     private final LedgerSettings settings;
     private final Function<String, Optional<UUID>> matches;
+    private final Runnable unsaved;
     private final Executor retry;
     private final Logger logger;
 
@@ -41,27 +42,31 @@ public final class EblLedger implements Ledger {
             Supplier<StatsManager> api,
             LedgerSettings settings,
             Function<String, Optional<UUID>> matches,
+            Runnable unsaved,
             Executor retry,
             Logger logger) {
         this.api = api;
         this.settings = settings;
         this.matches = matches;
+        this.unsaved = unsaved;
         this.retry = retry;
         this.logger = logger;
     }
 
     /**
      * Tells EBLStatsAPI which statistics the game has. {@code api} is asked every time, because
-     * {@code /eblstats reload} replaces the manager. {@code matches} gives the id of the match in an arena, and
-     * {@code retry} runs a task on the thread of the server after the time to wait before trying again.
+     * {@code /eblstats reload} replaces the manager. {@code matches} gives the id of the match in an arena,
+     * {@code unsaved} runs when it's not certain that the results of a match are in the database, and {@code retry}
+     * runs a task on the thread of the server after the time to wait before trying again.
      */
     public static EblLedger open(
             Supplier<StatsManager> api,
             LedgerSettings settings,
             Function<String, Optional<UUID>> matches,
+            Runnable unsaved,
             Executor retry,
             Logger logger) {
-        var ledger = new EblLedger(api, settings, matches, retry, logger);
+        var ledger = new EblLedger(api, settings, matches, unsaved, retry, logger);
         StatsManager stats = api.get();
         if (saves(stats)) {
             ledger.register(stats);
@@ -105,6 +110,7 @@ public final class EblLedger implements Ledger {
     private void save(MatchEnded match, UUID id, CompletableFuture<Void> saved) {
         StatsManager stats = api.get();
         if (!saves(stats)) {
+            unsaved.run();
             saved.complete(null);
         } else if (stats.getBoundGameSlug().flatMap(stats::getGame).isEmpty()) {
             // Without the game EBLStatsAPI has never reached the database, and could drop the batch.
@@ -136,6 +142,7 @@ public final class EblLedger implements Ledger {
         if (api.get() != save.stats()) {
             // The new manager saves what the old one left in the spool, but never says so.
             logger.warning("EBLStatsAPI was reloaded before it confirmed " + results(save.match()));
+            unsaved.run();
             save.done().complete(null);
         } else if (attempt.isDone()) {
             logger.warning(notSaved(save.match()));

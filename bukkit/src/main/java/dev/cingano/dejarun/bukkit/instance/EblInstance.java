@@ -20,6 +20,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.bukkit.ChatColor;
@@ -42,6 +43,8 @@ public final class EblInstance implements Instance {
     private final Logger logger;
     private final Set<String> refused = new HashSet<>();
     private final Map<String, MatchOutcome> outcomes = new HashMap<>();
+    private Consumer<UUID> confirmation;
+    private boolean unsaved;
 
     private EblInstance(InstanceApi api, Logger logger) {
         this.api = api;
@@ -115,6 +118,25 @@ public final class EblInstance implements Instance {
                 .findFirst();
     }
 
+    public UUID id() {
+        return api.instance().identity().uuid();
+    }
+
+    /**
+     * Has {@code confirmation} tell Instance Manager that the results of a session are saved, once the session with
+     * that id is closed.
+     */
+    public void confirmWith(Consumer<UUID> confirmation) {
+        this.confirmation = confirmation;
+    }
+
+    /**
+     * Keeps this session from being confirmed, because the results of one of its matches may not be saved.
+     */
+    public void unsaved() {
+        unsaved = true;
+    }
+
     private List<Change> changes(Map<String, ArenaStatus> arenas) {
         var matches = new HashMap<String, ArenaSnapshot>();
         for (ArenaSnapshot match : api.arenas().snapshots()) {
@@ -174,8 +196,22 @@ public final class EblInstance implements Instance {
                 return;
             }
         }
-        api.arenas().finishSession(api.game().matchId().orElseThrow());
+        UUID session = api.game().matchId().orElseThrow();
+        api.arenas().finishSession(session);
         logger.info("The instance is draining and every match is over: session closed");
+        // Only the instances where people play wait for a confirmation.
+        if (confirmation != null && api.instance().identity().kind() == Kind.GAME) {
+            confirm(session);
+        }
+    }
+
+    private void confirm(UUID session) {
+        if (unsaved) {
+            logger.warning("Some results of this session may not be in the database: Instance Manager keeps the"
+                    + " instance until the staff confirms them");
+        } else {
+            confirmation.accept(session);
+        }
     }
 
     /**

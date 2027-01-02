@@ -13,23 +13,28 @@ import dev.cingano.dejarun.api.sidebar.SidebarRenderer;
 import dev.cingano.dejarun.bukkit.banner.BannerRenderer;
 import dev.cingano.dejarun.bukkit.display.DisplayRenderer;
 import dev.cingano.dejarun.bukkit.instance.EblInstance;
+import dev.cingano.dejarun.bukkit.instance.ResultExport;
 import dev.cingano.dejarun.bukkit.mannequin.MannequinRenderer;
 import dev.cingano.dejarun.bukkit.scoreboard.ScoreboardRenderer;
 import dev.cingano.dejarun.bukkit.scoreboard.Scoreboards;
 import dev.cingano.dejarun.bukkit.stats.EblLedger;
 import dev.cingano.dejarun.config.EffectsConfig.MenuLook;
+import dev.cingano.dejarun.config.GameConfig.InstanceSettings;
 import dev.cingano.dejarun.config.GameConfig.LedgerSettings;
 import dev.cingano.dejarun.config.GhostsConfig;
 import dev.cingano.dejarun.instance.Instance;
 import dev.cingano.dejarun.stats.Ledger;
 import it.eblcraft.stats.api.EBLStatsAPI;
+import java.net.URI;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.Executor;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.Registry;
+import org.bukkit.configuration.Configuration;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class BukkitPlatform implements Platform {
@@ -105,7 +110,17 @@ public final class BukkitPlatform implements Platform {
     }
 
     @Override
-    public Instance instance() {
+    public Instance instance(InstanceSettings settings) {
+        Configuration instances = plugin.getServer().getPluginManager().getPlugin("EBLInstanceAPI").getConfig();
+        if (instances.getBoolean("bridge.enabled")) {
+            var export = new ResultExport(
+                    URI.create(instances.getString("bridge.url")),
+                    instance.id(),
+                    settings.token(),
+                    later(settings.retryTicks()),
+                    plugin.getLogger());
+            instance.confirmWith(export::confirm);
+        }
         return instance;
     }
 
@@ -115,7 +130,8 @@ public final class BukkitPlatform implements Platform {
                 EBLStatsAPI::get,
                 settings,
                 instance::match,
-                task -> plugin.getServer().getScheduler().runTaskLater(plugin, task, settings.retryTicks()),
+                instance::unsaved,
+                later(settings.retryTicks()),
                 plugin.getLogger());
     }
 
@@ -142,6 +158,10 @@ public final class BukkitPlatform implements Platform {
     @Override
     public MenuRenderer holograms(MenuLook look) {
         return new DisplayRenderer(plugin, look);
+    }
+
+    private Executor later(int ticks) {
+        return task -> plugin.getServer().getScheduler().runTaskLater(plugin, task, ticks);
     }
 
     static boolean simpleParticle(String type) {

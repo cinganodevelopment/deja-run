@@ -46,8 +46,8 @@ final class FakeInstanceApi implements InstanceApi, InstanceApi.Game, InstanceAp
         this.maxPlayers = maxPlayers;
     }
 
-    void becomeWorkspace() {
-        kind = Kind.WORKSPACE;
+    void become(Kind kind) {
+        this.kind = kind;
     }
 
     void admit(PlayerAdmission admission) {

@@ -178,7 +178,7 @@ public final class Game {
         String hub = config.lobby().hub();
         return new LobbySetup(
                 platform,
-                platform.instance(),
+                platform.instance(config.instance()),
                 spawn,
                 player -> platform.connect(player, hub),
                 config.lobby(),
