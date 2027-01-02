@@ -15,7 +15,6 @@ import dev.cingano.dejarun.clock.GameClock;
 import dev.cingano.dejarun.command.Commands;
 import dev.cingano.dejarun.command.Permission;
 import dev.cingano.dejarun.config.EffectsConfig;
-import dev.cingano.dejarun.config.EffectsConfig.LobbyMusic;
 import dev.cingano.dejarun.config.GameConfig;
 import dev.cingano.dejarun.config.GhostsConfig;
 import dev.cingano.dejarun.config.InvalidConfigException;
@@ -39,9 +38,11 @@ import dev.cingano.dejarun.menu.HologramMenus;
 import dev.cingano.dejarun.menu.MainMenu;
 import dev.cingano.dejarun.menu.MenuSetup;
 import dev.cingano.dejarun.message.Messages;
+import dev.cingano.dejarun.music.MatchMusic;
 import dev.cingano.dejarun.music.SongRegistry;
 import dev.cingano.dejarun.music.WaitingMusic;
 import dev.cingano.dejarun.music.song.LaserCircuit;
+import dev.cingano.dejarun.music.song.SoftSteps;
 import dev.cingano.dejarun.sidebar.MatchSidebars;
 import dev.cingano.dejarun.sidebar.WaitingSidebars;
 import dev.cingano.dejarun.stats.Ledger;
@@ -65,7 +66,7 @@ public final class Game {
 
     private Game(Platform platform) {
         this.platform = platform;
-        this.songs = SongRegistry.of(List.of(new LaserCircuit()), platform::isSound);
+        this.songs = SongRegistry.of(List.of(new LaserCircuit(), new SoftSteps()), platform::isSound);
     }
 
     public static Game assemble(Platform platform) {
@@ -133,7 +134,7 @@ public final class Game {
                 editor,
                 matches));
         features.addAll(views(config, effects, events, messages));
-        features.addAll(music(effects.lobbyMusic(), clock, events));
+        features.addAll(music(effects, clock, events));
         var lobby = lobbySetup(config);
         features.add(new Lobby(clock, events, commands, messages, arenas, matches, lobby, editor::preparing));
         var ledger = platform.ledger(config.ledger());
@@ -224,11 +225,17 @@ public final class Game {
         return views;
     }
 
-    private List<Feature> music(LobbyMusic music, GameClock clock, Events events) {
-        if (!music.enabled()) {
-            return List.of();
+    private List<Feature> music(EffectsConfig effects, GameClock clock, Events events) {
+        var music = new ArrayList<Feature>();
+        var lobby = effects.lobbyMusic();
+        if (lobby.enabled()) {
+            music.add(new WaitingMusic(clock, events, songs.song(lobby.song()), lobby.volume()));
         }
-        return List.of(new WaitingMusic(clock, events, songs.song(music.song()), music.volume()));
+        var match = effects.matchMusic();
+        if (match.enabled()) {
+            music.add(new MatchMusic(clock, events, songs.song(match.song()), match.volume()));
+        }
+        return music;
     }
 
     private GhostRenderer renderer(EffectsConfig effects) {

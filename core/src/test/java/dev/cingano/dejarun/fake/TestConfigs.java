@@ -7,8 +7,8 @@ import dev.cingano.dejarun.config.EditorTool;
 import dev.cingano.dejarun.config.EffectsConfig;
 import dev.cingano.dejarun.config.EffectsConfig.ArenaPreview;
 import dev.cingano.dejarun.config.EffectsConfig.GhostTrail;
-import dev.cingano.dejarun.config.EffectsConfig.LobbyMusic;
 import dev.cingano.dejarun.config.EffectsConfig.MenuLook;
+import dev.cingano.dejarun.config.EffectsConfig.Music;
 import dev.cingano.dejarun.config.GameConfig;
 import dev.cingano.dejarun.config.GameConfig.ContactBox;
 import dev.cingano.dejarun.config.GameConfig.EditorSettings;
@@ -53,7 +53,7 @@ public final class TestConfigs {
     }
 
     /**
-     * No ghost trail and no music in the lobby. The preview has rings of 4 points and a dot every 5 blocks
+     * No ghost trail and no music. The preview has rings of 4 points and a dot every 5 blocks
      * between the bases, redrawn every 2 ticks, and a spiral that rises 2 blocks in 4 ticks. Menus stand 3
      * blocks away, with buttons at least 1 block apart and labels 0.2 apart, in rows at most 5 blocks wide and
      * 1.2 blocks apart. Every sound is the name of its moment.
@@ -82,7 +82,8 @@ public final class TestConfigs {
                         0x60000000,
                         0xA036B9F4,
                         new Particles("ELECTRIC_SPARK", 6, 0.2, 0.2, 0.2, 0)),
-                new LobbyMusic(false, "song", 1),
+                new Music(false, "song", 1),
+                new Music(false, "song", 1),
                 sounds);
     }
 

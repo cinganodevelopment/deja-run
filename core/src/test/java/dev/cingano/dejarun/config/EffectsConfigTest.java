@@ -8,8 +8,8 @@ import dev.cingano.dejarun.api.platform.Particles;
 import dev.cingano.dejarun.api.platform.Sound;
 import dev.cingano.dejarun.config.EffectsConfig.ArenaPreview;
 import dev.cingano.dejarun.config.EffectsConfig.GhostTrail;
-import dev.cingano.dejarun.config.EffectsConfig.LobbyMusic;
 import dev.cingano.dejarun.config.EffectsConfig.MenuLook;
+import dev.cingano.dejarun.config.EffectsConfig.Music;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -135,10 +135,11 @@ class EffectsConfigTest {
     }
 
     @Test
-    void readsTheMusicOfTheLobby() {
+    void readsTheMusicOfTheLobbyAndOfTheMatches() {
         var config = EffectsConfig.from(effects(true, "SMOKE", 2, 0.2), SIMPLE_PARTICLES, SOUNDS, SONGS);
 
-        assertEquals(new LobbyMusic(true, "waltz", 0.5f), config.lobbyMusic());
+        assertEquals(new Music(true, "waltz", 0.5f), config.lobbyMusic());
+        assertEquals(new Music(false, "waltz", 1), config.matchMusic());
     }
 
     @Test
@@ -195,6 +196,7 @@ class EffectsConfigTest {
                 "arena-preview.rise-height", 2.5));
         values.putAll(menu());
         values.putAll(Map.of("lobby-music.enabled", true, "lobby-music.song", "waltz", "lobby-music.volume", 0.5));
+        values.putAll(Map.of("match-music.enabled", false, "match-music.song", "waltz", "match-music.volume", 1));
         for (SoundCue cue : SoundCue.values()) {
             values.put(cue.path() + ".sound", "block.note_block.hat");
             values.put(cue.path() + ".volume", 1);

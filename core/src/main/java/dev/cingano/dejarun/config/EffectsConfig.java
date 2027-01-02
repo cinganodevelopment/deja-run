@@ -9,13 +9,15 @@ import java.util.function.Predicate;
 
 /**
  * The look and sound of the game, from {@code effects.yml}: the trail of the ghosts, the preview shown while
- * preparing an arena, the menus, the music of the lobby, and a sound for every moment that has one.
+ * preparing an arena, the menus, the music of the lobby and of the matches, and a sound for every moment that has
+ * one.
  */
 public record EffectsConfig(
         GhostTrail ghostTrail,
         ArenaPreview arenaPreview,
         MenuLook menu,
-        LobbyMusic lobbyMusic,
+        Music lobbyMusic,
+        Music matchMusic,
         Map<SoundCue, Sound> sounds) {
 
     public static final String FILE = "effects.yml";
@@ -46,7 +48,8 @@ public record EffectsConfig(
                 ghostTrail(section, isSimpleParticle),
                 arenaPreview(section),
                 menu(section, isSimpleParticle),
-                lobbyMusic(section, songs),
+                music(section, "lobby-music", songs),
+                music(section, "match-music", songs),
                 sounds(section, isSound));
     }
 
@@ -96,15 +99,15 @@ public record EffectsConfig(
                         section.number("menu.hover-particles.speed", 0)));
     }
 
-    private static LobbyMusic lobbyMusic(ConfigSection section, Set<String> songs) {
-        String song = section.text("lobby-music.song");
+    private static Music music(ConfigSection section, String path, Set<String> songs) {
+        String song = section.text(path + ".song");
         if (!songs.contains(song)) {
-            throw section.invalid("lobby-music.song", "one of the songs of the plugin: " + String.join(", ", songs));
+            throw section.invalid(path + ".song", "one of the songs of the plugin: " + String.join(", ", songs));
         }
-        return new LobbyMusic(
-                section.flag("lobby-music.enabled"),
+        return new Music(
+                section.flag(path + ".enabled"),
                 song,
-                (float) section.number("lobby-music.volume", 0));
+                (float) section.number(path + ".volume", 0));
     }
 
     private static String particle(ConfigSection section, String path, Predicate<String> isSimpleParticle) {
@@ -189,8 +192,8 @@ public record EffectsConfig(
     }
 
     /**
-     * The song, by its id, that players hear while they wait in the lobby.
+     * A song, by its id, that players hear in the lobby or during a match.
      */
-    public record LobbyMusic(boolean enabled, String song, float volume) {
+    public record Music(boolean enabled, String song, float volume) {
     }
 }

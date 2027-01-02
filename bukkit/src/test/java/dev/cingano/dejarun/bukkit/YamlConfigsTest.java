@@ -64,7 +64,7 @@ class YamlConfigsTest {
                 values,
                 BukkitPlatform::simpleParticle,
                 key -> key.matches(SOUND_KEY),
-                Set.of("laser-circuit")));
+                Set.of("laser-circuit", "soft-steps")));
     }
 
     @Test

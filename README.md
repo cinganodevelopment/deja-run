@@ -71,7 +71,8 @@ What's in the plugin:
 - Arenas are set up in game. Build the corridor, run `/dejarun arena create` and you get a set of tools in your
   hotbar: place the two bases, look at the preview, time a test run and watch it again as a ghost. Then save.
 - During a match there are titles for the countdown and the points, an action bar with score and time left, a
-  sidebar that changes between countdown, round and pause, and a sound for everything that happens.
+  sidebar that changes between countdown, round and pause, a sound for everything that happens, and a quiet song of
+  note block sounds in the background.
 - Matches start on their own. The first two players in the lobby are paired and play in a free arena picked at random,
   and there can be as many matches at once as there are arenas. The lobby has its own sidebar, which says what you're
   waiting for and then counts down to the match, and its own music, made of note block sounds. Whoever arrives reads in
@@ -176,7 +177,7 @@ Everything is in `plugins/DejaRun/`, and each setting has a comment that explain
 | `config.yml` | Points to win, countdown, round length, pause between rounds, base radius, contact hitbox, flag colors, countdown in the lobby, wait for the party, hub, leaderboard size, names of the stats, sidebar, match log in the console, menus and arena setup tools |
 | `messages.yml` | All the texts, with their colors, clickable chat buttons, sidebar lines and what the console says of the matches |
 | `ghosts.yml` | Outline color of each player's ghosts, glow, names hidden during a match, armor and its color |
-| `effects.yml` | Ghost trail, arena preview, look of the holographic menus, music of the lobby, sounds |
+| `effects.yml` | Ghost trail, arena preview, look of the holographic menus, music of the lobby and of the matches, sounds |
 | `lobby.yml` | Where players arrive. Written by the plugin |
 | `arenas/` | One file per arena, with its world, both bases and `display-name`, the name players see. Written by the plugin |
 
@@ -251,7 +252,7 @@ implementation chosen with `implementation` in `ghosts.yml`.
 
 Songs are written in code, one class per song in the `music.song` package of `core`. Each has a track per instrument,
 where `F#4*2 A4+C#5 -` is a note held for two steps, two notes together and a rest. To add one, implement `SongFile`, put
-it in the list in `Game` and write its id under `lobby-music.song` in `effects.yml`.
+it in the list in `Game` and write its id under `lobby-music.song` or `match-music.song` in `effects.yml`.
 
 ---
 

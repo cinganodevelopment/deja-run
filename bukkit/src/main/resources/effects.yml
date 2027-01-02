@@ -73,9 +73,16 @@ menu:
 # when it ends. Players can turn it down with the Jukebox/Note Blocks slider in their options.
 lobby-music:
   enabled: true
-  # Id of one of the songs of the plugin: laser-circuit.
+  # Id of one of the songs of the plugin: laser-circuit, the one written for the lobby, or soft-steps, the quieter one
+  # written for the matches.
   song: laser-circuit
   # How loud the song is. 1 is as it was written, 0 is silence.
+  volume: 1.0
+
+# Music both players hear during a match, from the first countdown to the end, with the same settings as in the lobby.
+match-music:
+  enabled: true
+  song: soft-steps
   volume: 1.0
 
 # Sounds of the match, of the arena setup and of the menus, heard only by the player they concern. sound is the
