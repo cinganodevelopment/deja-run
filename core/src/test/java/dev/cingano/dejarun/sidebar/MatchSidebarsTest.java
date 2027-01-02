@@ -50,7 +50,7 @@ class MatchSidebarsTest {
                 Message.SIDEBAR_FLAG_STOLEN, "taken by {opponent}"));
         sidebars = new MatchSidebars(events, messages, this::show, 30);
         sidebars.start();
-        events.publish(new MatchStarted(rivals, "tunnel", 5));
+        events.publish(new MatchStarted(rivals, TestArenas.corridor("tunnel"), 5));
     }
 
     @Test

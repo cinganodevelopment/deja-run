@@ -147,6 +147,14 @@ arena-editor:
     stopped: "&7Test run stopped."
 
 lobby:
+  # How to play, in the chat of whoever arrives in the lobby. {points} are the points needed to win.
+  instructions:
+    - ""
+    - "&8&m                        &r &f&lHOW TO PLAY &8&m                        "
+    - "&7Run to the other base, take your opponent's &fflag &7and bring it back to yours: that's a point."
+    - "&7From the second round their past runs come back as &bghosts&7: touch one and you go back to your base, without the flag. Inside the bases they can't touch you."
+    - "&7The first to &f{points} &7points wins."
+    - ""
   # Above the hotbar, while waiting for an opponent, for the rest of the party, for a free arena, for someone to
   # finish setting up an arena, and during the countdown.
   waiting: "&7Waiting for an opponent"
@@ -303,6 +311,23 @@ sidebar:
   goal:
     take: "&eSteal the flag!"
     bring: "&6Bring it home!"
+
+# What happens in the matches, written in the console of the server as it happens. Turn it off with match-log: false
+# in config.yml. Matches go on together, so every line has the names of both players.
+log:
+  # {first} starts from base 1 and {second} from base 2. {arena} is the name to write in the commands.
+  match-started: "[DejaRun] &f{first} &7vs &f{second}&7: the match starts in the arena &f{arena}"
+  round-started: "[DejaRun] &f{first} &7vs &f{second}&7: round &f{round}&7, ghosts in play &f{ghosts}"
+  time-up: "[DejaRun] &f{first} &7vs &f{second}&7: time's up, no point"
+  tie: "[DejaRun] &f{first} &7vs &f{second}&7: both flags delivered at the same moment, no point"
+  # {player} is who did it. {points} are theirs and {opponent-points} are their opponent's.
+  flag-taken: "[DejaRun] &f{player} &7took the flag of &f{opponent}"
+  ghost-touched: "[DejaRun] &f{player} &7touched a ghost of &f{opponent}"
+  flag-lost: "[DejaRun] &f{player} &7touched a ghost of &f{opponent} &7and lost the flag"
+  point-scored: "[DejaRun] &f{player} &7scored against &f{opponent}&7: &f{points} &7- &f{opponent-points}"
+  player-left: "[DejaRun] &f{player} &7left the match against &f{opponent}"
+  # {seconds} is how long the match lasted.
+  match-won: "[DejaRun] &a{player} &7won against &f{opponent} &f{points} &7- &f{opponent-points}&7, in the arena &f{arena}&7, after &f{seconds} s"
 
 stats:
   usage: "&7Usage: <suggest:/dejarun stats >&f/dejarun stats <player></suggest>"

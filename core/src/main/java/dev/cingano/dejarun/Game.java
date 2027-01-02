@@ -21,6 +21,7 @@ import dev.cingano.dejarun.config.GhostsConfig;
 import dev.cingano.dejarun.config.InvalidConfigException;
 import dev.cingano.dejarun.config.Message;
 import dev.cingano.dejarun.config.MessagesConfig;
+import dev.cingano.dejarun.console.MatchLog;
 import dev.cingano.dejarun.contact.BoxContact;
 import dev.cingano.dejarun.event.Events;
 import dev.cingano.dejarun.event.GameEvent;
@@ -130,9 +131,8 @@ public final class Game {
                 menus,
                 new ArenaCommands(commands, messages, arenas, platform::world, arenaMenus),
                 editor,
-                matches,
-                new Hud(events, messages, effects.sounds())));
-        features.addAll(sidebars(config, events, messages));
+                matches));
+        features.addAll(views(config, effects, events, messages));
         features.addAll(music(effects.lobbyMusic(), clock, events));
         var lobby = lobbySetup(config);
         features.add(new Lobby(clock, events, commands, messages, arenas, matches, lobby, editor::preparing));
@@ -180,7 +180,8 @@ public final class Game {
                 platform.instance(),
                 spawn,
                 player -> platform.connect(player, hub),
-                config.lobby());
+                config.lobby(),
+                config.pointsToWin());
     }
 
     /**
@@ -205,15 +206,22 @@ public final class Game {
                         config.menu()));
     }
 
-    private List<Feature> sidebars(GameConfig config, Events events, Messages messages) {
-        if (!config.sidebar()) {
-            return List.of();
+    /**
+     * The features that show what happens: messages and sounds, the sidebars, and the log in the console.
+     */
+    private List<Feature> views(GameConfig config, EffectsConfig effects, Events events, Messages messages) {
+        var views = new ArrayList<Feature>();
+        views.add(new Hud(events, messages, effects.sounds()));
+        if (config.sidebar()) {
+            int roundSeconds = config.round().maxTicks() / TICKS_PER_SECOND;
+            SidebarRenderer renderer = platform.sidebars();
+            views.add(new WaitingSidebars(events, messages, renderer, config.pointsToWin()));
+            views.add(new MatchSidebars(events, messages, renderer, roundSeconds));
         }
-        int roundSeconds = config.round().maxTicks() / TICKS_PER_SECOND;
-        SidebarRenderer renderer = platform.sidebars();
-        return List.of(
-                new WaitingSidebars(events, messages, renderer, config.pointsToWin()),
-                new MatchSidebars(events, messages, renderer, roundSeconds));
+        if (config.matchLog()) {
+            views.add(new MatchLog(events, messages, platform.console()));
+        }
+        return views;
     }
 
     private List<Feature> music(LobbyMusic music, GameClock clock, Events events) {

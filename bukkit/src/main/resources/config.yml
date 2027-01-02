@@ -63,6 +63,10 @@ stats:
 # texts are in messages.yml, under sidebar. With false it doesn't show.
 sidebar: true
 
+# What happens in the matches, written in the console of the server as it happens: who plays against whom, flags
+# taken, ghosts touched, points and winners. The texts are in messages.yml, under log. With false nothing is written.
+match-log: true
+
 # Arena setup with /dejarun arena create and /dejarun arena edit.
 arena-editor:
   # Tools given in place of the inventory: a Minecraft item and its hotbar slot, from 0 to 8.

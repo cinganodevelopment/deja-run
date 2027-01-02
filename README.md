@@ -74,7 +74,8 @@ What's in the plugin:
   sidebar that changes between countdown, round and pause, and a sound for everything that happens.
 - Matches start on their own. The first two players in the lobby are paired and play in a free arena picked at random,
   and there can be as many matches at once as there are arenas. The lobby has its own sidebar, which says what you're
-  waiting for and then counts down to the match, and its own music, made of note block sounds.
+  waiting for and then counts down to the match, and its own music, made of note block sounds. Whoever arrives reads in
+  the chat how to play.
 - Whoever comes with a party plays against someone of that party. The first to arrive waits a few seconds for the
   others before playing against anyone else.
 - Every match is reported to EBLInstanceAPI, so the network knows which servers have room. When a server is about to
@@ -83,6 +84,8 @@ What's in the plugin:
 - When a match is over and both players have left, EBLInstanceAPI gets its result: who won, the score, the arena and
   how long it lasted. VelocityChatManager can then announce it in the lobbies. Whoever wins because the opponent left
   counts as the winner there too.
+- The server console tells every match live: who plays against whom and where, flags taken, ghosts touched, points and
+  the winner.
 - Matches played, matches won and points scored go to the database of the network through EBLStatsAPI, so every
   instance shows the same stats and the same leaderboard.
 - Rules, timings, texts, colors, sounds, particles and menus are all in YAML files, and `/dejarun reload` picks up
@@ -170,8 +173,8 @@ Everything is in `plugins/DejaRun/`, and each setting has a comment that explain
 
 | File | What's in it |
 |---|---|
-| `config.yml` | Points to win, countdown, round length, pause between rounds, base radius, contact hitbox, flag colors, countdown in the lobby, wait for the party, hub, leaderboard size, names of the stats, sidebar, menus and arena setup tools |
-| `messages.yml` | All the texts, with their colors, clickable chat buttons and sidebar lines |
+| `config.yml` | Points to win, countdown, round length, pause between rounds, base radius, contact hitbox, flag colors, countdown in the lobby, wait for the party, hub, leaderboard size, names of the stats, sidebar, match log in the console, menus and arena setup tools |
+| `messages.yml` | All the texts, with their colors, clickable chat buttons, sidebar lines and what the console says of the matches |
 | `ghosts.yml` | Outline color of each player's ghosts, glow, names hidden during a match, armor and its color |
 | `effects.yml` | Ghost trail, arena preview, look of the holographic menus, music of the lobby, sounds |
 | `lobby.yml` | Where players arrive. Written by the plugin |

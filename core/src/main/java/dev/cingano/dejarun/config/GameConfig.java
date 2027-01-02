@@ -11,9 +11,9 @@ import java.util.Map;
 import java.util.function.Predicate;
 
 /**
- * The rules and times of a match, how players wait for it and where they go afterwards, how its results are
- * kept, whether players see a sidebar, how arenas are prepared and how menus are laid out, from
- * {@code config.yml}. Times are in ticks.
+ * The rules and times of a match, how players wait for it and where they go afterwards, how its results are kept,
+ * whether players see a sidebar and the console a log of the matches, how arenas are prepared and how menus are laid
+ * out, from {@code config.yml}. Times are in ticks.
  */
 public record GameConfig(
         int pointsToWin,
@@ -26,6 +26,7 @@ public record GameConfig(
         int leaderboardSize,
         LedgerSettings ledger,
         boolean sidebar,
+        boolean matchLog,
         EditorSettings editor,
         MenuSettings menu) {
 
@@ -54,6 +55,7 @@ public record GameConfig(
                 section.wholeNumber("leaderboard-size", 1),
                 ledger(section, isItem),
                 section.flag("sidebar"),
+                section.flag("match-log"),
                 new EditorSettings(
                         tools(section, isItem),
                         range(section, "arena-editor.corridor-length", 1),

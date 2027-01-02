@@ -91,7 +91,7 @@ class MatchTest {
         assertTrue(bob.prepared);
         assertEquals(FIRST_BASE, alice.position);
         assertEquals(SECOND_BASE, bob.position);
-        assertEquals(new MatchStarted(new Rivals(alice, bob), "The Corridor", 2), published.getFirst());
+        assertEquals(new MatchStarted(new Rivals(alice, bob), arena, 2), published.getFirst());
     }
 
     @Test

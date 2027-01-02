@@ -13,6 +13,7 @@ import dev.cingano.dejarun.command.Commands;
 import dev.cingano.dejarun.config.ArenaConfig;
 import dev.cingano.dejarun.config.GameConfig.LobbySettings;
 import dev.cingano.dejarun.config.LobbyConfig;
+import dev.cingano.dejarun.config.Message;
 import dev.cingano.dejarun.event.Events;
 import dev.cingano.dejarun.event.PlayerJoined;
 import dev.cingano.dejarun.event.PlayerLeft;
@@ -91,6 +92,14 @@ class LobbyTest {
         assertTrue(alice.prepared);
         assertEquals(LOBBY, alice.position);
         assertEquals(List.of(new WaitingTicked(alice, Need.OPPONENT, 0)), waiting);
+    }
+
+    @Test
+    void whoArrivesIsToldHowToPlay() {
+        join(alice);
+        tick(COUNTDOWN);
+
+        assertEquals(List.of("First to 5"), alice.received);
     }
 
     @Test
@@ -222,7 +231,7 @@ class LobbyTest {
         tick(5);
 
         quit(bob);
-        assertEquals(List.of("LOBBY_OPPONENT_LEFT"), alice.received);
+        assertEquals(List.of("First to 5", "LOBBY_OPPONENT_LEFT"), alice.received);
         join(carol);
         join(dave);
         tick(1);
@@ -321,7 +330,7 @@ class LobbyTest {
         startMatch(alice, bob);
 
         matches.win(alice, bob);
-        assertEquals(List.of("HUB_SOON"), alice.received);
+        assertEquals(List.of("First to 5", "HUB_SOON"), alice.received);
         tick(HUB_DELAY);
         assertEquals(List.of(), sentToHub);
         tick(1);
@@ -401,7 +410,7 @@ class LobbyTest {
         commands.dispatch(alice, List.of("leave"));
 
         assertEquals(Map.of(), matches.playing);
-        assertEquals(List.of("HUB_SOON"), bob.received);
+        assertEquals(List.of("First to 5", "HUB_SOON"), bob.received);
     }
 
     @Test
@@ -411,7 +420,7 @@ class LobbyTest {
         instance.draining = true;
         tick(2);
 
-        assertEquals(List.of("HUB_CLOSING"), alice.received);
+        assertEquals(List.of("First to 5", "HUB_CLOSING"), alice.received);
         assertEquals(List.of(alice), sentToHub);
     }
 
@@ -501,8 +510,10 @@ class LobbyTest {
                 instance,
                 LobbySpawn.load(files, name -> Optional.of(FakePlayer.WORLD)),
                 sentToHub::add,
-                new LobbySettings(COUNTDOWN, PARTY_WAIT, "hub", HUB_DELAY, HUB_TIMEOUT));
-        new Lobby(clock, events, commands, TestMessages.create(), arenas, matches, setup, () -> preparing).start();
+                new LobbySettings(COUNTDOWN, PARTY_WAIT, "hub", HUB_DELAY, HUB_TIMEOUT),
+                5);
+        var messages = TestMessages.create(Map.of(Message.LOBBY_INSTRUCTIONS, "First to {points}"));
+        new Lobby(clock, events, commands, messages, arenas, matches, setup, () -> preparing).start();
     }
 
     private void join(FakePlayer player) {

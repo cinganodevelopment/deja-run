@@ -41,6 +41,7 @@ class GameConfigTest {
                 10,
                 new LedgerSettings("Déjà Run", "Steal the flag", "CLOCK", "Played", "Won", "Points", 200),
                 true,
+                false,
                 new EditorSettings(
                         Map.of(
                                 EditorTool.FIRST_BASE, new ToolItem("LIGHT_BLUE_BANNER", 0),
@@ -213,6 +214,7 @@ class GameConfigTest {
                 Map.entry("flags.second", "ORANGE"),
                 Map.entry("leaderboard-size", 10),
                 Map.entry("sidebar", true),
+                Map.entry("match-log", false),
                 Map.entry("arena-editor.tools.first-base.material", "LIGHT_BLUE_BANNER"),
                 Map.entry("arena-editor.tools.first-base.slot", 0),
                 Map.entry("arena-editor.tools.second-base.material", "ORANGE_BANNER"),

@@ -180,7 +180,10 @@ public final class Hud implements Feature {
     }
 
     private void welcome(Player player, Player opponent, MatchStarted event) {
-        var values = Map.of("player", opponent.name(), "arena", event.arena(), "points", event.pointsToWin());
+        var values = Map.of(
+                "player", opponent.name(),
+                "arena", event.arena().displayName(),
+                "points", event.pointsToWin());
         messages.send(player, Message.MATCH_STARTED, values);
     }
 

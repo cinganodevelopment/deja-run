@@ -65,7 +65,7 @@ public final class MatchSidebars implements Feature {
     }
 
     private void matchStarted(MatchStarted event) {
-        var status = new MatchStatus(event.rivals(), event.arena(), event.pointsToWin());
+        var status = new MatchStatus(event.rivals(), event.arena().displayName(), event.pointsToWin());
         for (Player player : event.rivals().both()) {
             matches.put(player.id(), status);
             sidebars.put(player.id(), renderer.show(player));

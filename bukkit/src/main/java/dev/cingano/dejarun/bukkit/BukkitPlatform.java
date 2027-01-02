@@ -6,6 +6,7 @@ import dev.cingano.dejarun.Platform;
 import dev.cingano.dejarun.api.flag.FlagRenderer;
 import dev.cingano.dejarun.api.ghost.GhostRenderer;
 import dev.cingano.dejarun.api.menu.MenuRenderer;
+import dev.cingano.dejarun.api.platform.CommandSender;
 import dev.cingano.dejarun.api.platform.Player;
 import dev.cingano.dejarun.api.platform.World;
 import dev.cingano.dejarun.api.sidebar.SidebarRenderer;
@@ -59,6 +60,11 @@ public final class BukkitPlatform implements Platform {
     @Override
     public DataFiles dataFiles() {
         return dataFiles;
+    }
+
+    @Override
+    public CommandSender console() {
+        return new BukkitSender(plugin.getServer().getConsoleSender());
     }
 
     @Override

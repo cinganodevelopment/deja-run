@@ -51,6 +51,7 @@ public final class Lobby implements Feature {
     private final LobbySpawn spawn;
     private final Supplier<Set<UUID>> preparing;
     private final LobbySettings settings;
+    private final int pointsToWin;
     private final Departures departures;
     private final Bookings bookings;
     private final WaitingLine line;
@@ -79,6 +80,7 @@ public final class Lobby implements Feature {
         this.spawn = setup.spawn();
         this.preparing = preparing;
         this.settings = setup.settings();
+        this.pointsToWin = setup.pointsToWin();
         this.departures = new Departures(setup.toHub(), settings.hubTimeoutTicks());
         this.bookings = new Bookings(arenas, settings.countdownTicks());
         this.line = new WaitingLine(instance, settings.partyTicks());
@@ -113,6 +115,7 @@ public final class Lobby implements Feature {
         }
         player.prepareForMatch();
         spawn.receive(player);
+        messages.send(player, Message.LOBBY_INSTRUCTIONS, Map.of("points", pointsToWin));
         enqueue(player);
     }
 

@@ -8,12 +8,13 @@ import java.util.function.Consumer;
 
 /**
  * What the lobby needs from outside the game: who is online, the instance it runs in, where players arrive,
- * how they are sent to the hub, and its times.
+ * how they are sent to the hub, its times, and the points to win a match, for the instructions.
  */
 public record LobbySetup(
         Players players,
         Instance instance,
         LobbySpawn spawn,
         Consumer<Player> toHub,
-        LobbySettings settings) {
+        LobbySettings settings,
+        int pointsToWin) {
 }

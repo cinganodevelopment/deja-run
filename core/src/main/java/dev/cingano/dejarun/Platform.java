@@ -3,6 +3,7 @@ package dev.cingano.dejarun;
 import dev.cingano.dejarun.api.flag.FlagRenderer;
 import dev.cingano.dejarun.api.ghost.GhostRenderer;
 import dev.cingano.dejarun.api.menu.MenuRenderer;
+import dev.cingano.dejarun.api.platform.CommandSender;
 import dev.cingano.dejarun.api.platform.Player;
 import dev.cingano.dejarun.api.platform.World;
 import dev.cingano.dejarun.api.sidebar.SidebarRenderer;
@@ -26,6 +27,11 @@ public interface Platform extends Players {
     Map<String, Object> loadConfig(String file);
 
     DataFiles dataFiles();
+
+    /**
+     * The console of the server, where administrators read what happens.
+     */
+    CommandSender console();
 
     /**
      * The lines players write in the chat when the game asks them for something.
